@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from 'react'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/shared/components/ui/sidebar'
 
 import { AppSidebar } from './app-sidebar'
+import { ThemeToggle } from './theme-toggle'
 
 interface AppShellProps {
   children: ReactNode
@@ -21,6 +22,9 @@ export function AppShell({ children }: AppShellProps) {
               phones only: there the sidebar is a closed sheet, with no trigger of its own */}
           <div className="flex size-12 shrink-0 items-center justify-center md:hidden">
             <SidebarTrigger />
+          </div>
+          <div className="ml-auto flex size-12 shrink-0 items-center justify-center">
+            <ThemeToggle />
           </div>
         </header>
         {/* Each page's root takes flex-1 to fill it top to bottom; long pages scroll here */}
