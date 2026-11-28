@@ -107,6 +107,22 @@ interface MessageContext {
   forwarded: boolean
 }
 
+// What the client chose: a tap on our button, on a template's button, on a list row or on a product
+export interface InteractiveChoice {
+  kind: 'button_reply' | 'list_reply' | 'button' | 'product'
+  id: string
+  title: string
+  description: string | null
+}
+
+// The button we put to the client to tap, under body
+export interface InteractiveOffer {
+  kind: 'reply_button'
+  body: string
+  id: string
+  title: string
+}
+
 // One payload per type, as the backend stores it (app/modules/chat/domain/message_payloads.py)
 export interface MessagePayloads {
   TEXT: Record<string, never>
@@ -120,12 +136,7 @@ export interface MessagePayloads {
   LOCATION: { latitude: number; longitude: number; name: string | null; address: string | null; url: string | null }
   CONTACTS: { contacts: { name: string; phones: { phone: string; wa_id: string | null }[] }[] }
   REACTION: { target_message_id: string | null; emoji: string } // emoji "": the client removed it
-  INTERACTIVE: {
-    kind: 'button_reply' | 'list_reply' | 'button' | 'product'
-    id: string
-    title: string
-    description: string | null
-  }
+  INTERACTIVE: InteractiveChoice | InteractiveOffer
   TEMPLATE: { name: string; language: string; values: Record<string, string> } // by variable
   UNSUPPORTED: { meta_type: string } // Meta's name for it: order, edit, poll_creation…
 }

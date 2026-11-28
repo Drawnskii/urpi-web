@@ -1,6 +1,7 @@
 import type { Message } from '../model/chat'
 import { ContactsMessage } from './contacts-message'
 import { FormattedText } from './formatted-text'
+import { InteractiveOfferMessage } from './interactive-offer-message'
 import { InteractiveReplyMessage } from './interactive-reply-message'
 import { LocationMessage } from './location-message'
 import { MediaMessage } from './media-message'
@@ -24,8 +25,14 @@ export function MessageBody({ chatId, message }: MessageBodyProps) {
       return <LocationMessage message={message} />
     case 'CONTACTS':
       return <ContactsMessage message={message} />
-    case 'INTERACTIVE':
-      return <InteractiveReplyMessage message={message} />
+    case 'INTERACTIVE': {
+      const { payload } = message
+      return payload.kind === 'reply_button' ? (
+        <InteractiveOfferMessage offer={payload} />
+      ) : (
+        <InteractiveReplyMessage choice={payload} />
+      )
+    }
     default:
       return <FormattedText text={message.content} />
   }

@@ -40,8 +40,8 @@ const NOTICES: Record<Exclude<SendFailure, 'REJECTED'>, FailureNotice> = {
 }
 
 // undefined for a message that didn't fail. A reason this list doesn't name yet (a newer backend)
-// reads as a plain refusal. Only a text is sent again as it is: a template is chosen afresh, which
-// checks it may still go
+// reads as a plain refusal. A template isn't sent again as it is: it's chosen afresh, which checks
+// it may still go
 export function failureNotice({
   type,
   failure_reason,
@@ -53,5 +53,5 @@ export function failureNotice({
     return { reason: `Not delivered: WhatsApp refused it${code}.` }
   }
   const notice = NOTICES[failure_reason]
-  return notice.action === 'retry' && type !== 'TEXT' ? { ...notice, action: 'template' } : notice
+  return notice.action === 'retry' && type === 'TEMPLATE' ? { ...notice, action: 'template' } : notice
 }

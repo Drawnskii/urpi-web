@@ -1,15 +1,15 @@
 import { MousePointerClickIcon } from 'lucide-react'
 
-import type { MessageOf } from '../model/chat'
+import type { InteractiveChoice } from '../model/chat'
 
 interface InteractiveReplyMessageProps {
-  message: MessageOf<'INTERACTIVE'>
+  choice: InteractiveChoice
 }
 
 // The client's tap on a button, a list row or a product: what they chose, marked as a choice so it
 // doesn't read like something they typed
-export function InteractiveReplyMessage({ message }: InteractiveReplyMessageProps) {
-  const { title, description } = message.payload
+export function InteractiveReplyMessage({ choice }: InteractiveReplyMessageProps) {
+  const { title, description } = choice
 
   return (
     <div className="flex min-w-0 flex-col">
