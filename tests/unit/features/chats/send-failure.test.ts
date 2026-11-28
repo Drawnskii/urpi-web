@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { SendFailure } from '@/features/chats/model/chat'
+import type { Message, SendFailure } from '@/features/chats/model/chat'
 import { failureNotice, type FailureAction } from '@/features/chats/model/send-failure'
 
 // Typed as a record, so a reason added to SendFailure must be given its action here
@@ -21,7 +21,7 @@ const ACTIONS: Record<SendFailure, FailureAction | undefined> = {
 }
 const REASONS = Object.keys(ACTIONS) as SendFailure[]
 
-function notice(failure_reason: SendFailure | null, type: 'TEXT' | 'TEMPLATE' = 'TEXT', failure_code: number | null = null) {
+function notice(failure_reason: SendFailure | null, type: Message['type'] = 'TEXT', failure_code: number | null = null) {
   return failureNotice({ type, failure_reason, failure_code })
 }
 
@@ -40,6 +40,10 @@ describe('failureNotice', () => {
 
   it.each(['RATE_LIMITED', 'UNAVAILABLE'] as const)('chooses a template afresh instead of retrying it after %s', (reason) => {
     expect(notice(reason, 'TEMPLATE')?.action).toBe('template')
+  })
+
+  it('sends a button message again as it was', () => {
+    expect(notice('RATE_LIMITED', 'INTERACTIVE')?.action).toBe('retry')
   })
 
   it("names Meta's code for a refusal it can't explain", () => {
