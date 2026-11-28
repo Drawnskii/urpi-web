@@ -1,7 +1,9 @@
 import { QueryClient } from '@tanstack/react-query'
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { chatApi } from '@/features/chats/api/chat-api'
 import { chatLiveEvents } from '@/features/chats/api/chat-events'
+import type { Chat } from '@/features/chats/model/chat'
 import { getChatWriters } from '@/features/chats/model/typing-store'
 
 const message = {
@@ -19,8 +21,10 @@ const message = {
 
 const lastOfC2 = { ...message, id: 'm1', created_at: '2026-10-21T10:00:00Z' }
 
-function seededClient(c2LastMessage: typeof message = lastOfC2, c2ClientName: string | null = 'Ana') {
+// c2Status: also loads c2 itself, with that status in it and in its list row
+function seededClient(c2LastMessage: typeof message = lastOfC2, c2ClientName: string | null = 'Ana', c2Status?: string) {
   const queryClient = new QueryClient()
+  if (c2Status) queryClient.setQueryData(['chats', 'detail', 'c2'], { id: 'c2', status: c2Status })
   queryClient.setQueryData(['chats', 'messages', 'c2'], {
     pages: [
       {
@@ -34,7 +38,7 @@ function seededClient(c2LastMessage: typeof message = lastOfC2, c2ClientName: st
   queryClient.setQueryData(['chats', 'list'], {
     pages: [{ chats: [
           { id: 'c1', last_message: null, unread_count: 0 },
-          { id: 'c2', client_name: c2ClientName, last_message: c2LastMessage, unread_count: 0 },
+          { id: 'c2', client_name: c2ClientName, status: c2Status, last_message: c2LastMessage, unread_count: 0 },
         ], next_after_updated_at: null, next_after_id: null }],
     pageParams: [undefined],
   })
@@ -44,6 +48,8 @@ function seededClient(c2LastMessage: typeof message = lastOfC2, c2ClientName: st
 type Pages<T> = { pages: T[] }
 
 describe('chatLiveEvents', () => {
+  afterEach(() => vi.restoreAllMocks())
+
   it('writes a pushed message into the open chat and moves the chat to the top', () => {
     const queryClient = seededClient()
 
@@ -141,6 +147,56 @@ describe('chatLiveEvents', () => {
     chatLiveEvents(queryClient).events[kind]({ chat_id: 'c2', message: pushed })
 
     expect(invalidate).not.toHaveBeenCalledWith({ queryKey: ['chats', 'detail', 'c2'] })
+  })
+
+  const statusOf = (queryClient: QueryClient) => ({
+    detail: queryClient.getQueryData<Chat>(['chats', 'detail', 'c2'])?.status,
+    row: queryClient.getQueryData<Pages<{ chats: Chat[] }>>(['chats', 'list'])?.pages[0].chats.find((c) => c.id === 'c2')
+      ?.status,
+  })
+
+  it.each(['TENANT_MEMBER', 'AGENT'])('fetches the status again after a %s reply in a chat the agent answers', async (sender) => {
+    const queryClient = seededClient(lastOfC2, 'Ana', 'ACTIVE')
+    const get = vi.spyOn(chatApi, 'get').mockResolvedValue({ id: 'c2', status: 'HANDED_OFF' } as Chat)
+
+    chatLiveEvents(queryClient).events['message.created']({
+      chat_id: 'c2',
+      message: { ...message, sender_type: sender, status: 'PENDING' },
+    })
+
+    await vi.waitFor(() => expect(statusOf(queryClient)).toEqual({ detail: 'HANDED_OFF', row: 'HANDED_OFF' }))
+    // Only the status: the pushed reply stays the row's last message
+    const chats = queryClient.getQueryData<Pages<{ chats: Chat[] }>>(['chats', 'list'])
+    expect(chats?.pages[0].chats[0].last_message?.id).toBe('m2')
+    expect(get).toHaveBeenCalledExactlyOnceWith('c2')
+  })
+
+  it('drops a status fetch the switch cancelled: its older answer would undo the change', async () => {
+    const queryClient = seededClient(lastOfC2, 'Ana', 'ACTIVE')
+    let answer: (chat: Chat) => void = () => {}
+    vi.spyOn(chatApi, 'get').mockReturnValue(new Promise((resolve) => (answer = resolve)))
+    chatLiveEvents(queryClient).events['message.created']({
+      chat_id: 'c2',
+      message: { ...message, sender_type: 'TENANT_MEMBER', status: 'PENDING' },
+    })
+
+    // What useSetAgentAnswers does before it writes the new status
+    await queryClient.cancelQueries({ queryKey: ['chats', 'detail', 'c2'] })
+    answer({ id: 'c2', status: 'HANDED_OFF' } as Chat)
+    await new Promise((resolve) => setTimeout(resolve))
+
+    expect(statusOf(queryClient)).toEqual({ detail: 'ACTIVE', row: 'ACTIVE' })
+  })
+
+  it.each([
+    ["a client's message", 'ACTIVE', message],
+    ['a reply in a chat a person already has', 'HANDED_OFF', { ...message, sender_type: 'TENANT_MEMBER', status: 'PENDING' }],
+  ])("doesn't fetch the status for %s", (_what, status, pushed) => {
+    const get = vi.spyOn(chatApi, 'get')
+
+    chatLiveEvents(seededClient(lastOfC2, 'Ana', status)).events['message.created']({ chat_id: 'c2', message: pushed })
+
+    expect(get).not.toHaveBeenCalled()
   })
 
   it('refetches the chat list and every chat on resync', () => {
