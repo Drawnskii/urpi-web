@@ -12,6 +12,7 @@ import { chatQueries } from '../api/chat-queries'
 import { useServiceWindow } from '../hooks/use-service-window'
 import { useTypingIndicator } from '../hooks/use-typing-indicator'
 import type { Chat } from '../model/chat'
+import { AgentSwitch } from './agent-switch'
 import { ClientChatsPicker } from './client-chats-picker'
 import { SendTemplateDialog } from './send-template-dialog'
 
@@ -97,6 +98,7 @@ function OpenChatComposer({ chat, minutesLeft, content, onContentChange }: OpenC
             <ChevronDownIcon data-icon="inline-end" aria-hidden="true" className="hidden sm:block" />
           </SendTemplateDialog>
           <ClientChatsPicker chat={chat} size="sm" />
+          <AgentSwitch chat={chat} size="sm" />
           <Button
             type="submit"
             size="icon"
@@ -119,19 +121,20 @@ function OpenChatComposer({ chat, minutesLeft, content, onContentChange }: OpenC
 
 interface ReadOnlyComposerProps extends MessageComposerProps {
   action: ReactNode
-  pickerSize?: 'sm' // beside a small action
+  size?: 'sm' // the row's controls, beside a small action
   children: ReactNode // why there's no text box
 }
 
-// The composer's card without a text box: why, then the chats picker and what can be done instead.
-// On phones the action is its icon alone, and the picker gets the row's room
-function ReadOnlyComposer({ chat, action, pickerSize, children }: ReadOnlyComposerProps) {
+// The composer's card without a text box: why, then the chats picker, the agent's switch and what
+// can be done instead. On phones the action is its icon alone, and the picker gets the row's room
+function ReadOnlyComposer({ chat, action, size, children }: ReadOnlyComposerProps) {
   return (
     <div className="p-4">
       <div className={CARD_CLASS}>
         <p className="px-2 py-1 text-body-sm text-muted-foreground">{children}</p>
         <div className="flex items-center gap-2">
-          <ClientChatsPicker chat={chat} size={pickerSize} />
+          <ClientChatsPicker chat={chat} size={size} />
+          <AgentSwitch chat={chat} size={size} />
           {action}
         </div>
       </div>
@@ -153,7 +156,7 @@ function ClosedChatNotice({ chat }: MessageComposerProps) {
   )
 
   return (
-    <ReadOnlyComposer chat={chat} action={goToCurrent} pickerSize="sm">
+    <ReadOnlyComposer chat={chat} action={goToCurrent} size="sm">
       Closed {chat.closed_at && <time dateTime={chat.closed_at}>{formatDateTime(chat.closed_at)}</time>}. Nobody can
       reply here: if the client writes again, a new chat opens.
     </ReadOnlyComposer>

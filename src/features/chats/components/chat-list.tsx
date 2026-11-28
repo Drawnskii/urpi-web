@@ -10,6 +10,7 @@ import { formatDateTime, formatListTime } from '@/shared/lib'
 
 import { chatQueries } from '../api/chat-queries'
 import { ChatPreview } from './chat-preview'
+import { ChatResponderBadge } from './chat-responder-badge'
 import { ChatTitle } from './chat-title'
 import { ClientInfoPopover } from './client-info-popover'
 
@@ -75,11 +76,11 @@ export function ChatList() {
                         </span>
                       </span>
                     </span>
-                    {/* The last message or who is responding, and how many of the client's are unread */}
+                    {/* The last message or who is responding, who answers the chat, and how many of the
+                        client's are unread */}
                     <span className="mt-0.5 flex items-center gap-2">
                       <ChatPreview chat={chat} />
-                      {/* Only what's not the usual state: handed off or closed */}
-                      {chat.status !== 'ACTIVE' && <Badge variant="outline">{chat.status}</Badge>}
+                      <ChatResponderBadge status={chat.status} />
                       {unread > 0 && (
                         <Badge className="min-w-5 justify-center px-1.5">
                           {unread > UNREAD_SHOWN_MAX ? `${UNREAD_SHOWN_MAX}+` : unread}

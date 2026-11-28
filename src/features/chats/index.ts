@@ -1,6 +1,7 @@
 export { chatLiveEvents } from './api/chat-events'
 export { chatQueries } from './api/chat-queries'
 export { ChatList } from './components/chat-list'
+export { ChatResponderBadge } from './components/chat-responder-badge'
 export { MessageBubble } from './components/message-bubble'
 export { MessageComposer } from './components/message-composer'
 export { MessageList } from './components/message-list'

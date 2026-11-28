@@ -3,7 +3,7 @@ import { memberFullName, memberShortName, type TenantMember } from '@/features/t
 import type { Message } from './chat'
 
 // The agent's name in the app
-const AGENT_NAME = 'Urpi'
+export const AGENT_NAME = 'Urpi'
 // A teammate without a name (WorkOS doesn't require one), or not in the list yet
 const UNNAMED_MEMBER = 'A teammate'
 // A member deleted since: their messages keep no author

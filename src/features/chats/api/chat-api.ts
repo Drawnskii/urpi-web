@@ -27,6 +27,11 @@ export const chatApi = {
   // Nobody answers it any more; the client's next message opens a new chat. Returns the closed chat
   close: (chatId: string) => http<Chat>(`/chats/${chatId}/close`, { method: 'POST' }),
 
+  // Who answers: handOff gives it to the team (HANDED_OFF), resumeAgent back to the agent (ACTIVE).
+  // Both return the chat; a closed one stays CLOSED
+  handOff: (chatId: string) => http<Chat>(`/chats/${chatId}/handoff`, { method: 'POST' }),
+  resumeAgent: (chatId: string) => http<Chat>(`/chats/${chatId}/resume`, { method: 'POST' }),
+
   // A member's name for the chat (null removes it); returns the chat as the list shows it
   rename: (chatId: string, input: RenameChatInput) =>
     http<Chat>(`/chats/${chatId}`, { method: 'PATCH', body: input }),

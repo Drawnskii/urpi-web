@@ -6,8 +6,15 @@ import { patchOrRefetch } from '@/shared/lib'
 
 import type { ChatEvent, ChatPage, ChatReadEvent, ChatTypingEvent, Message, MessagePage } from '../model/chat'
 import { setTyping, stopTyping } from '../model/typing-store'
-import { applyMessageToChats, chatHasClientName, setUnreadCount, upsertMessage } from './chat-cache'
-import { chatKeys } from './chat-queries'
+import {
+  applyMessageToChats,
+  chatHasClientName,
+  getChatStatus,
+  setChatStatus,
+  setUnreadCount,
+  upsertMessage,
+} from './chat-cache'
+import { chatKeys, chatQueries } from './chat-queries'
 
 type MessageEventKind = 'message.created' | 'message.updated'
 
@@ -15,6 +22,7 @@ type MessageEventKind = 'message.created' | 'message.updated'
 function applyMessage(queryClient: QueryClient, kind: MessageEventKind, { chat_id, message }: ChatEvent) {
   const isNew = kind === 'message.created'
   if (isNew) applyNewReply(queryClient, chat_id, message)
+  if (isNew && message.sender_type !== 'CLIENT') void refreshChatStatus(queryClient, chat_id)
   // The chat's service window: a client message moves it, and a failed send may have closed it. The
   // event doesn't carry it (the rule is the backend's), so the chat is fetched again
   if ((isNew && message.sender_type === 'CLIENT') || message.status === 'FAILED') {
@@ -41,6 +49,19 @@ function applyMessage(queryClient: QueryClient, kind: MessageEventKind, { chat_i
   // The client's first message since their name was known: fetch it (the event carries no name)
   if (isNew && message.sender_type === 'CLIENT' && !chatHasClientName(list, chat_id)) {
     void queryClient.invalidateQueries({ queryKey: chatKeys.list() })
+  }
+}
+
+// A reply can take the chat from the agent (a member's always does, and the agent hands off by
+// itself), and the event doesn't carry the status: a chat shown as the agent's is fetched again.
+// Through the cache, so the agent's switch cancels it: an older answer never undoes a newer change
+async function refreshChatStatus(queryClient: QueryClient, chatId: string) {
+  if (getChatStatus(queryClient, chatId) !== 'ACTIVE') return
+  try {
+    const { status } = await queryClient.fetchQuery({ ...chatQueries.detail(chatId), staleTime: 0 })
+    setChatStatus(queryClient, chatId, status) // the list row too
+  } catch {
+    // Cancelled or failed: left as shown, and the chat's next fetch corrects it
   }
 }
 

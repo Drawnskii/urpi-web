@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query'
+import { useMutation, useQueryClient, type InfiniteData, type QueryClient } from '@tanstack/react-query'
 
 import { useCurrentTenant } from '@/features/tenants'
 import { whatsAppConnectionQueries } from '@/features/whatsapp-connection'
@@ -14,7 +14,7 @@ import type {
   SendTemplateInput,
 } from '../model/chat'
 import { chatApi } from './chat-api'
-import { removeMessage, replaceChat, setChatTitle, upsertMessage } from './chat-cache'
+import { removeMessage, replaceChat, setChatStatus, setChatTitle, upsertMessage } from './chat-cache'
 import { chatKeys } from './chat-queries'
 
 // The backend's refusal of free text outside the client's service window
@@ -167,6 +167,14 @@ export function useRenameChat(chatId: string) {
   })
 }
 
+// The server's chat after a member's action, in its own query and the inbox. A closed one also
+// changes how the client's chats picker names it
+function writeChat(queryClient: QueryClient, chat: Chat) {
+  queryClient.setQueryData<Chat>(chatKeys.detail(chat.id), chat)
+  queryClient.setQueryData<InfiniteData<ChatPage>>(chatKeys.list(), (data) => replaceChat(data, chat))
+  if (chat.status === 'CLOSED') void queryClient.invalidateQueries({ queryKey: chatKeys.clientChats(chat.client_id) })
+}
+
 // Not optimistic: closing can't be undone, so the chat shows closed only once the server says so.
 // The inbox row stays (the client's newest chat, now closed) until the client writes again
 export function useCloseChat(chatId: string) {
@@ -174,10 +182,30 @@ export function useCloseChat(chatId: string) {
 
   return useMutation({
     mutationFn: () => chatApi.close(chatId),
-    onSuccess: (closed) => {
-      queryClient.setQueryData<Chat>(chatKeys.detail(chatId), closed)
-      queryClient.setQueryData<InfiniteData<ChatPage>>(chatKeys.list(), (data) => replaceChat(data, closed))
-      void queryClient.invalidateQueries({ queryKey: chatKeys.clientChats(closed.client_id) })
+    onSuccess: (closed) => writeChat(queryClient, closed),
+  })
+}
+
+// Who answers the chat: true, the agent (ACTIVE); false, the team (HANDED_OFF). Optimistic (the
+// guide's exception): a switch that waits for the server looks stuck
+export function useSetAgentAnswers(chatId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    scope: { id: `agent-answers-${chatId}` }, // one at a time: an Undo never overtakes what it undoes
+    mutationFn: (answers: boolean) => (answers ? chatApi.resumeAgent(chatId) : chatApi.handOff(chatId)),
+    onMutate: async (answers) => {
+      await Promise.all([
+        queryClient.cancelQueries({ queryKey: chatKeys.detail(chatId) }),
+        queryClient.cancelQueries({ queryKey: chatKeys.list() }),
+      ])
+      const previous = queryClient.getQueryData<Chat>(chatKeys.detail(chatId))?.status
+      setChatStatus(queryClient, chatId, answers ? 'ACTIVE' : 'HANDED_OFF')
+      return { previous }
+    },
+    onSuccess: (saved) => writeChat(queryClient, saved), // CLOSED when a teammate closed it meanwhile
+    onError: (_error, _answers, onMutateResult) => {
+      if (onMutateResult?.previous) setChatStatus(queryClient, chatId, onMutateResult.previous)
     },
   })
 }

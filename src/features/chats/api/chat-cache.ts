@@ -1,8 +1,9 @@
-import type { InfiniteData } from '@tanstack/react-query'
+import type { InfiniteData, QueryClient } from '@tanstack/react-query'
 
-import type { Chat, ChatPage, Message, MessagePage } from '../model/chat'
+import type { Chat, ChatPage, ChatStatus, Message, MessagePage } from '../model/chat'
+import { chatKeys } from './chat-queries'
 
-// Pure cache patches for the infinite queries in chat-queries.ts: no React, no network
+// Cache patches for the queries in chat-queries.ts: no React, no network
 
 type Messages = InfiniteData<MessagePage> | undefined
 type Chats = InfiniteData<ChatPage> | undefined
@@ -103,6 +104,23 @@ export function setChatTitle(data: Chats, chatId: string, title: string | null):
 export function replaceChat(data: Chats, chat: Chat): Chats {
   if (!data || !findChat(data, chat.id)) return data
   return patchChat(data, chat.id, () => chat)
+}
+
+// The status on screen: the chat's own query, else its list row. undefined: shown nowhere
+export function getChatStatus(queryClient: QueryClient, chatId: string): ChatStatus | undefined {
+  const list = queryClient.getQueryData<InfiniteData<ChatPage>>(chatKeys.list())
+  const chat = queryClient.getQueryData<Chat>(chatKeys.detail(chatId)) ?? (list && findChat(list, chatId))
+  return chat?.status
+}
+
+// Who answers the chat changed. Only its status: the list may hold a newer last message than
+// whatever said so
+export function setChatStatus(queryClient: QueryClient, chatId: string, status: ChatStatus) {
+  queryClient.setQueryData<Chat>(chatKeys.detail(chatId), (chat) => chat && { ...chat, status })
+  queryClient.setQueryData<InfiniteData<ChatPage>>(
+    chatKeys.list(),
+    (data) => data && patchChat(data, chatId, (chat) => ({ ...chat, status })),
+  )
 }
 
 // chat.read: a member read the chat; the count is the server's, as of the push
