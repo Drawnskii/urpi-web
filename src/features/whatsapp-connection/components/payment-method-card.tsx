@@ -41,8 +41,9 @@ export function PaymentMethodCard() {
       </h2>
       <p className="text-body-sm text-muted-foreground">
         WhatsApp bills your business directly for templates, and for other messages after the free 1,000 a month. The
-        price depends on the message's category and your client's country. Without a payment method, templates can't be
-        sent. In WhatsApp Manager's Overview, press “Add payment method”, then check again here.
+        price depends on the message's category and the recipient's country. Without a payment method, templates and
+        alerts to your team can't be sent. In WhatsApp Manager's Overview, press “Add payment method”, then check again
+        here.
       </p>
       <div className="flex flex-wrap gap-2">
         <Button asChild>

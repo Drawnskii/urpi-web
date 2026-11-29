@@ -1,12 +1,14 @@
 import { http } from '@/shared/api'
 
 import type { NotificationChoice, NotificationFeed, NotificationSettings, QuietHours } from '../model/notification'
+import type { AlertNumber, TeamAlertChange, TeamMemberAlerts } from '../model/whatsapp-alerts'
 
 // All are the signed-in member's own: the server takes who from the session
 export const notificationApi = {
   settings: () => http<NotificationSettings>('/notification-settings'),
 
-  // 204. 422 InvalidNotificationSettingsError (an event this member can't get)
+  // 204. 422 InvalidNotificationSettingsError (an event this member can't get, or one the business
+  // can't send on that channel)
   changeChoice: (choice: NotificationChoice) =>
     http<void>('/notification-settings/choices', { method: 'PUT', body: choice }),
 
@@ -34,4 +36,20 @@ export const notificationApi = {
   // 204, whether the user had it or not
   removePushSubscription: (endpoint: string) =>
     http<void>('/push-subscriptions', { method: 'DELETE', body: { endpoint } }),
+
+  // The member's own WhatsApp alert number
+  alertNumber: () => http<AlertNumber>('/alert-number'),
+
+  // Agrees to the alerts and gets the code to send. 404 without a connected business number
+  requestAlertCode: () => http<AlertNumber>('/alert-number', { method: 'POST', body: { consent: true } }),
+
+  // 204
+  stopAlerts: () => http<void>('/alert-number', { method: 'DELETE' }),
+
+  // The owner's: 403 NotTeamOwnerError for anyone else
+  teamAlerts: () => http<TeamMemberAlerts[]>('/notification-settings/team'),
+
+  // 204
+  changeTeamAlert: ({ member_id, ...body }: TeamAlertChange) =>
+    http<void>(`/notification-settings/team/${member_id}`, { method: 'PUT', body }),
 }

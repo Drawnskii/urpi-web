@@ -33,6 +33,8 @@ export function useChangeNotificationChoice() {
     },
     // Only this switch goes back: others changed meanwhile keep their state
     onError: (_error, choice) => show({ ...choice, enabled: !choice.enabled }),
+    // The owner's view of the team shows their own choices too. Not returned: the next click needn't wait
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: notificationKeys.team() }),
   })
 }
 
@@ -47,6 +49,38 @@ export function useChangeQuietHours() {
         (settings) => settings && { ...settings, quiet_hours: quietHours },
       )
     },
+  })
+}
+
+export function useRequestAlertCode() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: notificationApi.requestAlertCode,
+    onSuccess: (number) => queryClient.setQueryData(notificationKeys.alertNumber(), number),
+  })
+}
+
+export function useStopAlerts() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: notificationApi.stopAlerts,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: notificationKeys.alertNumber() }),
+  })
+}
+
+// The owner's own row is among them, so their switches are read again too
+export function useChangeTeamAlert() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: notificationApi.changeTeamAlert,
+    onSettled: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: notificationKeys.team() }),
+        queryClient.invalidateQueries({ queryKey: notificationKeys.settings() }),
+      ]),
   })
 }
 

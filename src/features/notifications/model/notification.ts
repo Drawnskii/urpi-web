@@ -1,5 +1,7 @@
 // What Urpi tells a member about, and their choices about it
 
+import type { AlertCost, ChannelBlock } from './whatsapp-alerts'
+
 // Mirrors NoticeType (app/core/domain/notices.py). TEST is asked for, never chosen
 export type NoticeType =
   | 'CHAT_NEEDS_PERSON'
@@ -9,11 +11,13 @@ export type NoticeType =
   | 'TEMPLATE_REVIEWED'
   | 'WHATSAPP_DISCONNECTED'
   | 'PAYMENT_METHOD_MISSING'
+  | 'ALERT_NUMBER_REMOVED'
   | 'TEST'
 
-export type ChoosableNoticeType = Exclude<NoticeType, 'TEST'>
+// A test is asked for, and a removed alert number is only ever told
+export type ChoosableNoticeType = Exclude<NoticeType, 'ALERT_NUMBER_REMOVED' | 'TEST'>
 
-export type NotificationChannel = 'IN_APP' | 'WEB_PUSH'
+export type NotificationChannel = 'IN_APP' | 'WEB_PUSH' | 'WHATSAPP'
 
 export type Urgency = 'HIGH' | 'MEDIUM' | 'LOW'
 
@@ -22,6 +26,7 @@ export interface EventSetting {
   type: ChoosableNoticeType
   urgency: Urgency
   channels: Record<NotificationChannel, boolean>
+  unavailable: Partial<Record<NotificationChannel, ChannelBlock>> // channels the business pays for: why not
 }
 
 // Mirrors QuietHoursSchema: "22:00". An end before the start crosses midnight
@@ -36,6 +41,7 @@ export interface NotificationSettings {
   quiet_hours: QuietHours | null
   timezone: string // the one quiet hours follow
   push_public_key: string // what a browser subscribes to pushes with
+  alert_cost: AlertCost
 }
 
 // Mirrors NotificationChoiceIn
@@ -65,7 +71,11 @@ export interface NotificationFeed {
   unread_count: number // of all of them, not only these
 }
 
-export const CHANNEL_LABELS: Record<NotificationChannel, string> = { IN_APP: 'In the app', WEB_PUSH: 'Push' }
+export const CHANNEL_LABELS: Record<NotificationChannel, string> = {
+  IN_APP: 'In the app',
+  WEB_PUSH: 'Push',
+  WHATSAPP: 'WhatsApp',
+}
 
 export const EVENT_INFO: Record<ChoosableNoticeType, { label: string; hint: string }> = {
   CHAT_NEEDS_PERSON: {
@@ -129,8 +139,13 @@ export function findTest(notifications: Notification[], queuedAt: string) {
   return notifications.find((item) => item.type === 'TEST' && Date.parse(item.updated_at) >= asked)
 }
 
+const UNCHOSEN_LABELS: Record<Exclude<NoticeType, ChoosableNoticeType>, string> = {
+  ALERT_NUMBER_REMOVED: 'Your WhatsApp alert number was removed',
+  TEST: 'Test notification',
+}
+
 export function notificationLabel(type: NoticeType) {
-  return type === 'TEST' ? 'Test notification' : EVENT_INFO[type].label
+  return type === 'ALERT_NUMBER_REMOVED' || type === 'TEST' ? UNCHOSEN_LABELS[type] : EVENT_INFO[type].label
 }
 
 // The page about each event that doesn't happen in a chat, or whose chat is gone
@@ -142,6 +157,7 @@ const PAGES = {
   TEMPLATE_REVIEWED: '/templates',
   WHATSAPP_DISCONNECTED: '/whatsapp',
   PAYMENT_METHOD_MISSING: '/whatsapp',
+  ALERT_NUMBER_REMOVED: '/notifications',
   TEST: '/notifications',
 } as const satisfies Record<NoticeType, string>
 
