@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  alertTurn,
   badgeText,
   checkQuietHours,
   endsNextDay,
@@ -139,6 +140,36 @@ describe('newUrgent', () => {
     { read_at: later },
   ])('never interrupts for %o', (change) => {
     expect(newUrgent([], [notification(change)])).toEqual([])
+  })
+})
+
+describe('alertTurn', () => {
+  const about = { chat_id: 'c1' }
+  const away = { chatId: undefined, isVisible: false, isFocused: false }
+
+  it('has nothing to say in a tab showing that chat, which goes first', () => {
+    expect(alertTurn(about, { chatId: 'c1', isVisible: true, isFocused: false })).toEqual({ isSeen: true, delayMs: 0 })
+  })
+
+  it('orders the others: focused, on screen, hidden', () => {
+    const turns = [
+      alertTurn(about, { ...away, isVisible: true, isFocused: true }),
+      alertTurn(about, { ...away, isVisible: true }),
+      alertTurn(about, away),
+    ]
+
+    expect(turns.map((turn) => turn.isSeen)).toEqual([false, false, false])
+    expect(turns[0].delayMs).toBeGreaterThan(0)
+    expect(turns[0].delayMs).toBeLessThan(turns[1].delayMs)
+    expect(turns[1].delayMs).toBeLessThan(turns[2].delayMs)
+  })
+
+  it.each([
+    { chat: 'c1', tab: { ...away, chatId: 'c1' } }, // open, but the tab is hidden
+    { chat: 'c1', tab: { ...away, chatId: 'c2', isVisible: true } },
+    { chat: null, tab: { ...away, isVisible: true } },
+  ])('is unseen: $chat in $tab', ({ chat, tab }) => {
+    expect(alertTurn({ chat_id: chat }, tab).isSeen).toBe(false)
   })
 })
 
