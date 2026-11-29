@@ -51,4 +51,15 @@ describe('groupMessagesBySide', () => {
   it('has no runs without messages', () => {
     expect(groupMessagesBySide([])).toEqual([])
   })
+
+  it('keeps notes apart from the replies around them', () => {
+    const note: Message = { ...message('n', 16, 10, 'TENANT_MEMBER'), type: 'NOTE', payload: {} }
+    const runs = groupMessagesBySide([message('a', 16, 9, 'AGENT'), note, message('b', 16, 11, 'TENANT_MEMBER')])
+
+    expect(runs.map((run) => [run.side, run.messages.map((m) => m.id)])).toEqual([
+      ['business', ['a']],
+      ['note', ['n']],
+      ['business', ['b']],
+    ])
+  })
 })

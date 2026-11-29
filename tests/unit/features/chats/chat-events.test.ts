@@ -191,6 +191,7 @@ describe('chatLiveEvents', () => {
   it.each([
     ["a client's message", 'ACTIVE', message],
     ['a reply in a chat a person already has', 'HANDED_OFF', { ...message, sender_type: 'TENANT_MEMBER', status: 'PENDING' }],
+    ["a member's note", 'ACTIVE', { ...message, sender_type: 'TENANT_MEMBER', type: 'NOTE' }],
   ])("doesn't fetch the status for %s", (_what, status, pushed) => {
     const get = vi.spyOn(chatApi, 'get')
 
@@ -224,6 +225,18 @@ describe('chatLiveEvents', () => {
       message: { ...message, sender_type: 'TENANT_MEMBER', sender_tenant_member_id: 'ana', status: 'PENDING' },
     })
     expect(getChatWriters('c2')).toEqual([])
+  })
+
+  it("doesn't end a teammate's typing for their note", () => {
+    const { events } = chatLiveEvents(seededClient())
+    events['chat.typing']({ chat_id: 'c2', member_id: 'ana', expires_in_seconds: 25 })
+
+    events['message.created']({
+      chat_id: 'c2',
+      message: { ...message, sender_type: 'TENANT_MEMBER', sender_tenant_member_id: 'ana', type: 'NOTE' },
+    })
+
+    expect(getChatWriters('c2').map((writer) => writer.memberId)).toEqual(['ana'])
   })
 
   it('refetches the team for a reply from a teammate it doesn’t know yet', () => {
