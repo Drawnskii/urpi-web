@@ -6,6 +6,7 @@ import { cn } from '@/shared/lib/utils'
 
 import type { Message, MessageStatus } from '../model/chat'
 import { MessageBody } from './message-body'
+import { NoteLabel } from './note-label'
 import { QuotedMessage } from './quoted-message'
 
 // WhatsApp's ticks: the clock until it's sent, one tick sent, two delivered, two in primary read
@@ -35,11 +36,13 @@ interface MessageBubbleProps {
   failure?: ReactNode
 }
 
-// One message: client messages on the left, the agent's and members' on the right
+// One message: client messages on the left, the agent's and members' on the right, their notes there
+// too in the note's color
 export function MessageBubble(props: MessageBubbleProps) {
   const { chatId, message, isContinued = false, author = null, reaction, quoted, failure } = props
   const isClient = message.sender_type === 'CLIENT'
-  // Client messages have no status (they're incoming)
+  const isNote = message.type === 'NOTE'
+  // Client messages and notes have no status: nothing sends them
   const status = message.status ? STATUS_ICONS[message.status] : null
 
   return (
@@ -51,10 +54,12 @@ export function MessageBubble(props: MessageBubbleProps) {
           // max-w-full: on our side the bubble hugs its content, which a long file name would widen
           'relative flex max-w-full min-w-0 flex-col gap-1 rounded-xl px-3 py-2',
           isClient ? 'rounded-bl-sm bg-accent text-accent-foreground' : 'rounded-br-sm bg-secondary text-secondary-foreground',
+          isNote && 'bg-note text-note-foreground',
           isContinued && (isClient ? 'rounded-tl-sm' : 'rounded-tr-sm'),
           reaction && 'mb-3',
         )}
       >
+        {isNote && <NoteLabel />}
         {quoted !== undefined && <QuotedMessage quoted={quoted} />}
         <MessageBody chatId={chatId} message={message} />
         {/* WhatsApp's place for it: over the bottom edge, on the side away from the tail */}

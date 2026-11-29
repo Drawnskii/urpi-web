@@ -44,6 +44,8 @@
   --sidebar-ring: oklch(0.4200 0.0450 215);
   --read: oklch(0.52 0.22 250);
   --failed: oklch(0.50 0.19 25); /* one for both themes: the sent bubble it sits on is light in both */
+  --note: oklch(0.9500 0.0700 85);
+  --note-foreground: oklch(0.2500 0.0500 85);
   --font-sans: 'Work Sans Variable', ui-sans-serif, sans-serif, system-ui;
   --font-serif: 'Roboto Serif Variable', ui-serif, serif;
   --font-mono: 'Fira Mono', ui-monospace, monospace;
@@ -100,6 +102,8 @@
   --sidebar-border: oklch(0.2850 0.0220 215);
   --sidebar-ring: oklch(0.4280 0.0350 215);
   --read: oklch(0.60 0.22 250);
+  --note: oklch(0.3200 0.0550 85);
+  --note-foreground: oklch(0.9600 0.0300 85);
 }
 
 /* Type scale: text-display … text-caption set size, line height and weight together.
@@ -168,6 +172,8 @@
   --color-sidebar-ring: var(--sidebar-ring);
   --color-read: var(--read);
   --color-failed: var(--failed);
+  --color-note: var(--note);
+  --color-note-foreground: var(--note-foreground);
 
   --font-sans: var(--font-sans);
   --font-mono: var(--font-mono);

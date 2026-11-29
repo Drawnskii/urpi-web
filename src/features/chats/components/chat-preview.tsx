@@ -12,7 +12,7 @@ interface ChatPreviewProps {
 
 // A chat list row's second line: who is responding while someone writes (like WhatsApp's
 // "typing…"), else the last message with its author ("You: …", "Ana: …", "Urpi: …"; the client's
-// alone). Unread previews stand out
+// alone; a note says it is one: "Ana (note): …"). Unread previews stand out
 export function ChatPreview({ chat }: ChatPreviewProps) {
   const team = useTeam()
   const responding = useRespondingLabel(chat.id)
@@ -29,7 +29,8 @@ export function ChatPreview({ chat }: ChatPreviewProps) {
   const last = chat.last_message
   const author = last && authorShortName(messageAuthor(last, team))
   let preview = 'No messages yet'
-  if (last) preview = author ? `${author}: ${last.content}` : last.content
+  const mark = last?.type === 'NOTE' ? ' (note)' : ''
+  if (last) preview = author ? `${author}${mark}: ${last.content}` : last.content
 
   return (
     <span className={cn('min-w-0 flex-1 truncate text-body-sm', chat.unread_count > 0 ? 'text-foreground' : 'text-muted-foreground')}>

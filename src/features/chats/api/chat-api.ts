@@ -46,6 +46,10 @@ export const chatApi = {
   addMessage: (chatId: string, input: AddMessageInput) =>
     http<Message>(`/chats/${chatId}/messages`, { method: 'POST', body: input }),
 
+  // 201: a note only the team sees, never sent. Any chat takes one, closed ones too
+  addNote: (chatId: string, input: AddMessageInput) =>
+    http<Message>(`/chats/${chatId}/notes`, { method: 'POST', body: input }),
+
   // A signed URL to upload one file to. 409 ChatClosedError or ServiceWindowClosedError, 422
   // AttachmentNotAllowedError (another type, or too large)
   addAttachmentUpload: (chatId: string, input: AddAttachmentUploadInput) =>

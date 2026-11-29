@@ -12,6 +12,7 @@ import type {
   MessagePage,
   RenameChatInput,
   SendTemplateInput,
+  WrittenType,
 } from '../model/chat'
 import { chatApi } from './chat-api'
 import { removeMessage, replaceChat, setChatStatus, setChatTitle, upsertMessage } from './chat-cache'
@@ -36,14 +37,15 @@ function refreshClosedWindow(queryClient: QueryClient, chatId: string, error: Er
 
 // Three things arrive in any order: the optimistic message, the POST's 201 and message.created
 // from the stream. upsertMessage replaces by id, so they converge to one message
-export function useAddMessage(chatId: string) {
+export function useAddMessage(chatId: string, type: WrittenType) {
   const queryClient = useQueryClient()
   const queryKey = chatKeys.messages(chatId)
   // The optimistic message's author: the signed-in member, so it carries no name, like the saved one
   const memberId = useCurrentTenant()?.member_id ?? null
+  const add = type === 'NOTE' ? chatApi.addNote : chatApi.addMessage
 
   return useMutation({
-    mutationFn: (input: AddMessageInput) => chatApi.addMessage(chatId, input),
+    mutationFn: (input: AddMessageInput) => add(chatId, input),
     onMutate: async (input) => {
       await queryClient.cancelQueries({ queryKey })
       const optimistic: Message = {
@@ -51,9 +53,9 @@ export function useAddMessage(chatId: string) {
         sender_type: 'TENANT_MEMBER',
         sender_tenant_member_id: memberId,
         content: input.content,
-        type: 'TEXT',
+        type,
         payload: {},
-        status: 'PENDING',
+        status: type === 'NOTE' ? null : 'PENDING', // nothing sends a note
         failure_reason: null,
         failure_code: null,
         created_at: new Date().toISOString(),

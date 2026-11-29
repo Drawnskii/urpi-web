@@ -21,8 +21,8 @@ type MessageEventKind = 'message.created' | 'message.updated'
 // One pushed message, live or replayed after a reconnection
 function applyMessage(queryClient: QueryClient, kind: MessageEventKind, { chat_id, message }: ChatEvent) {
   const isNew = kind === 'message.created'
-  if (isNew) applyNewReply(queryClient, chat_id, message)
-  if (isNew && message.sender_type !== 'CLIENT') void refreshChatStatus(queryClient, chat_id)
+  if (isNew) applyNewMessage(queryClient, chat_id, message)
+  if (isNew && isReply(message)) void refreshChatStatus(queryClient, chat_id)
   // The chat's service window: a client message moves it, and a failed send may have closed it. The
   // event doesn't carry it (the rule is the backend's), so the chat is fetched again
   if ((isNew && message.sender_type === 'CLIENT') || message.status === 'FAILED') {
@@ -65,13 +65,18 @@ async function refreshChatStatus(queryClient: QueryClient, chatId: string) {
   }
 }
 
-// A reply ends its writer's typing indicator. A teammate the team list doesn't have yet (they just
-// joined): refetch it, so their name shows
-function applyNewReply(queryClient: QueryClient, chatId: string, message: Message) {
+// What the client is answered with, by the agent or a member: not their message, and not a note
+function isReply(message: Message) {
+  return message.sender_type !== 'CLIENT' && message.type !== 'NOTE'
+}
+
+// A reply ends its writer's typing indicator (a note doesn't: its writer may still be on a reply).
+// A teammate the team list doesn't have yet (they just joined): refetch it, so their name shows
+function applyNewMessage(queryClient: QueryClient, chatId: string, message: Message) {
   if (message.sender_type === 'AGENT') stopTyping(chatId, null)
   const memberId = message.sender_tenant_member_id
   if (message.sender_type !== 'TENANT_MEMBER' || memberId === null) return
-  stopTyping(chatId, memberId)
+  if (isReply(message)) stopTyping(chatId, memberId)
   const { queryKey } = tenantQueries.members()
   const team = queryClient.getQueryData<TenantMember[]>(queryKey)
   if (team && !team.some((member) => member.member_id === memberId)) void queryClient.invalidateQueries({ queryKey })

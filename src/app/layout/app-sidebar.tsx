@@ -1,5 +1,5 @@
 import { Link, useMatchRoute, useNavigate, type LinkProps } from '@tanstack/react-router'
-import { FileTextIcon, MessagesSquareIcon, PhoneIcon, type LucideIcon } from 'lucide-react'
+import { FileTextIcon, MessageSquareTextIcon, MessagesSquareIcon, PhoneIcon, type LucideIcon } from 'lucide-react'
 
 import { UserMenu } from '@/features/auth'
 import { TenantSwitcher } from '@/features/tenants'
@@ -34,6 +34,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/chats', label: 'Chats', icon: MessagesSquareIcon },
   { to: '/whatsapp', label: 'WhatsApp number', icon: PhoneIcon },
   { to: '/templates', label: 'Message templates', icon: FileTextIcon },
+  { to: '/saved-replies', label: 'Saved replies', icon: MessageSquareTextIcon },
 ]
 
 // Every cached chat and template is the old business's, and the stream is per business: a reload

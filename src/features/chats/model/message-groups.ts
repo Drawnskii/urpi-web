@@ -7,8 +7,9 @@ export interface MessageDayGroup {
   messages: Message[]
 }
 
-// Which side of the chat a message sits on: the client's, or the business's (agent and members alike)
-export type MessageSide = 'client' | 'business'
+// Which side of the chat a message sits on: the client's, or the business's (agent and members
+// alike). Members' notes sit on the business's too, apart: a note is never chained to a reply
+export type MessageSide = 'client' | 'business' | 'note'
 
 // Consecutive messages from one side: drawn close together, as one chain of bubbles
 export interface MessageRun {
@@ -17,6 +18,7 @@ export interface MessageRun {
 }
 
 function messageSide(message: Message): MessageSide {
+  if (message.type === 'NOTE') return 'note'
   return message.sender_type === 'CLIENT' ? 'client' : 'business'
 }
 

@@ -15,6 +15,7 @@ import { Route as SignedOutRouteImport } from './routes/signed-out'
 import { Route as AppChatsRouteImport } from './routes/_app.chats'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppOnboardingRouteImport } from './routes/_app.onboarding'
+import { Route as AppSavedRepliesRouteImport } from './routes/_app.saved-replies'
 import { Route as AppTemplatesRouteImport } from './routes/_app.templates'
 import { Route as AppWhatsappRouteImport } from './routes/_app.whatsapp'
 import { Route as MarketingIndexRouteImport } from './routes/_marketing.index'
@@ -48,6 +49,11 @@ const AppOnboardingRoute = AppOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSavedRepliesRoute = AppSavedRepliesRouteImport.update({
+  id: '/saved-replies',
+  path: '/saved-replies',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppTemplatesRoute = AppTemplatesRouteImport.update({
   id: '/templates',
   path: '/templates',
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   '/chats': typeof AppChatsRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
   '/onboarding': typeof AppOnboardingRoute
+  '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
   '/chats/$chatId': typeof AppChatsChatIdRoute
@@ -85,6 +92,7 @@ export interface FileRoutesByTo {
   '/chats': typeof AppChatsRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
   '/onboarding': typeof AppOnboardingRoute
+  '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
   '/chats/$chatId': typeof AppChatsChatIdRoute
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   '/_app/chats': typeof AppChatsRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/onboarding': typeof AppOnboardingRoute
+  '/_app/saved-replies': typeof AppSavedRepliesRoute
   '/_app/templates': typeof AppTemplatesRoute
   '/_app/whatsapp': typeof AppWhatsappRoute
   '/_marketing/': typeof MarketingIndexRoute
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | '/chats'
     | '/dashboard'
     | '/onboarding'
+    | '/saved-replies'
     | '/templates'
     | '/whatsapp'
     | '/chats/$chatId'
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/chats'
     | '/dashboard'
     | '/onboarding'
+    | '/saved-replies'
     | '/templates'
     | '/whatsapp'
     | '/chats/$chatId'
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/_app/chats'
     | '/_app/dashboard'
     | '/_app/onboarding'
+    | '/_app/saved-replies'
     | '/_app/templates'
     | '/_app/whatsapp'
     | '/_marketing/'
@@ -187,6 +199,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOnboardingRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/saved-replies': {
+      id: '/_app/saved-replies'
+      path: '/saved-replies'
+      fullPath: '/saved-replies'
+      preLoaderRoute: typeof AppSavedRepliesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/templates': {
       id: '/_app/templates'
       path: '/templates'
@@ -234,6 +253,7 @@ interface AppRouteChildren {
   AppChatsRoute: typeof AppChatsRouteWithChildren
   AppDashboardRoute: typeof AppDashboardRoute
   AppOnboardingRoute: typeof AppOnboardingRoute
+  AppSavedRepliesRoute: typeof AppSavedRepliesRoute
   AppTemplatesRoute: typeof AppTemplatesRoute
   AppWhatsappRoute: typeof AppWhatsappRoute
 }
@@ -242,6 +262,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppChatsRoute: AppChatsRouteWithChildren,
   AppDashboardRoute: AppDashboardRoute,
   AppOnboardingRoute: AppOnboardingRoute,
+  AppSavedRepliesRoute: AppSavedRepliesRoute,
   AppTemplatesRoute: AppTemplatesRoute,
   AppWhatsappRoute: AppWhatsappRoute,
 }

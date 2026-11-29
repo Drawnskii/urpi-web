@@ -77,6 +77,7 @@ type MessageType =
   | 'REACTION'
   | 'INTERACTIVE'
   | 'TEMPLATE'
+  | 'NOTE' // a member's note: only the team sees it, and it's never sent
   | 'UNSUPPORTED'
 
 // A message's file and where it is: a client's waiting, being downloaded, in Urpi's bucket or never
@@ -139,6 +140,7 @@ export interface MessagePayloads {
   REACTION: { target_message_id: string | null; emoji: string } // emoji "": the client removed it
   INTERACTIVE: InteractiveChoice | InteractiveOffer
   TEMPLATE: { name: string; language: string; values: Record<string, string> } // by variable
+  NOTE: Record<string, never>
   UNSUPPORTED: { meta_type: string } // Meta's name for it: order, edit, poll_creation…
 }
 
@@ -147,7 +149,7 @@ interface MessageBase {
   sender_type: SenderType
   sender_tenant_member_id: string | null  // TENANT_MEMBER: who wrote it; null on the others, and once the member is deleted
   content: string                // always readable: the text, or a placeholder ("📷 Photo: caption")
-  status: MessageStatus | null   // null on client messages
+  status: MessageStatus | null   // null on client messages and notes
   failure_reason: SendFailure | null  // FAILED only
   failure_code: number | null    // FAILED only: Meta's error code, when it gave one
   created_at: string             // ISO 8601
@@ -172,7 +174,10 @@ export interface RenameChatInput {
   title: string | null
 }
 
-// Mirrors AddMessageIn
+// A reply to the client, or a note for the team
+export type WrittenType = Extract<MessageType, 'TEXT' | 'NOTE'>
+
+// Mirrors AddMessageIn: a reply's or a note's text
 export interface AddMessageInput {
   content: string
 }
