@@ -1,4 +1,4 @@
-import { NotificationChoices, QuietHoursForm, SendTestButton } from '@/features/notifications'
+import { NotificationChoices, QuietHoursForm, SendTestButton, SoundSwitch } from '@/features/notifications'
 
 export function NotificationsPage() {
   return (
@@ -19,6 +19,13 @@ export function NotificationsPage() {
           In these hours only urgent events interrupt you. The rest wait for you quietly.
         </p>
         <QuietHoursForm />
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2>Sound</h2>
+        <p className="text-muted-foreground">
+          Only in this browser, while Urpi is open and after you’ve clicked in the page.
+        </p>
+        <SoundSwitch />
       </section>
       <section className="flex flex-col gap-3">
         <h2>Test</h2>

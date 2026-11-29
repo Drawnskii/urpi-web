@@ -1,6 +1,6 @@
 import { http } from '@/shared/api'
 
-import type { Notification, NotificationChoice, NotificationSettings, QuietHours } from '../model/notification'
+import type { NotificationChoice, NotificationFeed, NotificationSettings, QuietHours } from '../model/notification'
 
 // All are the signed-in member's own: the server takes who from the session
 export const notificationApi = {
@@ -17,6 +17,12 @@ export const notificationApi = {
   // 202: queued, for the notifier worker
   sendTest: () => http<{ queued_at: string }>('/notifications/test', { method: 'POST' }),
 
-  // The newest first
-  list: () => http<Notification[]>('/notifications'),
+  // The newest, and how many are unread
+  feed: () => http<NotificationFeed>('/notifications'),
+
+  // 204. One already read changes nothing
+  markRead: (notificationId: string) => http<void>(`/notifications/${notificationId}/read`, { method: 'POST' }),
+
+  // 204
+  markAllRead: () => http<void>('/notifications/read-all', { method: 'POST' }),
 }

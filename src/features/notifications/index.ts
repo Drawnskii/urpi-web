@@ -1,4 +1,7 @@
+export { notificationLiveEvents } from './api/notification-events'
 export { notificationQueries } from './api/notification-queries'
+export { NotificationBell } from './components/notification-bell'
 export { NotificationChoices } from './components/notification-choices'
 export { QuietHoursForm } from './components/quiet-hours-form'
 export { SendTestButton } from './components/send-test-button'
+export { SoundSwitch } from './components/sound-switch'

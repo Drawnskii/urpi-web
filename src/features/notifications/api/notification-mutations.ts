@@ -1,8 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import { findTest, withChoice, type NotificationChoice, type QuietHours } from '../model/notification'
+import {
+  findTest,
+  withChoice,
+  type NotificationChoice,
+  type NotificationSettings,
+  type QuietHours,
+} from '../model/notification'
 import { notificationApi } from './notification-api'
-import { notificationQueries } from './notification-queries'
+import { notificationKeys } from './notification-queries'
 
 // The notifier takes a queued test within about a second
 const TEST_CHECKS = 15
@@ -11,10 +17,10 @@ const TEST_CHECK_MS = 1000
 // Optimistic: a switch that waits looks stuck. One at a time, so the last click is what's saved
 export function useChangeNotificationChoice() {
   const queryClient = useQueryClient()
-  const { queryKey } = notificationQueries.settings()
+  const queryKey = notificationKeys.settings()
 
   function show(choice: NotificationChoice) {
-    queryClient.setQueryData(queryKey, (settings) => settings && withChoice(settings, choice))
+    queryClient.setQueryData<NotificationSettings>(queryKey, (settings) => settings && withChoice(settings, choice))
   }
 
   return useMutation({
@@ -31,13 +37,27 @@ export function useChangeNotificationChoice() {
 
 export function useChangeQuietHours() {
   const queryClient = useQueryClient()
-  const { queryKey } = notificationQueries.settings()
 
   return useMutation({
     mutationFn: notificationApi.changeQuietHours,
     onSuccess: (_nothing, quietHours: QuietHours | null) => {
-      queryClient.setQueryData(queryKey, (settings) => settings && { ...settings, quiet_hours: quietHours })
+      queryClient.setQueryData<NotificationSettings>(
+        notificationKeys.settings(),
+        (settings) => settings && { ...settings, quiet_hours: quietHours },
+      )
     },
+  })
+}
+
+// One notification, or all of them with null. The server also pushes the changed list; reading it
+// again covers a stream that is reconnecting
+export function useMarkNotificationsRead() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (notificationId: string | null) =>
+      notificationId === null ? notificationApi.markAllRead() : notificationApi.markRead(notificationId),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: notificationKeys.feed() }),
   })
 }
 
@@ -48,7 +68,7 @@ export function useSendTestNotification() {
       const { queued_at } = await notificationApi.sendTest()
       for (let check = 0; check < TEST_CHECKS; check++) {
         await new Promise((resolve) => setTimeout(resolve, TEST_CHECK_MS))
-        const arrived = findTest(await notificationApi.list(), queued_at)
+        const arrived = findTest((await notificationApi.feed()).items, queued_at)
         if (arrived) return arrived
       }
       return null

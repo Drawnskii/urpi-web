@@ -48,11 +48,20 @@ export interface NotificationChoice {
 export interface Notification {
   id: string
   type: NoticeType
+  urgency: Urgency
   entity_id: string
+  chat_id: string | null // the chat it happened in, when in one
+  chat_name: string | null // its title or the client's name
   alerts: boolean
   read_at: string | null
   created_at: string
   updated_at: string // the last time it happened
+}
+
+// Mirrors NotificationFeedOut: GET /notifications and the notifications.changed live event
+export interface NotificationFeed {
+  items: Notification[] // the newest first
+  unread_count: number // of all of them, not only these
 }
 
 export const CHANNEL_LABELS: Record<NotificationChannel, string> = { IN_APP: 'In the app' }
@@ -117,4 +126,43 @@ export function checkQuietHours({ start, end }: QuietHours) {
 export function findTest(notifications: Notification[], queuedAt: string) {
   const asked = Date.parse(queuedAt)
   return notifications.find((item) => item.type === 'TEST' && Date.parse(item.updated_at) >= asked)
+}
+
+export function notificationLabel(type: NoticeType) {
+  return type === 'TEST' ? 'Test notification' : EVENT_INFO[type].label
+}
+
+// The page about each event that doesn't happen in a chat, or whose chat is gone
+const PAGES = {
+  CHAT_NEEDS_PERSON: '/chats',
+  ORDER_PLACED: '/chats',
+  APPOINTMENT_BOOKED: '/chats',
+  APPOINTMENT_CANCELLED: '/chats',
+  TEMPLATE_REVIEWED: '/templates',
+  WHATSAPP_DISCONNECTED: '/whatsapp',
+  PAYMENT_METHOD_MISSING: '/whatsapp',
+  TEST: '/notifications',
+} as const satisfies Record<NoticeType, string>
+
+// Where opening a notification leads: its chat, else its page. Orders and appointments have no
+// page of their own yet
+export function notificationTarget({ type, chat_id }: Pick<Notification, 'type' | 'chat_id'>) {
+  return chat_id ? ({ to: '/chats/$chatId', params: { chatId: chat_id } } as const) : { to: PAGES[type] }
+}
+
+// Those to interrupt the member for: urgent, unread, and new or happened again since previous
+export function newUrgent(previous: Notification[], current: Notification[]) {
+  const seen = new Map(previous.map((item) => [item.id, item.updated_at]))
+  return current.filter(
+    (item) => item.urgency === 'HIGH' && item.alerts && item.read_at === null && seen.get(item.id) !== item.updated_at,
+  )
+}
+
+export function badgeText(unread: number) {
+  return unread > 99 ? '99+' : String(unread)
+}
+
+// "(3) Urpi"
+export function tabTitle(unread: number) {
+  return unread > 0 ? `(${unread}) Urpi` : 'Urpi'
 }

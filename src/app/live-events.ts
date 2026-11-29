@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 
 import { chatLiveEvents } from '@/features/chats'
 import { templateLiveEvents } from '@/features/message-templates'
+import { notificationLiveEvents } from '@/features/notifications'
 import { useCurrentTenantId } from '@/features/tenants'
 import { whatsAppConnectionLiveEvents } from '@/features/whatsapp-connection'
 import { connectLiveEvents } from '@/shared/api'
@@ -22,7 +23,12 @@ export function useLiveEvents() {
     // listened may have missed a change, so refetch what was fetched before it
     return connectLiveEvents({
       path: '/events',
-      subscribers: [chatLiveEvents(queryClient), templateLiveEvents(queryClient), whatsAppConnectionLiveEvents(queryClient)],
+      subscribers: [
+        chatLiveEvents(queryClient),
+        templateLiveEvents(queryClient),
+        whatsAppConnectionLiveEvents(queryClient),
+        notificationLiveEvents(queryClient),
+      ],
       onFirstReady: () => {
         const readyAt = Date.now()
         void queryClient.invalidateQueries({

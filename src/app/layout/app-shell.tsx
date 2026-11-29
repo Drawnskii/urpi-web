@@ -1,9 +1,15 @@
 import type { CSSProperties, ReactNode } from 'react'
 
+import { NotificationBell } from '@/features/notifications'
+import { useCurrentTenantId } from '@/features/tenants'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/shared/components/ui/sidebar'
+import { cn } from '@/shared/lib/utils'
 
 import { AppSidebar } from './app-sidebar'
 import { ThemeToggle } from './theme-toggle'
+
+// A header button's own 48px square: equal space on both sides
+const HEADER_SLOT = 'flex size-12 shrink-0 items-center justify-center'
 
 interface AppShellProps {
   children: ReactNode
@@ -11,6 +17,9 @@ interface AppShellProps {
 
 // Every page: the sidebar (a sheet on phones) and the page in the inset, which scrolls on its own
 export function AppShell({ children }: AppShellProps) {
+  // Notifications are a business's: none before the user has one (onboarding)
+  const tenantId = useCurrentTenantId()
+
   return (
     // Narrower than shadcn's 16rem when open (the longest label is "Message templates"); wider than
     // its 3rem when collapsed, with 16px on each side of the icons
@@ -18,12 +27,12 @@ export function AppShell({ children }: AppShellProps) {
       <AppSidebar />
       <SidebarInset className="h-svh overflow-hidden">
         <header className="flex h-12 shrink-0 items-center border-b">
-          {/* Each button centered in its own 48px square: equal space on both sides. The trigger is for
-              phones only: there the sidebar is a closed sheet, with no trigger of its own */}
-          <div className="flex size-12 shrink-0 items-center justify-center md:hidden">
+          {/* The trigger is for phones only: there the sidebar is a closed sheet, with no trigger of its own */}
+          <div className={cn(HEADER_SLOT, 'md:hidden')}>
             <SidebarTrigger />
           </div>
-          <div className="ml-auto flex size-12 shrink-0 items-center justify-center">
+          <div className={cn(HEADER_SLOT, 'ml-auto')}>{tenantId && <NotificationBell />}</div>
+          <div className={HEADER_SLOT}>
             <ThemeToggle />
           </div>
         </header>
