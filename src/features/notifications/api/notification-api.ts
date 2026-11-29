@@ -25,4 +25,13 @@ export const notificationApi = {
 
   // 204
   markAllRead: () => http<void>('/notifications/read-all', { method: 'POST' }),
+
+  // The user's browsers, for all their businesses.
+  // 204. 422 InvalidPushSubscriptionError. Adding one again updates its keys
+  addPushSubscription: (subscription: PushSubscriptionJSON) =>
+    http<void>('/push-subscriptions', { method: 'PUT', body: subscription }),
+
+  // 204, whether the user had it or not
+  removePushSubscription: (endpoint: string) =>
+    http<void>('/push-subscriptions', { method: 'DELETE', body: { endpoint } }),
 }

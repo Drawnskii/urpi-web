@@ -10,13 +10,18 @@ import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/shared/
 import { useMarkNotificationsRead } from '../api/notification-mutations'
 import { notificationQueries } from '../api/notification-queries'
 import { useNotificationAlerts } from '../hooks/use-notification-alerts'
+import { usePush } from '../hooks/use-push'
 import { useUnreadTitle } from '../hooks/use-unread-title'
 import { badgeText, notificationTarget, type Notification } from '../model/notification'
 import { NotificationList } from './notification-list'
 
-// In the shell's header, on every page: the unread count, the newest notifications, and what
-// interrupts the member (toast, sound, the tab's title)
-export function NotificationBell() {
+interface NotificationBellProps {
+  userId: string
+}
+
+// In the shell's header, on every page: the unread count, the newest notifications, what interrupts
+// the member (toast, sound, the tab's title) and the app's side of push
+export function NotificationBell({ userId }: NotificationBellProps) {
   const feed = useQuery(notificationQueries.feed())
   const markRead = useMarkNotificationsRead()
   const navigate = useNavigate()
@@ -38,6 +43,7 @@ export function NotificationBell() {
     void navigate(notificationTarget(item))
   })
   useUnreadTitle(unread)
+  usePush(userId)
 
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>

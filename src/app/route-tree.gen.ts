@@ -16,6 +16,7 @@ import { Route as AppChatsRouteImport } from './routes/_app.chats'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
 import { Route as AppOnboardingRouteImport } from './routes/_app.onboarding'
+import { Route as AppOpenNotificationRouteImport } from './routes/_app.open-notification'
 import { Route as AppSavedRepliesRouteImport } from './routes/_app.saved-replies'
 import { Route as AppTemplatesRouteImport } from './routes/_app.templates'
 import { Route as AppWhatsappRouteImport } from './routes/_app.whatsapp'
@@ -55,6 +56,11 @@ const AppOnboardingRoute = AppOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOpenNotificationRoute = AppOpenNotificationRouteImport.update({
+  id: '/open-notification',
+  path: '/open-notification',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSavedRepliesRoute = AppSavedRepliesRouteImport.update({
   id: '/saved-replies',
   path: '/saved-replies',
@@ -88,6 +94,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AppDashboardRoute
   '/notifications': typeof AppNotificationsRoute
   '/onboarding': typeof AppOnboardingRoute
+  '/open-notification': typeof AppOpenNotificationRoute
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
@@ -100,6 +107,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AppDashboardRoute
   '/notifications': typeof AppNotificationsRoute
   '/onboarding': typeof AppOnboardingRoute
+  '/open-notification': typeof AppOpenNotificationRoute
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
@@ -114,6 +122,7 @@ export interface FileRoutesById {
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/notifications': typeof AppNotificationsRoute
   '/_app/onboarding': typeof AppOnboardingRoute
+  '/_app/open-notification': typeof AppOpenNotificationRoute
   '/_app/saved-replies': typeof AppSavedRepliesRoute
   '/_app/templates': typeof AppTemplatesRoute
   '/_app/whatsapp': typeof AppWhatsappRoute
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/notifications'
     | '/onboarding'
+    | '/open-notification'
     | '/saved-replies'
     | '/templates'
     | '/whatsapp'
@@ -141,6 +151,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/notifications'
     | '/onboarding'
+    | '/open-notification'
     | '/saved-replies'
     | '/templates'
     | '/whatsapp'
@@ -154,6 +165,7 @@ export interface FileRouteTypes {
     | '/_app/dashboard'
     | '/_app/notifications'
     | '/_app/onboarding'
+    | '/_app/open-notification'
     | '/_app/saved-replies'
     | '/_app/templates'
     | '/_app/whatsapp'
@@ -218,6 +230,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOnboardingRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/open-notification': {
+      id: '/_app/open-notification'
+      path: '/open-notification'
+      fullPath: '/open-notification'
+      preLoaderRoute: typeof AppOpenNotificationRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/saved-replies': {
       id: '/_app/saved-replies'
       path: '/saved-replies'
@@ -273,6 +292,7 @@ interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppOnboardingRoute: typeof AppOnboardingRoute
+  AppOpenNotificationRoute: typeof AppOpenNotificationRoute
   AppSavedRepliesRoute: typeof AppSavedRepliesRoute
   AppTemplatesRoute: typeof AppTemplatesRoute
   AppWhatsappRoute: typeof AppWhatsappRoute
@@ -283,6 +303,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppNotificationsRoute: AppNotificationsRoute,
   AppOnboardingRoute: AppOnboardingRoute,
+  AppOpenNotificationRoute: AppOpenNotificationRoute,
   AppSavedRepliesRoute: AppSavedRepliesRoute,
   AppTemplatesRoute: AppTemplatesRoute,
   AppWhatsappRoute: AppWhatsappRoute,

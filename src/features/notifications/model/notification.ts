@@ -13,7 +13,7 @@ export type NoticeType =
 
 export type ChoosableNoticeType = Exclude<NoticeType, 'TEST'>
 
-export type NotificationChannel = 'IN_APP'
+export type NotificationChannel = 'IN_APP' | 'WEB_PUSH'
 
 export type Urgency = 'HIGH' | 'MEDIUM' | 'LOW'
 
@@ -35,6 +35,7 @@ export interface NotificationSettings {
   events: EventSetting[] // only those this member can get
   quiet_hours: QuietHours | null
   timezone: string // the one quiet hours follow
+  push_public_key: string // what a browser subscribes to pushes with
 }
 
 // Mirrors NotificationChoiceIn
@@ -64,7 +65,7 @@ export interface NotificationFeed {
   unread_count: number // of all of them, not only these
 }
 
-export const CHANNEL_LABELS: Record<NotificationChannel, string> = { IN_APP: 'In the app' }
+export const CHANNEL_LABELS: Record<NotificationChannel, string> = { IN_APP: 'In the app', WEB_PUSH: 'Push' }
 
 export const EVENT_INFO: Record<ChoosableNoticeType, { label: string; hint: string }> = {
   CHAT_NEEDS_PERSON: {
@@ -143,6 +144,10 @@ const PAGES = {
   PAYMENT_METHOD_MISSING: '/whatsapp',
   TEST: '/notifications',
 } as const satisfies Record<NoticeType, string>
+
+export function isNoticeType(value: unknown): value is NoticeType {
+  return typeof value === 'string' && Object.hasOwn(PAGES, value)
+}
 
 // Where opening a notification leads: its chat, else its page. Orders and appointments have no
 // page of their own yet

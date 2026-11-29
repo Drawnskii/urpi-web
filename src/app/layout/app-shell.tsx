@@ -1,5 +1,7 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
 import type { CSSProperties, ReactNode } from 'react'
 
+import { authQueries } from '@/features/auth'
 import { NotificationBell } from '@/features/notifications'
 import { useCurrentTenantId } from '@/features/tenants'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/shared/components/ui/sidebar'
@@ -19,6 +21,7 @@ interface AppShellProps {
 export function AppShell({ children }: AppShellProps) {
   // Notifications are a business's: none before the user has one (onboarding)
   const tenantId = useCurrentTenantId()
+  const { data: user } = useSuspenseQuery(authQueries.me())
 
   return (
     // Narrower than shadcn's 16rem when open (the longest label is "Message templates"); wider than
@@ -31,7 +34,7 @@ export function AppShell({ children }: AppShellProps) {
           <div className={cn(HEADER_SLOT, 'md:hidden')}>
             <SidebarTrigger />
           </div>
-          <div className={cn(HEADER_SLOT, 'ml-auto')}>{tenantId && <NotificationBell />}</div>
+          <div className={cn(HEADER_SLOT, 'ml-auto')}>{tenantId && <NotificationBell userId={user.id} />}</div>
           <div className={HEADER_SLOT}>
             <ThemeToggle />
           </div>

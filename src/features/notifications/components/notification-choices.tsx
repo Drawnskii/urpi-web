@@ -22,7 +22,7 @@ export function NotificationChoices() {
             Event
           </th>
           {CHANNELS.map((channel) => (
-            <th key={channel} scope="col" className="w-24 py-2 text-center font-normal">
+            <th key={channel} scope="col" className="w-16 py-2 text-center font-normal sm:w-24">
               {CHANNEL_LABELS[channel]}
             </th>
           ))}

@@ -4,7 +4,7 @@ import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
 
 import { playChime } from '../model/chime'
-import { setSoundOn, useIsSoundOn } from '../model/sound-store'
+import { setSoundOn, useIsSoundOn } from '../model/device-store'
 
 // This browser's own setting. Turning it on plays the chime, so the member hears what they chose
 export function SoundSwitch() {

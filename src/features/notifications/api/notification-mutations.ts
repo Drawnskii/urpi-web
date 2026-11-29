@@ -9,6 +9,7 @@ import {
 } from '../model/notification'
 import { notificationApi } from './notification-api'
 import { notificationKeys } from './notification-queries'
+import { turnOffPush, turnOnPush } from './push'
 
 // The notifier takes a queued test within about a second
 const TEST_CHECKS = 15
@@ -60,6 +61,19 @@ export function useMarkNotificationsRead() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: notificationKeys.feed() }),
   })
 }
+
+// Turning push on or off reads this browser's state again, whatever happened
+function usePushChange<Input>(change: (input: Input) => Promise<void>) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: change,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: notificationKeys.push() }),
+  })
+}
+
+export const useTurnOnPush = () => usePushChange(turnOnPush)
+export const useTurnOffPush = () => usePushChange<void>(turnOffPush)
 
 // Sends a test and waits for it to arrive: its notification, or null when it hasn't after 15 s
 export function useSendTestNotification() {

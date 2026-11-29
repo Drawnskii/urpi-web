@@ -6,6 +6,8 @@ import { setupHttp } from '@/app/http'
 import '@/app/styles/index.css'
 
 setupHttp()
+// Shows pushes with the app closed (public/sw.js). A browser without it just gets none
+void navigator.serviceWorker?.register('/sw.js').catch(() => {})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -1,6 +1,11 @@
-import { NotificationChoices, QuietHoursForm, SendTestButton, SoundSwitch } from '@/features/notifications'
+import { useSuspenseQuery } from '@tanstack/react-query'
+
+import { authQueries } from '@/features/auth'
+import { NotificationChoices, PushSettings, QuietHoursForm, SendTestButton, SoundSwitch } from '@/features/notifications'
 
 export function NotificationsPage() {
+  const { data: user } = useSuspenseQuery(authQueries.me())
+
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-8 p-6">
       <header className="flex flex-col gap-2">
@@ -19,6 +24,13 @@ export function NotificationsPage() {
           In these hours only urgent events interrupt you. The rest wait for you quietly.
         </p>
         <QuietHoursForm />
+      </section>
+      <section className="flex flex-col gap-3">
+        <h2>Push on this device</h2>
+        <p className="text-muted-foreground">
+          Get told when a client needs you, with Urpi closed: your phone or computer shows it.
+        </p>
+        <PushSettings userId={user.id} />
       </section>
       <section className="flex flex-col gap-3">
         <h2>Sound</h2>

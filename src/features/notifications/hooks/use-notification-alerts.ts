@@ -1,26 +1,29 @@
-import { useMatchRoute } from '@tanstack/react-router'
+import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { toast } from 'sonner'
 
+import { isPushedHere } from '../api/push'
 import { claimAcrossTabs } from '../model/alert-claim'
 import { canPlayChime, playChime } from '../model/chime'
+import { isSoundOn } from '../model/device-store'
 import { alertTurn, newUrgent, notificationLabel, type Notification } from '../model/notification'
-import { isSoundOn } from '../model/sound-store'
+import { useViewedChat } from './use-viewed-chat'
 
 // Long enough to read and reach "Open"
 const TOAST_MS = 10_000
 
 // Interrupts the member for what is urgent and new since the list last changed: one toast, and one
 // chime when they turned it on, whatever the number of open tabs, and neither for the chat on
-// screen. What was already there when the page loaded stays quiet
+// screen. With Urpi not in front, an event pushed to this browser sounds as the system's
+// notification instead of the chime. What was already there when the page loaded stays quiet
 export function useNotificationAlerts(items: Notification[] | undefined, onOpen: (item: Notification) => void) {
   const previous = useRef(items)
-  const matchRoute = useMatchRoute()
+  const viewedChat = useViewedChat()
+  const queryClient = useQueryClient()
 
   const interrupt = useEffectEvent((fresh: Notification[]) => {
-    const chat = matchRoute({ to: '/chats/$chatId' })
     const tab = {
-      chatId: chat ? chat.chatId : undefined,
+      chatId: viewedChat(),
       isVisible: document.visibilityState === 'visible',
       isFocused: document.hasFocus(),
     }
@@ -37,10 +40,14 @@ export function useNotificationAlerts(items: Notification[] | undefined, onOpen:
           action: { label: 'Open', onClick: () => onOpen(item) },
         })
       })
-      // A tab that can't play leaves the chime to one that can
+      // A tab that can't or shouldn't play leaves the chime to one that does
       if (isSeen || (isSoundOn() && canPlayChime())) {
-        claimAcrossTabs(`urpi-chime ${happening}`, delayMs, () => {
-          if (!isSeen) playChime()
+        const isAway = !isSeen && !tab.isFocused
+        void (isAway ? isPushedHere(item.type, queryClient) : Promise.resolve(false)).then((isSystemsTurn) => {
+          if (isSystemsTurn) return
+          claimAcrossTabs(`urpi-chime ${happening}`, delayMs, () => {
+            if (!isSeen) playChime()
+          })
         })
       }
     }
