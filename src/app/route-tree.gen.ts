@@ -14,6 +14,7 @@ import { Route as MarketingRouteImport } from './routes/_marketing'
 import { Route as SignedOutRouteImport } from './routes/signed-out'
 import { Route as AppChatsRouteImport } from './routes/_app.chats'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
+import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
 import { Route as AppOnboardingRouteImport } from './routes/_app.onboarding'
 import { Route as AppSavedRepliesRouteImport } from './routes/_app.saved-replies'
 import { Route as AppTemplatesRouteImport } from './routes/_app.templates'
@@ -42,6 +43,11 @@ const AppChatsRoute = AppChatsRouteImport.update({
 const AppDashboardRoute = AppDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppNotificationsRoute = AppNotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => AppRoute,
 } as any)
 const AppOnboardingRoute = AppOnboardingRouteImport.update({
@@ -80,6 +86,7 @@ export interface FileRoutesByFullPath {
   '/signed-out': typeof SignedOutRoute
   '/chats': typeof AppChatsRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
+  '/notifications': typeof AppNotificationsRoute
   '/onboarding': typeof AppOnboardingRoute
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
@@ -91,6 +98,7 @@ export interface FileRoutesByTo {
   '/signed-out': typeof SignedOutRoute
   '/chats': typeof AppChatsRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
+  '/notifications': typeof AppNotificationsRoute
   '/onboarding': typeof AppOnboardingRoute
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
@@ -104,6 +112,7 @@ export interface FileRoutesById {
   '/signed-out': typeof SignedOutRoute
   '/_app/chats': typeof AppChatsRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/notifications': typeof AppNotificationsRoute
   '/_app/onboarding': typeof AppOnboardingRoute
   '/_app/saved-replies': typeof AppSavedRepliesRoute
   '/_app/templates': typeof AppTemplatesRoute
@@ -118,6 +127,7 @@ export interface FileRouteTypes {
     | '/signed-out'
     | '/chats'
     | '/dashboard'
+    | '/notifications'
     | '/onboarding'
     | '/saved-replies'
     | '/templates'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/signed-out'
     | '/chats'
     | '/dashboard'
+    | '/notifications'
     | '/onboarding'
     | '/saved-replies'
     | '/templates'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/signed-out'
     | '/_app/chats'
     | '/_app/dashboard'
+    | '/_app/notifications'
     | '/_app/onboarding'
     | '/_app/saved-replies'
     | '/_app/templates'
@@ -190,6 +202,13 @@ declare module '@tanstack/react-router' {
       path: '/dashboard'
       fullPath: '/dashboard'
       preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/notifications': {
+      id: '/_app/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof AppNotificationsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/onboarding': {
@@ -252,6 +271,7 @@ const AppChatsRouteWithChildren = AppChatsRoute._addFileChildren(
 interface AppRouteChildren {
   AppChatsRoute: typeof AppChatsRouteWithChildren
   AppDashboardRoute: typeof AppDashboardRoute
+  AppNotificationsRoute: typeof AppNotificationsRoute
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppSavedRepliesRoute: typeof AppSavedRepliesRoute
   AppTemplatesRoute: typeof AppTemplatesRoute
@@ -261,6 +281,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppChatsRoute: AppChatsRouteWithChildren,
   AppDashboardRoute: AppDashboardRoute,
+  AppNotificationsRoute: AppNotificationsRoute,
   AppOnboardingRoute: AppOnboardingRoute,
   AppSavedRepliesRoute: AppSavedRepliesRoute,
   AppTemplatesRoute: AppTemplatesRoute,
