@@ -9,6 +9,8 @@ interface SoundState {
   setOn: (isOn: boolean) => void
 }
 
+const STORAGE_KEY = 'urpi-notification-sound'
+
 const useSoundStore = create<SoundState>()(
   persist(
     (set) => ({
@@ -16,12 +18,19 @@ const useSoundStore = create<SoundState>()(
       setOn: (isOn) => set({ isOn }),
     }),
     {
-      name: 'urpi-notification-sound',
+      name: STORAGE_KEY,
       storage: createJSONStorage(() => safeLocalStorage),
       partialize: (state) => ({ isOn: state.isOn }),
     },
   ),
 )
+
+// The member's other tabs change it too: follow them, as any of them may be the one that chimes
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key === STORAGE_KEY) void useSoundStore.persist.rehydrate()
+  })
+}
 
 export const useIsSoundOn = () => useSoundStore((state) => state.isOn)
 

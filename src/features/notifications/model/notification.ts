@@ -158,6 +158,24 @@ export function newUrgent(previous: Notification[], current: Notification[]) {
   )
 }
 
+// What a tab is showing when an alert reaches it
+export interface TabView {
+  chatId: string | undefined // the chat on screen
+  isVisible: boolean
+  isFocused: boolean
+}
+
+// How far apart tabs take their turn: enough for an earlier one to have claimed the alert
+const TURN_MS = 250
+
+// This tab's turn to claim an alert among the member's open tabs: one showing that chat first (it
+// has nothing to say), then the focused one, any on screen, a hidden one
+export function alertTurn({ chat_id }: Pick<Notification, 'chat_id'>, tab: TabView) {
+  const isSeen = tab.isVisible && chat_id !== null && chat_id === tab.chatId
+  const place = isSeen ? 0 : tab.isFocused ? 1 : tab.isVisible ? 2 : 3
+  return { isSeen, delayMs: place * TURN_MS }
+}
+
 export function badgeText(unread: number) {
   return unread > 99 ? '99+' : String(unread)
 }
