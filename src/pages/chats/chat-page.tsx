@@ -2,7 +2,7 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { ArrowLeftIcon } from 'lucide-react'
 
-import { chatDisplayName, chatQueries, ChatResponderBadge, MessageComposer, MessageList } from '@/features/chats'
+import { ChatConversation, chatDisplayName, chatQueries, ChatResponderBadge } from '@/features/chats'
 import { Button } from '@/shared/components/ui/button'
 
 const route = getRouteApi('/_app/chats/$chatId')
@@ -24,10 +24,9 @@ export function ChatPage() {
         <h2 className="mr-auto truncate text-h4">{chatDisplayName(chat)}</h2>
         <ChatResponderBadge status={chat.status} />
       </header>
-      <MessageList chatId={chatId}>
-        {/* Keyed: this page stays mounted between chats, and a draft must never follow to another client */}
-        <MessageComposer key={chat.id} chat={chat} />
-      </MessageList>
+      {/* Keyed: this page stays mounted between chats, and a draft or a file must never follow to
+          another client */}
+      <ChatConversation key={chat.id} chat={chat} />
     </>
   )
 }

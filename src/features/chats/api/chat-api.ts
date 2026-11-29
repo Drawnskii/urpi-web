@@ -1,7 +1,10 @@
 import { http } from '@/shared/api'
 
 import type {
+  AddAttachmentInput,
+  AddAttachmentUploadInput,
   AddMessageInput,
+  AttachmentUpload,
   Chat,
   ChatPage,
   MediaLink,
@@ -42,6 +45,17 @@ export const chatApi = {
   // 201: the message is PENDING; the backend's send worker delivers it. 409 ChatClosedError on a closed chat
   addMessage: (chatId: string, input: AddMessageInput) =>
     http<Message>(`/chats/${chatId}/messages`, { method: 'POST', body: input }),
+
+  // A signed URL to upload one file to. 409 ChatClosedError or ServiceWindowClosedError, 422
+  // AttachmentNotAllowedError (another type, or too large)
+  addAttachmentUpload: (chatId: string, input: AddAttachmentUploadInput) =>
+    http<AttachmentUpload>(`/chats/${chatId}/attachments/uploads`, { method: 'POST', body: input }),
+
+  // 201: the uploaded file as a PENDING message. 404 AttachmentNotFoundError (nothing was uploaded,
+  // or over an hour ago), 422 AttachmentNotAllowedError (an image WhatsApp doesn't take), 503
+  // MediaStorageError, and addMessage's refusals
+  addAttachment: (chatId: string, input: AddAttachmentInput) =>
+    http<Message>(`/chats/${chatId}/attachments`, { method: 'POST', body: input }),
 
   // 201: an approved template, PENDING like a message; it goes inside the service window or not.
   // 404 TemplateNotFoundError, 409 TemplateNotApprovedError or ChatClosedError, 422 refused values

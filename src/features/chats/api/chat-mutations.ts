@@ -2,7 +2,7 @@ import { useMutation, useQueryClient, type InfiniteData, type QueryClient } from
 
 import { useCurrentTenant } from '@/features/tenants'
 import { whatsAppConnectionQueries } from '@/features/whatsapp-connection'
-import { isApiError } from '@/shared/api'
+import { isApiError, uploadFile } from '@/shared/api'
 
 import type {
   AddMessageInput,
@@ -21,6 +21,18 @@ import { chatKeys } from './chat-queries'
 const WINDOW_CLOSED_ERROR = 'ServiceWindowClosedError'
 // Its refusal of a template while the business can't send any
 const TEMPLATES_DISABLED_ERROR = 'TemplatesDisabledError'
+
+// The server's message after a member's action, in the chat's list; the stream follows it from there
+function writeMessage(queryClient: QueryClient, chatId: string, message: Message) {
+  queryClient.setQueryData<InfiniteData<MessagePage>>(chatKeys.messages(chatId), (data) => upsertMessage(data, message))
+}
+
+// The window closed while they wrote: the chat's new expiry turns the composer into its notice
+function refreshClosedWindow(queryClient: QueryClient, chatId: string, error: Error) {
+  if (isApiError(error) && error.code === WINDOW_CLOSED_ERROR) {
+    void queryClient.invalidateQueries({ queryKey: chatKeys.detail(chatId) })
+  }
+}
 
 // Three things arrive in any order: the optimistic message, the POST's 201 and message.created
 // from the stream. upsertMessage replaces by id, so they converge to one message
@@ -56,14 +68,37 @@ export function useAddMessage(chatId: string) {
       )
     },
     onError: (error, _input, onMutateResult) => {
-      // The window closed while they wrote: the chat's new expiry turns the composer into its notice.
       // Not awaited, so the composer gets its text back first
-      if (isApiError(error) && error.code === WINDOW_CLOSED_ERROR) {
-        void queryClient.invalidateQueries({ queryKey: chatKeys.detail(chatId) })
-      }
+      refreshClosedWindow(queryClient, chatId, error)
       if (!onMutateResult) return
       queryClient.setQueryData<InfiniteData<MessagePage>>(queryKey, (data) => removeMessage(data, onMutateResult.tempId))
     },
+  })
+}
+
+interface AddAttachmentVariables {
+  file: File
+  caption: string
+  onProgress: (percent: number) => void // of the upload
+}
+
+// Three steps, shown as one: a signed URL, the file to the bucket, then the message. Not optimistic:
+// only the server knows the upload is what it says
+export function useAddAttachment(chatId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({ file, caption, onProgress }: AddAttachmentVariables) => {
+      const upload = await chatApi.addAttachmentUpload(chatId, {
+        mime_type: file.type,
+        size: file.size,
+        filename: file.name,
+      })
+      await uploadFile(upload.url, upload.headers, file, onProgress)
+      return chatApi.addAttachment(chatId, { upload_id: upload.upload_id, caption: caption || null })
+    },
+    onSuccess: (saved) => writeMessage(queryClient, chatId, saved),
+    onError: (error) => refreshClosedWindow(queryClient, chatId, error),
   })
 }
 
@@ -74,9 +109,7 @@ export function useSendTemplate(chatId: string) {
 
   return useMutation({
     mutationFn: (input: SendTemplateInput) => chatApi.sendTemplate(chatId, input),
-    onSuccess: (saved) => {
-      queryClient.setQueryData<InfiniteData<MessagePage>>(chatKeys.messages(chatId), (data) => upsertMessage(data, saved))
-    },
+    onSuccess: (saved) => writeMessage(queryClient, chatId, saved),
     // Turned off since the picker read the number: read it again, and the picker says why
     onError: (error) => {
       if (isApiError(error) && error.code === TEMPLATES_DISABLED_ERROR) {
@@ -93,9 +126,7 @@ export function useRetryMessage(chatId: string) {
 
   return useMutation({
     mutationFn: (messageId: string) => chatApi.retryMessage(chatId, messageId),
-    onSuccess: (queued) => {
-      queryClient.setQueryData<InfiniteData<MessagePage>>(chatKeys.messages(chatId), (data) => upsertMessage(data, queued))
-    },
+    onSuccess: (queued) => writeMessage(queryClient, chatId, queued),
     // The chat or the message changed since it was shown (closed, window over, already queued):
     // read both again, so the bubble offers what can still be done
     onError: (error) => {

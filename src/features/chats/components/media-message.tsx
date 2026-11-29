@@ -17,7 +17,7 @@ interface MediaMessageProps {
   message: FileMessage
 }
 
-// A file the client sent: a card while it downloads (or if it never arrived), then the file itself.
+// A message's file: a card while a client's downloads (or if it never arrived), then the file itself.
 // The caption, when there is one, reads like any text under it; a voice note's transcript is the player's
 export function MediaMessage({ chatId, message }: MediaMessageProps) {
   const media = message.payload.media

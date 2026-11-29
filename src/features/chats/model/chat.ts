@@ -79,10 +79,11 @@ type MessageType =
   | 'TEMPLATE'
   | 'UNSUPPORTED'
 
-// A file the client sent and where its download is: waiting, being downloaded, in Urpi's bucket, or
-// never coming (backend: payload.media in message_payloads.py). Discriminated on status
+// A message's file and where it is: a client's waiting, being downloaded, in Urpi's bucket or never
+// coming; ours always in the bucket (backend: payload.media in message_payloads.py). Discriminated on
+// status
 export type MediaRef = {
-  meta_media_id: string
+  meta_media_id: string | null // WhatsApp's id of a client's file; null on ours
   mime_type: string // the type read from the bytes once READY
   sha256: string | null
   attempts: number
@@ -174,6 +175,27 @@ export interface RenameChatInput {
 // Mirrors AddMessageIn
 export interface AddMessageInput {
   content: string
+}
+
+// Mirrors AddAttachmentUploadIn: the file about to be uploaded
+export interface AddAttachmentUploadInput {
+  mime_type: string
+  size: number // bytes: the upload takes exactly this many
+  filename: string
+}
+
+// Mirrors AttachmentUploadOut: where to PUT the file, with those headers. url is a key to the bucket
+export interface AttachmentUpload {
+  upload_id: string
+  url: string
+  headers: Record<string, string>
+  expires_at: string // ISO 8601
+}
+
+// Mirrors AddAttachmentIn: an uploaded file, as the message to send. What it is, the upload knows
+export interface AddAttachmentInput {
+  upload_id: string
+  caption: string | null
 }
 
 // Mirrors SendTemplateIn: one value per variable of the template

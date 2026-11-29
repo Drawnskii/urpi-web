@@ -1,7 +1,14 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { ArrowUpIcon, ChevronDownIcon, ClockIcon, Undo2Icon } from 'lucide-react'
-import { useState, type ChangeEvent, type KeyboardEvent, type ReactNode, type SubmitEvent } from 'react'
+import { ArrowUpIcon, ChevronDownIcon, ClockIcon, LoaderCircleIcon, Undo2Icon } from 'lucide-react'
+import {
+  useState,
+  type ChangeEvent,
+  type ClipboardEvent,
+  type KeyboardEvent,
+  type ReactNode,
+  type SubmitEvent,
+} from 'react'
 
 import { Button } from '@/shared/components/ui/button'
 import { Textarea } from '@/shared/components/ui/textarea'
@@ -9,10 +16,13 @@ import { formatDateTime } from '@/shared/lib'
 
 import { useAddMessage } from '../api/chat-mutations'
 import { chatQueries } from '../api/chat-queries'
-import { useServiceWindow } from '../hooks/use-service-window'
+import type { Attachment } from '../hooks/use-attachment'
 import { useTypingIndicator } from '../hooks/use-typing-indicator'
+import { CAPTION_MAX_LENGTH } from '../model/attachment'
 import type { Chat } from '../model/chat'
 import { AgentSwitch } from './agent-switch'
+import { AttachButton } from './attach-button'
+import { AttachmentPreview } from './attachment-preview'
 import { ClientChatsPicker } from './client-chats-picker'
 import { SendTemplateDialog } from './send-template-dialog'
 
@@ -20,40 +30,55 @@ import { SendTemplateDialog } from './send-template-dialog'
 const CARD_CLASS =
   'flex flex-col gap-1 rounded-xl border border-input bg-card p-2 shadow-sm transition-colors focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50'
 
-interface MessageComposerProps {
+// What every shape of the composer takes
+interface ComposerProps {
   chat: Chat
+}
+
+interface MessageComposerProps extends ComposerProps {
+  minutesLeft: number | null // 0: the window is closed; its last hour counted; null before it
+  attachment: Attachment // held by the conversation, which files are also dropped on
 }
 
 // A text box only while free text can go: a closed chat can't be answered, and outside the client's
 // service window only a template reaches them. The card says which instead.
-// Key it by chat.id: its draft and errors belong to one client
-export function MessageComposer({ chat }: MessageComposerProps) {
+// Its draft and errors belong to one client: the conversation around it is keyed by chat.id
+export function MessageComposer(props: MessageComposerProps) {
   // Held here, so it's still there if the window closes and the client writes again
   const [content, setContent] = useState('')
-  const minutesLeft = useServiceWindow(chat.window_expires_at)
+  const { chat, minutesLeft } = props
 
   if (chat.status === 'CLOSED') return <ClosedChatNotice chat={chat} />
   if (minutesLeft === 0) return <ClosedWindowNotice chat={chat} />
-  return <OpenChatComposer chat={chat} minutesLeft={minutesLeft} content={content} onContentChange={setContent} />
+  return <OpenChatComposer {...props} content={content} onContentChange={setContent} />
 }
 
 interface OpenChatComposerProps extends MessageComposerProps {
-  minutesLeft: number | null // in the window's last hour; null before it
-  content: string
+  content: string // the message's text, or the attached file's caption
   onContentChange: (content: string) => void
 }
 
-function OpenChatComposer({ chat, minutesLeft, content, onContentChange }: OpenChatComposerProps) {
+function OpenChatComposer({ chat, minutesLeft, attachment, content, onContentChange }: OpenChatComposerProps) {
   const chatId = chat.id
   const addMessage = useAddMessage(chatId)
   const typing = useTypingIndicator(chatId)
+  const { file, progress } = attachment
+  const isSending = progress !== null
+  const isCaptionTooLong = file !== null && content.trim().length > CAPTION_MAX_LENGTH
+  const canSend = file ? !isSending && !isCaptionTooLong : content.trim() !== ''
+  const error =
+    attachment.error ??
+    (isCaptionTooLong ? `A caption holds up to ${CAPTION_MAX_LENGTH} characters.` : addMessage.error?.message)
 
   function send() {
-    if (!content.trim()) return
+    if (!canSend) return
+    typing.reset()
+    // Not optimistic: the file and its caption stay until the server has the message
+    if (file) return attachment.send(content.trim(), () => onContentChange(''))
     // The message shows at once (optimistic); if the send fails, it's removed and the text comes back
     addMessage.mutate({ content }, { onError: () => onContentChange(content) })
     onContentChange('')
-    typing.reset()
+    attachment.remove() // why a file couldn't be attached is old news now
   }
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
@@ -74,6 +99,14 @@ function OpenChatComposer({ chat, minutesLeft, content, onContentChange }: OpenC
     }
   }
 
+  // A pasted file is attached. Text copied with a picture of itself (Word, Excel) pastes as text
+  function handlePaste(event: ClipboardEvent<HTMLTextAreaElement>) {
+    const { files, types } = event.clipboardData
+    if (files.length === 0 || types.includes('text/plain')) return
+    event.preventDefault()
+    attachment.choose([...files])
+  }
+
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2 p-4">
       <div className={CARD_CLASS}>
@@ -83,17 +116,21 @@ function OpenChatComposer({ chat, minutesLeft, content, onContentChange }: OpenC
             Window closes in {minutesLeft} min
           </p>
         )}
+        {file && <AttachmentPreview file={file} progress={progress} onRemove={attachment.remove} />}
         {/* Grows with the text (shadcn's field-sizing-content, CSS only) up to 200px, then scrolls */}
         <Textarea
           value={content}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
-          placeholder="Type anything"
-          aria-label="Message"
+          onPaste={handlePaste}
+          readOnly={isSending}
+          placeholder={file ? 'Add a caption' : 'Type anything'}
+          aria-label={file ? 'Caption' : 'Message'}
           rows={1}
           className="max-h-50 min-h-10 resize-none rounded-none border-0 bg-transparent px-2 text-body-sm shadow-none focus-visible:ring-0 md:text-body-sm dark:bg-transparent"
         />
         <div className="flex items-center gap-2">
+          <AttachButton disabled={isSending} onChoose={attachment.choose} />
           <SendTemplateDialog chatId={chatId} label="Template" variant="ghost" size="sm" className="shrink-0">
             <ChevronDownIcon data-icon="inline-end" aria-hidden="true" className="hidden sm:block" />
           </SendTemplateDialog>
@@ -103,23 +140,27 @@ function OpenChatComposer({ chat, minutesLeft, content, onContentChange }: OpenC
             type="submit"
             size="icon"
             className="ml-auto shrink-0 rounded-full"
-            disabled={!content.trim()}
-            aria-label="Send message"
+            disabled={!canSend}
+            aria-label={isSending ? 'Sending the file' : 'Send message'}
           >
-            <ArrowUpIcon aria-hidden="true" />
+            {isSending ? (
+              <LoaderCircleIcon aria-hidden="true" className="animate-spin" />
+            ) : (
+              <ArrowUpIcon aria-hidden="true" />
+            )}
           </Button>
         </div>
       </div>
-      {addMessage.isError && (
+      {error && (
         <p role="alert" className="text-body-sm text-destructive">
-          {addMessage.error.message}
+          {error}
         </p>
       )}
     </form>
   )
 }
 
-interface ReadOnlyComposerProps extends MessageComposerProps {
+interface ReadOnlyComposerProps extends ComposerProps {
   action: ReactNode
   size?: 'sm' // the row's controls, beside a small action
   children: ReactNode // why there's no text box
@@ -143,7 +184,7 @@ function ReadOnlyComposer({ chat, action, size, children }: ReadOnlyComposerProp
 }
 
 // When it closed, what it means, and the way back to the client's current chat
-function ClosedChatNotice({ chat }: MessageComposerProps) {
+function ClosedChatNotice({ chat }: ComposerProps) {
   const { data: clientChats } = useQuery(chatQueries.clientChats(chat.client_id))
   const current = clientChats?.find((other) => other.status !== 'CLOSED')
   const goToCurrent = current && (
@@ -164,7 +205,7 @@ function ClosedChatNotice({ chat }: MessageComposerProps) {
 }
 
 // Open, but too long since the client wrote
-function ClosedWindowNotice({ chat }: MessageComposerProps) {
+function ClosedWindowNotice({ chat }: ComposerProps) {
   const sendTemplate = <SendTemplateDialog chatId={chat.id} label="Send template" className="ml-auto shrink-0 max-sm:px-2" />
 
   return (
