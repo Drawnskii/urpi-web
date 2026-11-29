@@ -1,14 +1,20 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  badgeText,
   checkQuietHours,
   endsNextDay,
   findTest,
+  newUrgent,
+  notificationLabel,
+  notificationTarget,
+  tabTitle,
   timeOptions,
   withChoice,
   type Notification,
   type NotificationSettings,
 } from '@/features/notifications/model/notification'
+import { notification } from '@tests/fakes/notification'
 
 const settings: NotificationSettings = {
   events: [
@@ -69,15 +75,8 @@ describe('timeOptions', () => {
 
 describe('findTest', () => {
   const queuedAt = '2026-11-28T15:00:00.500000Z'
-  const test = (updatedAt: string, type: Notification['type'] = 'TEST'): Notification => ({
-    id: updatedAt,
-    type,
-    entity_id: 'member',
-    alerts: true,
-    read_at: null,
-    created_at: updatedAt,
-    updated_at: updatedAt,
-  })
+  const test = (updatedAt: string, type: Notification['type'] = 'TEST') =>
+    notification({ id: updatedAt, type, updated_at: updatedAt })
 
   it('finds the test once it is as new as the request', () => {
     const arrived = test('2026-11-28T15:00:01.100000Z')
@@ -89,5 +88,66 @@ describe('findTest', () => {
     const older = test('2026-11-28T14:59:00.000000Z')
 
     expect(findTest([older, test('2026-11-28T15:00:02.000000Z', 'ORDER_PLACED')], queuedAt)).toBeUndefined()
+  })
+})
+
+describe('notificationLabel', () => {
+  it('names every event, the test too', () => {
+    expect([notificationLabel('ORDER_PLACED'), notificationLabel('TEST')]).toEqual(['New order', 'Test notification'])
+  })
+})
+
+describe('notificationTarget', () => {
+  it.each(['CHAT_NEEDS_PERSON', 'ORDER_PLACED', 'APPOINTMENT_BOOKED', 'APPOINTMENT_CANCELLED'] as const)(
+    '%s opens the chat it happened in, or the inbox once that is gone',
+    (type) => {
+      expect(notificationTarget({ type, chat_id: 'c1' })).toEqual({ to: '/chats/$chatId', params: { chatId: 'c1' } })
+      expect(notificationTarget({ type, chat_id: null })).toEqual({ to: '/chats' })
+    },
+  )
+
+  it.each([
+    ['TEMPLATE_REVIEWED', '/templates'],
+    ['WHATSAPP_DISCONNECTED', '/whatsapp'],
+    ['PAYMENT_METHOD_MISSING', '/whatsapp'],
+    ['TEST', '/notifications'],
+  ] as const)('%s opens %s', (type, to) => {
+    expect(notificationTarget({ type, chat_id: null })).toEqual({ to })
+  })
+})
+
+describe('newUrgent', () => {
+  const known = notification({ id: 'known' })
+  const later = '2026-11-29T15:05:00Z'
+
+  it('takes what arrived and what happened again', () => {
+    const arrived = notification({ id: 'arrived' })
+    const again = { ...known, updated_at: later }
+
+    expect(newUrgent([known], [arrived, again])).toEqual([arrived, again])
+  })
+
+  it('stays quiet about what is already shown, or was only read', () => {
+    expect(newUrgent([known], [known])).toEqual([])
+    expect(newUrgent([known], [{ ...known, read_at: later }])).toEqual([])
+  })
+
+  it.each([
+    { urgency: 'MEDIUM' as const },
+    { urgency: 'LOW' as const },
+    { alerts: false },
+    { read_at: later },
+  ])('never interrupts for %o', (change) => {
+    expect(newUrgent([], [notification(change)])).toEqual([])
+  })
+})
+
+describe('the unread count', () => {
+  it.each([
+    { unread: 0, title: 'Urpi', badge: '0' },
+    { unread: 3, title: '(3) Urpi', badge: '3' },
+    { unread: 120, title: '(120) Urpi', badge: '99+' },
+  ])('$unread', ({ unread, title, badge }) => {
+    expect([tabTitle(unread), badgeText(unread)]).toEqual([title, badge])
   })
 })
