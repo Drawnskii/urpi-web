@@ -19,12 +19,23 @@ import { notification } from '@tests/fakes/notification'
 
 const settings: NotificationSettings = {
   events: [
-    { type: 'CHAT_NEEDS_PERSON', urgency: 'HIGH', channels: { IN_APP: true, WEB_PUSH: true } },
-    { type: 'ORDER_PLACED', urgency: 'MEDIUM', channels: { IN_APP: true, WEB_PUSH: true } },
+    {
+      type: 'CHAT_NEEDS_PERSON',
+      urgency: 'HIGH',
+      channels: { IN_APP: true, WEB_PUSH: true, WHATSAPP: true },
+      unavailable: {},
+    },
+    {
+      type: 'ORDER_PLACED',
+      urgency: 'MEDIUM',
+      channels: { IN_APP: true, WEB_PUSH: true, WHATSAPP: false },
+      unavailable: {},
+    },
   ],
   quiet_hours: null,
   timezone: 'America/Guayaquil',
   push_public_key: 'the key',
+  alert_cost: { usd_per_message: '0.008', people: 0, sent_last_30_days: 0 },
 }
 
 describe('withChoice', () => {

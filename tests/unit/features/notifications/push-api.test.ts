@@ -139,10 +139,18 @@ describe('syncPush', () => {
 
 describe('isPushedHere', () => {
   const settings = (isOn: boolean): NotificationSettings => ({
-    events: [{ type: 'CHAT_NEEDS_PERSON', urgency: 'HIGH', channels: { IN_APP: true, WEB_PUSH: isOn } }],
+    events: [
+      {
+        type: 'CHAT_NEEDS_PERSON',
+        urgency: 'HIGH',
+        channels: { IN_APP: true, WEB_PUSH: isOn, WHATSAPP: false },
+        unavailable: {},
+      },
+    ],
     quiet_hours: null,
     timezone: 'UTC',
     push_public_key: 'the key',
+    alert_cost: { usd_per_message: '0.008', people: 0, sent_last_30_days: 0 },
   })
   let queryClient: QueryClient
 
