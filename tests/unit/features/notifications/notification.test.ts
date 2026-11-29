@@ -19,11 +19,12 @@ import { notification } from '@tests/fakes/notification'
 
 const settings: NotificationSettings = {
   events: [
-    { type: 'CHAT_NEEDS_PERSON', urgency: 'HIGH', channels: { IN_APP: true } },
-    { type: 'ORDER_PLACED', urgency: 'MEDIUM', channels: { IN_APP: true } },
+    { type: 'CHAT_NEEDS_PERSON', urgency: 'HIGH', channels: { IN_APP: true, WEB_PUSH: true } },
+    { type: 'ORDER_PLACED', urgency: 'MEDIUM', channels: { IN_APP: true, WEB_PUSH: true } },
   ],
   quiet_hours: null,
   timezone: 'America/Guayaquil',
+  push_public_key: 'the key',
 }
 
 describe('withChoice', () => {
@@ -31,6 +32,7 @@ describe('withChoice', () => {
     const changed = withChoice(settings, { type: 'ORDER_PLACED', channel: 'IN_APP', enabled: false })
 
     expect(changed.events.map((event) => event.channels.IN_APP)).toEqual([true, false])
+    expect(changed.events.map((event) => event.channels.WEB_PUSH)).toEqual([true, true])
     expect(settings.events[1].channels.IN_APP).toBe(true) // the cached one stays as it was
   })
 })
