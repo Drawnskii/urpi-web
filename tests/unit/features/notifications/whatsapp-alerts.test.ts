@@ -12,7 +12,7 @@ import {
 const event = (isOn: boolean, block?: ChannelBlock): EventSetting => ({
   type: 'ORDER_PLACED',
   urgency: 'MEDIUM',
-  channels: { IN_APP: true, WEB_PUSH: true, WHATSAPP: isOn },
+  channels: { IN_APP: true, WEB_PUSH: true, WHATSAPP: isOn, EMAIL: false },
   unavailable: block ? { WHATSAPP: block } : {},
 })
 

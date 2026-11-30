@@ -143,7 +143,7 @@ describe('isPushedHere', () => {
       {
         type: 'CHAT_NEEDS_PERSON',
         urgency: 'HIGH',
-        channels: { IN_APP: true, WEB_PUSH: isOn, WHATSAPP: false },
+        channels: { IN_APP: true, WEB_PUSH: isOn, WHATSAPP: false, EMAIL: false },
         unavailable: {},
       },
     ],

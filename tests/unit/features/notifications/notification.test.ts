@@ -22,13 +22,13 @@ const settings: NotificationSettings = {
     {
       type: 'CHAT_NEEDS_PERSON',
       urgency: 'HIGH',
-      channels: { IN_APP: true, WEB_PUSH: true, WHATSAPP: true },
+      channels: { IN_APP: true, WEB_PUSH: true, WHATSAPP: true, EMAIL: true },
       unavailable: {},
     },
     {
       type: 'ORDER_PLACED',
       urgency: 'MEDIUM',
-      channels: { IN_APP: true, WEB_PUSH: true, WHATSAPP: false },
+      channels: { IN_APP: true, WEB_PUSH: true, WHATSAPP: false, EMAIL: false },
       unavailable: {},
     },
   ],
@@ -108,6 +108,7 @@ describe('findTest', () => {
 describe('notificationLabel', () => {
   it('names every event, the test too', () => {
     expect([notificationLabel('ORDER_PLACED'), notificationLabel('TEST')]).toEqual(['New order', 'Test notification'])
+    expect(notificationLabel('DAILY_DIGEST')).toBe('Daily summary')
   })
 })
 
