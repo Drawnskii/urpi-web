@@ -49,7 +49,7 @@ export function NotificationsPage() {
       <section className="flex flex-col gap-3">
         <h2>Quiet hours</h2>
         <p className="text-muted-foreground">
-          In these hours only urgent events interrupt you. The rest wait for you quietly.
+          In these hours only urgent events interrupt you. The rest wait for you quietly. Emails arrive at any hour.
         </p>
         <QuietHoursForm />
       </section>

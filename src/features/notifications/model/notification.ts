@@ -13,11 +13,12 @@ export type NoticeType =
   | 'PAYMENT_METHOD_MISSING'
   | 'ALERT_NUMBER_REMOVED'
   | 'TEST'
+  | 'DAILY_DIGEST' // only chosen: an email, never a notification
 
 // A test is asked for, and a removed alert number is only ever told
 export type ChoosableNoticeType = Exclude<NoticeType, 'ALERT_NUMBER_REMOVED' | 'TEST'>
 
-export type NotificationChannel = 'IN_APP' | 'WEB_PUSH' | 'WHATSAPP'
+export type NotificationChannel = 'IN_APP' | 'WEB_PUSH' | 'WHATSAPP' | 'EMAIL'
 
 export type Urgency = 'HIGH' | 'MEDIUM' | 'LOW'
 
@@ -26,7 +27,7 @@ export interface EventSetting {
   type: ChoosableNoticeType
   urgency: Urgency
   channels: Record<NotificationChannel, boolean>
-  unavailable: Partial<Record<NotificationChannel, ChannelBlock>> // channels the business pays for: why not
+  unavailable: Partial<Record<NotificationChannel, ChannelBlock>> // why a channel can’t carry it to you
 }
 
 // Mirrors QuietHoursSchema: "22:00". An end before the start crosses midnight
@@ -75,6 +76,7 @@ export const CHANNEL_LABELS: Record<NotificationChannel, string> = {
   IN_APP: 'In the app',
   WEB_PUSH: 'Push',
   WHATSAPP: 'WhatsApp',
+  EMAIL: 'Email',
 }
 
 export const EVENT_INFO: Record<ChoosableNoticeType, { label: string; hint: string }> = {
@@ -96,6 +98,10 @@ export const EVENT_INFO: Record<ChoosableNoticeType, { label: string; hint: stri
   PAYMENT_METHOD_MISSING: {
     label: 'Payment method missing',
     hint: 'Meta has no payment method for your number, so templates stop.',
+  },
+  DAILY_DIGEST: {
+    label: 'Daily summary',
+    hint: 'Each morning, the chats still waiting for an answer.',
   },
 }
 
@@ -159,6 +165,7 @@ const PAGES = {
   PAYMENT_METHOD_MISSING: '/whatsapp',
   ALERT_NUMBER_REMOVED: '/notifications',
   TEST: '/notifications',
+  DAILY_DIGEST: '/chats',
 } as const satisfies Record<NoticeType, string>
 
 export function isNoticeType(value: unknown): value is NoticeType {

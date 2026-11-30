@@ -56,7 +56,7 @@ export const BLOCK_NOTES: Record<ChannelBlock, string> = {
   TEMPLATE_REJECTED: 'WhatsApp didn’t approve some alert messages, so those can’t be sent.',
   BLOCKED_BY_OWNER: 'The owner turned some WhatsApp alerts off for you.',
   NO_NUMBER: 'Confirm your WhatsApp number below, or nothing is sent to it.',
-  NOT_SUPPORTED: 'A dash means WhatsApp can’t send that one.',
+  NOT_SUPPORTED: 'A dash means that channel can’t send that one.',
 }
 
 // How an event's switch on a channel stands. What the business can't send shows off; what is on can
