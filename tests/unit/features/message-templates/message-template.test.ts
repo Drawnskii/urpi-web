@@ -9,6 +9,7 @@ import {
   previewTemplate,
   rejectionExplanation,
   STARTER_TEMPLATES,
+  starterTemplates,
   templateVariables,
   toCreateInput,
   toTemplateName,
@@ -147,6 +148,17 @@ describe('rejectionExplanation', () => {
 describe('STARTER_TEMPLATES', () => {
   it('are all ready to send to review', () => {
     for (const starter of STARTER_TEMPLATES) expect(checkTemplateDraft(starter.draft)).toEqual({})
+  })
+})
+
+describe('starterTemplates', () => {
+  const names = (...modules: Parameters<typeof starterTemplates>[0]) =>
+    starterTemplates(modules).map((starter) => starter.draft.name)
+
+  it('offers a module’s starters only while it is on, and the rest to every business', () => {
+    expect(names('APPOINTMENTS')).toEqual(['recordatorio_cita', 'seguimiento_cotizacion'])
+    expect(names('ORDERS', 'CLASSES')).toEqual(['pedido_listo', 'recordatorio_clase', 'seguimiento_cotizacion'])
+    expect(names()).toEqual(['seguimiento_cotizacion'])
   })
 })
 
