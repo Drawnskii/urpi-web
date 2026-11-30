@@ -18,14 +18,19 @@ export function useAddTenant() {
   })
 }
 
-// The business's type and modules are part of the tenant list: it's refetched before isPending ends,
-// so a switch never jumps back
+// A module on or off changes what other features answer (an off one's notifications are hidden), and
+// their keys aren't this one's to name: what no page is showing is dropped, so a loader can't hand it
+// back, and the rest is refetched. The tenant list is among it, before isPending ends: a switch never
+// jumps back
 function useBusinessMutation<Input>(mutationFn: (input: Input) => Promise<unknown>) {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: tenantKeys.list() }),
+    onSuccess: () => {
+      queryClient.removeQueries({ type: 'inactive' })
+      return queryClient.invalidateQueries()
+    },
   })
 }
 
