@@ -33,12 +33,14 @@ describe('tenantApi', () => {
     expect(fetchMock.mock.calls[0][0]).toMatch(/\/members$/)
   })
 
-  it('adds a business with its name and time zone, never an owner', async () => {
-    expect(await tenantApi.add({ name: 'Pizza', timezone: 'America/Guayaquil' })).toEqual(PIZZA)
+  it('adds a business with its name, time zone and kind, never an owner', async () => {
+    const input = { name: 'Pizza', timezone: 'America/Guayaquil', business_type: 'ORDERS' as const }
+
+    expect(await tenantApi.add(input)).toEqual(PIZZA)
 
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
     expect(url).toMatch(/\/tenants$/)
     expect(init.method).toBe('POST')
-    expect(JSON.parse(init.body as string)).toEqual({ name: 'Pizza', timezone: 'America/Guayaquil' })
+    expect(JSON.parse(init.body as string)).toEqual(input)
   })
 })

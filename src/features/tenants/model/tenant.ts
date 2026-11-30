@@ -1,11 +1,12 @@
 // Mirrors app/modules/tenant/api/schemas.py. The user's word for a tenant is "business": say that in the UI
+import type { Business, BusinessType } from './business'
 
 // What a member may do in a business. Only the OWNER disconnects the WhatsApp number (403 otherwise)
 export type TenantMemberRole = 'OWNER' | 'MEMBER'
 
 // Mirrors UserTenantOut: one of the signed-in user's businesses, for the picker.
 // member_id is informative: the backend takes the member from the session, never from the browser
-export interface UserTenant {
+export interface UserTenant extends Business {
   tenant_id: string
   name: string
   member_id: string
@@ -24,6 +25,7 @@ export interface TenantMember {
 export interface AddTenantInput {
   name: string
   timezone: string // IANA name, the browser's own: Intl.DateTimeFormat().resolvedOptions().timeZone
+  business_type: BusinessType // turns its modules on
 }
 
 // Limits copied from the backend (TENANT_NAME_MAX_LENGTH), for client-side checks

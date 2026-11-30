@@ -6,7 +6,9 @@ import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 
 import { useAddTenant } from '../api/tenant-mutations'
+import type { BusinessType } from '../model/business'
 import { TENANT_NAME_MAX_LENGTH, type UserTenant } from '../model/tenant'
+import { BusinessTypePicker } from './business-type-picker'
 
 interface AddTenantFormProps {
   onAdded: (tenant: UserTenant) => void
@@ -18,10 +20,12 @@ function validateName(name: string) {
   return undefined
 }
 
-// Self-serve: the business's name; its time zone is the browser's. The user becomes its owner
+// Self-serve: the business's name and kind; its time zone is the browser's. The user becomes its owner
 export function AddTenantForm({ onAdded }: AddTenantFormProps) {
   const [name, setName] = useState('')
   const [nameError, setNameError] = useState<string>()
+  const [businessType, setBusinessType] = useState<BusinessType | null>(null)
+  const [typeError, setTypeError] = useState<string>()
   const [formError, setFormError] = useState<string>()
   const addTenant = useAddTenant()
 
@@ -29,15 +33,21 @@ export function AddTenantForm({ onAdded }: AddTenantFormProps) {
     setName(event.target.value)
   }
 
+  function handleTypeChange(value: BusinessType) {
+    setBusinessType(value)
+    setTypeError(undefined)
+  }
+
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
     const found = validateName(name)
     setNameError(found)
+    setTypeError(businessType ? undefined : 'Pick one')
     setFormError(undefined)
-    if (found) return
+    if (found || !businessType) return
 
     addTenant.mutate(
-      { name: name.trim(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone },
+      { name: name.trim(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, business_type: businessType },
       {
         onSuccess: onAdded,
         onError: (error) => {
@@ -68,6 +78,7 @@ export function AddTenantForm({ onAdded }: AddTenantFormProps) {
           <p id="business-name-error" role="alert" className="text-body-sm text-destructive">{nameError}</p>
         )}
       </div>
+      <BusinessTypePicker value={businessType} onChange={handleTypeChange} error={typeError} />
       {formError && <p role="alert" className="text-body-sm text-destructive">{formError}</p>}
       <Button type="submit" className="self-start" disabled={addTenant.isPending}>
         {addTenant.isPending ? 'Creating…' : 'Create'}

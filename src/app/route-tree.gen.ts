@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as MarketingRouteImport } from './routes/_marketing'
 import { Route as SignedOutRouteImport } from './routes/signed-out'
+import { Route as AppBusinessRouteImport } from './routes/_app.business'
 import { Route as AppChatsRouteImport } from './routes/_app.chats'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
@@ -35,6 +36,11 @@ const SignedOutRoute = SignedOutRouteImport.update({
   id: '/signed-out',
   path: '/signed-out',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppBusinessRoute = AppBusinessRouteImport.update({
+  id: '/business',
+  path: '/business',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppChatsRoute = AppChatsRouteImport.update({
   id: '/chats',
@@ -90,6 +96,7 @@ const AppChatsChatIdRoute = AppChatsChatIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof MarketingIndexRoute
   '/signed-out': typeof SignedOutRoute
+  '/business': typeof AppBusinessRoute
   '/chats': typeof AppChatsRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
   '/notifications': typeof AppNotificationsRoute
@@ -103,6 +110,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof MarketingIndexRoute
   '/signed-out': typeof SignedOutRoute
+  '/business': typeof AppBusinessRoute
   '/chats': typeof AppChatsRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
   '/notifications': typeof AppNotificationsRoute
@@ -118,6 +126,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_marketing': typeof MarketingRouteWithChildren
   '/signed-out': typeof SignedOutRoute
+  '/_app/business': typeof AppBusinessRoute
   '/_app/chats': typeof AppChatsRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/notifications': typeof AppNotificationsRoute
@@ -134,6 +143,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/signed-out'
+    | '/business'
     | '/chats'
     | '/dashboard'
     | '/notifications'
@@ -147,6 +157,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/signed-out'
+    | '/business'
     | '/chats'
     | '/dashboard'
     | '/notifications'
@@ -161,6 +172,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/_marketing'
     | '/signed-out'
+    | '/_app/business'
     | '/_app/chats'
     | '/_app/dashboard'
     | '/_app/notifications'
@@ -201,6 +213,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/signed-out'
       preLoaderRoute: typeof SignedOutRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/business': {
+      id: '/_app/business'
+      path: '/business'
+      fullPath: '/business'
+      preLoaderRoute: typeof AppBusinessRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/chats': {
       id: '/_app/chats'
@@ -288,6 +307,7 @@ const AppChatsRouteWithChildren = AppChatsRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
+  AppBusinessRoute: typeof AppBusinessRoute
   AppChatsRoute: typeof AppChatsRouteWithChildren
   AppDashboardRoute: typeof AppDashboardRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
@@ -299,6 +319,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppBusinessRoute: AppBusinessRoute,
   AppChatsRoute: AppChatsRouteWithChildren,
   AppDashboardRoute: AppDashboardRoute,
   AppNotificationsRoute: AppNotificationsRoute,

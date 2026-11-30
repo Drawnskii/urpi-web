@@ -9,7 +9,14 @@ import {
   type UserTenant,
 } from '@/features/tenants/model/tenant'
 
-const pizza: UserTenant = { tenant_id: 'tenant-1', name: '  panadería Lupita', member_id: 'member-1', role: 'MEMBER' }
+const pizza: UserTenant = {
+  tenant_id: 'tenant-1',
+  name: '  panadería Lupita',
+  member_id: 'member-1',
+  role: 'MEMBER',
+  business_type: 'ORDERS',
+  modules: ['ORDERS'],
+}
 
 describe('tenant labels', () => {
   it('says the role in words', () => {

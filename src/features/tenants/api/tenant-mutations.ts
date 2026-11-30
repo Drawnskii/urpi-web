@@ -17,3 +17,22 @@ export function useAddTenant() {
     },
   })
 }
+
+// The business's type and modules are part of the tenant list: it's refetched before isPending ends,
+// so a switch never jumps back
+function useBusinessMutation<Input>(mutationFn: (input: Input) => Promise<unknown>) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tenantKeys.list() }),
+  })
+}
+
+export function useChangeBusinessType() {
+  return useBusinessMutation(tenantApi.changeBusinessType)
+}
+
+export function useSwitchBusinessModule() {
+  return useBusinessMutation(tenantApi.switchBusinessModule)
+}

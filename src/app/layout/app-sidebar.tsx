@@ -5,6 +5,7 @@ import {
   MessageSquareTextIcon,
   MessagesSquareIcon,
   PhoneIcon,
+  StoreIcon,
   type LucideIcon,
 } from 'lucide-react'
 
@@ -43,6 +44,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/templates', label: 'Message templates', icon: FileTextIcon },
   { to: '/saved-replies', label: 'Saved replies', icon: MessageSquareTextIcon },
   { to: '/notifications', label: 'Notifications', icon: BellIcon },
+  { to: '/business', label: 'Business', icon: StoreIcon },
 ]
 
 // Every cached chat and template is the old business's, and the stream is per business: a reload
