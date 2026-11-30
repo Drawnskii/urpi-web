@@ -4,7 +4,15 @@ import { chooseTenant } from '@/features/tenants/model/choose-tenant'
 import type { UserTenant } from '@/features/tenants/model/tenant'
 
 function tenant(id: string): UserTenant {
-  return { tenant_id: id, name: `Business ${id}`, member_id: `member-${id}`, role: 'OWNER', business_type: 'MIXED', modules: [] }
+  return {
+    tenant_id: id,
+    name: `Business ${id}`,
+    member_id: `member-${id}`,
+    role: 'OWNER',
+    permissions: [],
+    business_type: 'MIXED',
+    modules: [],
+  }
 }
 
 const older = tenant('older')

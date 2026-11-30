@@ -2,6 +2,7 @@ import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useEffect, useId, useRef, useState } from 'react'
 
+import { canOpen, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Checkbox } from '@/shared/components/ui/checkbox'
 import { Label } from '@/shared/components/ui/label'
@@ -57,18 +58,30 @@ function NumberState({ number }: { number: AlertNumber }) {
         </>
       )}
       {!business ? (
-        <p>
-          <Link to="/whatsapp" className="underline underline-offset-4">
-            Connect your business’s WhatsApp number
-          </Link>{' '}
-          first.
-        </p>
+        <NoBusinessNumber />
       ) : code ? (
         <PendingCode code={code} business={business} expiresAt={number.code_expires_at} />
       ) : (
         <CodeRequest business={business} hasNumber={Boolean(phone)} />
       )}
     </>
+  )
+}
+
+// Alerts come from the business's number: without one there's nothing to confirm yet
+function NoBusinessNumber() {
+  const tenant = useCurrentTenant()
+  if (!canOpen(tenant, '/whatsapp')) {
+    return <p>Alerts start once your business’s WhatsApp number is connected: ask its owner.</p>
+  }
+
+  return (
+    <p>
+      <Link to="/whatsapp" className="underline underline-offset-4">
+        Connect your business’s WhatsApp number
+      </Link>{' '}
+      first.
+    </p>
   )
 }
 

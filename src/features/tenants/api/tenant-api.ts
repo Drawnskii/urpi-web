@@ -16,11 +16,11 @@ export const tenantApi = {
   // 201: the business, with the user as its OWNER. 409 TenantLimitReachedError: they own the most allowed
   add: (input: AddTenantInput) => http<UserTenant>('/tenants', { method: 'POST', body: input }),
 
-  // The current business's, its owner only (403 NotTenantOwnerError). The new type's modules go on
+  // The current business's. The new type's modules go on
   changeBusinessType: (business_type: BusinessType) =>
     http<Business>('/business/type', { method: 'PUT', body: { business_type } }),
 
-  // The current business's, its owner only. Off, the agent loses the module's tools
+  // The current business's. Off, the agent loses the module's tools
   switchBusinessModule: ({ module, enabled }: { module: BusinessModule; enabled: boolean }) =>
     http<Business>(`/business/modules/${module}`, { method: 'PUT', body: { enabled } }),
 }

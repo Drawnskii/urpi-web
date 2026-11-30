@@ -1,8 +1,16 @@
 // Mirrors app/modules/tenant/api/schemas.py. The user's word for a tenant is "business": say that in the UI
 import type { Business, BusinessType } from './business'
 
-// What a member may do in a business. Only the OWNER disconnects the WhatsApp number (403 otherwise)
 export type TenantMemberRole = 'OWNER' | 'MEMBER'
+
+// What a role may do beyond the daily work. Which role may do which is the backend's (ROLE_PERMISSIONS):
+// it answers each business's list, and 403 MissingPermissionError to whoever lacks one
+export type Permission =
+  | 'MANAGE_BUSINESS'
+  | 'MANAGE_AGENT'
+  | 'MANAGE_WHATSAPP'
+  | 'MANAGE_TEMPLATES'
+  | 'MANAGE_TEAM'
 
 // Mirrors UserTenantOut: one of the signed-in user's businesses, for the picker.
 // member_id is informative: the backend takes the member from the session, never from the browser
@@ -11,6 +19,7 @@ export interface UserTenant extends Business {
   name: string
   member_id: string
   role: TenantMemberRole
+  permissions: Permission[]
 }
 
 // Mirrors TenantMemberOut (GET /members): a teammate, named for who wrote a reply or is writing one.
@@ -31,8 +40,20 @@ export interface AddTenantInput {
 // Limits copied from the backend (TENANT_NAME_MAX_LENGTH), for client-side checks
 export const TENANT_NAME_MAX_LENGTH = 255
 
-export function isOwner(tenant: UserTenant | null) {
-  return tenant?.role === 'OWNER'
+export function can(tenant: UserTenant | null, permission: Permission) {
+  return tenant?.permissions.includes(permission) ?? false
+}
+
+// The pages only some members open: the sidebar, the route guard and links to them ask canOpen
+const PAGE_PERMISSIONS: Partial<Record<string, Permission>> = {
+  '/business': 'MANAGE_BUSINESS',
+  '/templates': 'MANAGE_TEMPLATES',
+  '/whatsapp': 'MANAGE_WHATSAPP',
+}
+
+export function canOpen(tenant: UserTenant | null, path: string) {
+  const needed = PAGE_PERMISSIONS[path]
+  return !needed || can(tenant, needed)
 }
 
 const ROLE_LABELS: Record<TenantMemberRole, string> = { OWNER: 'Owner', MEMBER: 'Member' }

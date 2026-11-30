@@ -1,9 +1,34 @@
 import { Link } from '@tanstack/react-router'
 
+import { canOpen, useCurrentTenant } from '@/features/tenants'
 import { PaymentMethodCard } from '@/features/whatsapp-connection'
 import { Button } from '@/shared/components/ui/button'
 
+// Where to start: those the member's role opens
+const SECTIONS = [
+  {
+    to: '/chats',
+    title: 'Chats',
+    description: "Read and answer your clients' WhatsApp conversations.",
+    action: 'Open chats',
+  },
+  {
+    to: '/whatsapp',
+    title: 'WhatsApp number',
+    description: "Connect your business's WhatsApp number through Meta.",
+    action: 'Set up your number',
+  },
+  {
+    to: '/templates',
+    title: 'Message templates',
+    description: 'Create the messages Meta approves, to write to clients first or after 24 hours.',
+    action: 'Manage templates',
+  },
+] as const
+
 export function DashboardPage() {
+  const tenant = useCurrentTenant()
+
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-10 p-6">
       <header className="flex flex-col gap-2">
@@ -12,29 +37,15 @@ export function DashboardPage() {
       </header>
       <PaymentMethodCard />
       <div className="grid gap-10 md:grid-cols-3">
-        <section className="flex flex-col items-start gap-3">
-          <h2 className="text-h3">Chats</h2>
-          <p className="text-muted-foreground">Read and answer your clients' WhatsApp conversations.</p>
-          <Button asChild>
-            <Link to="/chats">Open chats</Link>
-          </Button>
-        </section>
-
-        <section className="flex flex-col items-start gap-3">
-          <h2 className="text-h3">WhatsApp number</h2>
-          <p className="text-muted-foreground">Connect your business's WhatsApp number through Meta.</p>
-          <Button asChild>
-            <Link to="/whatsapp">Set up your number</Link>
-          </Button>
-        </section>
-
-        <section className="flex flex-col items-start gap-3">
-          <h2 className="text-h3">Message templates</h2>
-          <p className="text-muted-foreground">Create the messages Meta approves, to write to clients first or after 24 hours.</p>
-          <Button asChild>
-            <Link to="/templates">Manage templates</Link>
-          </Button>
-        </section>
+        {SECTIONS.filter((section) => canOpen(tenant, section.to)).map((section) => (
+          <section key={section.to} className="flex flex-col items-start gap-3">
+            <h2 className="text-h3">{section.title}</h2>
+            <p className="text-muted-foreground">{section.description}</p>
+            <Button asChild>
+              <Link to={section.to}>{section.action}</Link>
+            </Button>
+          </section>
+        ))}
       </div>
     </div>
   )

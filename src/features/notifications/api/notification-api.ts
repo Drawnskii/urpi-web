@@ -46,7 +46,7 @@ export const notificationApi = {
   // 204
   stopAlerts: () => http<void>('/alert-number', { method: 'DELETE' }),
 
-  // The owner's: 403 NotTeamOwnerError for anyone else
+  // Needs MANAGE_TEAM
   teamAlerts: () => http<TeamMemberAlerts[]>('/notification-settings/team'),
 
   // 204

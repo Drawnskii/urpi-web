@@ -10,7 +10,7 @@ import {
   TeamAlerts,
   WhatsAppAlerts,
 } from '@/features/notifications'
-import { isOwner, useCurrentTenant } from '@/features/tenants'
+import { can, useCurrentTenant } from '@/features/tenants'
 
 export function NotificationsPage() {
   const { data: user } = useSuspenseQuery(authQueries.me())
@@ -37,7 +37,7 @@ export function NotificationsPage() {
         </p>
         <WhatsAppAlerts />
       </section>
-      {isOwner(tenant) && (
+      {can(tenant, 'MANAGE_TEAM') && (
         <section className="flex flex-col gap-3">
           <h2>Your team’s WhatsApp alerts</h2>
           <p className="text-muted-foreground">

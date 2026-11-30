@@ -18,12 +18,7 @@ function interruptionText(interruption: Exclude<SignupInterruption, { kind: 'fai
     : "Signup was closed. Start again whenever you're ready."
 }
 
-interface ConnectWhatsAppProps {
-  // Only the business's owner disconnects (the backend answers 403 to anyone else)
-  canDisconnect: boolean
-}
-
-export function ConnectWhatsApp({ canDisconnect }: ConnectWhatsAppProps) {
+export function ConnectWhatsApp() {
   const signup = useEmbeddedSignup()
   const finish = useFinishWhatsAppConnection()
   // The tenant's number, from the backend; connect and retry write their result here too.
@@ -122,7 +117,7 @@ export function ConnectWhatsApp({ canDisconnect }: ConnectWhatsAppProps) {
 
       {/* CONNECTING too: a number Meta never finished can be dropped and connected again */}
       {connection && !isBusy && (
-        <DisconnectWhatsApp connection={connection} isAllowed={canDisconnect} onDisconnected={handleDisconnected} />
+        <DisconnectWhatsApp connection={connection} onDisconnected={handleDisconnected} />
       )}
     </div>
   )

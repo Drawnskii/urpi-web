@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
 import {
-  isOwner,
   memberFullName,
   memberShortName,
   roleLabel,
@@ -14,6 +13,7 @@ const pizza: UserTenant = {
   name: '  panadería Lupita',
   member_id: 'member-1',
   role: 'MEMBER',
+  permissions: [],
   business_type: 'ORDERS',
   modules: ['ORDERS'],
 }
@@ -26,12 +26,6 @@ describe('tenant labels', () => {
 
   it('stands in for a logo with the name’s first letter, uppercase', () => {
     expect(tenantInitial(pizza)).toBe('P')
-  })
-
-  it('knows the owner, and nobody without a business is one', () => {
-    expect(isOwner({ ...pizza, role: 'OWNER' })).toBe(true)
-    expect(isOwner(pizza)).toBe(false)
-    expect(isOwner(null)).toBe(false)
   })
 })
 

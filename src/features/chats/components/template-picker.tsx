@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 
 import { CATEGORY_LABELS, messageTemplateQueries, pickerTemplates, STATUS_INFO } from '@/features/message-templates'
+import { canOpen, useCurrentTenant } from '@/features/tenants'
 import { PaymentMethodCard, whatsAppConnectionQueries } from '@/features/whatsapp-connection'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
@@ -46,6 +47,23 @@ function LoadingTemplates() {
   return <p className="text-body-sm text-muted-foreground">Loading templates…</p>
 }
 
+function NoTemplates() {
+  const tenant = useCurrentTenant()
+
+  return (
+    <p className="text-body-sm text-muted-foreground">
+      No templates yet.{' '}
+      {canOpen(tenant, '/templates') ? (
+        <>
+          <Link to="/templates">Create one</Link> and send it once Meta approves it.
+        </>
+      ) : (
+        'Ask your business’s owner to create one.'
+      )}
+    </p>
+  )
+}
+
 // Choose a template (approved ones first; the others show why they can't go), then fill it
 function TemplateChoice({ chatId, onSent }: TemplatePickerProps) {
   const { data: templates, error } = useQuery(messageTemplateQueries.list())
@@ -65,13 +83,7 @@ function TemplateChoice({ chatId, onSent }: TemplatePickerProps) {
     )
   }
   if (!templates) return <LoadingTemplates />
-  if (templates.length === 0) {
-    return (
-      <p className="text-body-sm text-muted-foreground">
-        No templates yet. <Link to="/templates">Create one</Link> and send it once Meta approves it.
-      </p>
-    )
-  }
+  if (templates.length === 0) return <NoTemplates />
 
   const found = pickerTemplates(templates, search)
 

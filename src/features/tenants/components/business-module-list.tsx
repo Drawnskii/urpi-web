@@ -5,10 +5,9 @@ import { Switch } from '@/shared/components/ui/switch'
 import { useSwitchBusinessModule } from '../api/tenant-mutations'
 import { useCurrentTenant } from '../hooks/use-current-tenant'
 import { BUSINESS_MODULES } from '../model/business'
-import { isOwner } from '../model/tenant'
 import { BusinessIcon } from './business-icon'
 
-// Each module as a card with its switch. Only the owner switches them
+// Each module as a card with its switch
 export function BusinessModuleList() {
   return (
     <ul className="flex flex-col gap-2">
@@ -42,7 +41,7 @@ function ModuleCard({ module }: ModuleCardProps) {
       </div>
       <Switch
         checked={isOn}
-        disabled={!isOwner(tenant) || change.isPending}
+        disabled={change.isPending}
         onCheckedChange={handleChange}
         aria-label={module.label}
       />

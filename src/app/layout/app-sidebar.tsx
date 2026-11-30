@@ -10,7 +10,7 @@ import {
 } from 'lucide-react'
 
 import { UserMenu } from '@/features/auth'
-import { TenantSwitcher } from '@/features/tenants'
+import { canOpen, TenantSwitcher, useCurrentTenant } from '@/features/tenants'
 import { CombinationMark } from '@/shared/components/brand/combination-mark'
 import {
   Sidebar,
@@ -29,7 +29,7 @@ import {
 } from '@/shared/components/ui/sidebar'
 
 interface NavItem {
-  to: LinkProps['to']
+  to: NonNullable<LinkProps['to']>
   label: string
   icon: LucideIcon
 }
@@ -57,6 +57,7 @@ export function AppSidebar() {
   const matchRoute = useMatchRoute()
   const navigate = useNavigate()
   const { setOpenMobile } = useSidebar()
+  const tenant = useCurrentTenant()
 
   // Going to a page closes the phone sheet, which would stay over it (on desktop this changes nothing)
   function handleNavigate() {
@@ -94,7 +95,7 @@ export function AppSidebar() {
         <SidebarGroup className={RAIL_PADDING}>
           <SidebarGroupContent>
             <SidebarMenu>
-              {NAV_ITEMS.map((item) => (
+              {NAV_ITEMS.filter((item) => canOpen(tenant, item.to)).map((item) => (
                 <SidebarMenuItem key={item.label}>
                   {/* fuzzy: /chats stays active on /chats/$chatId */}
                   <SidebarMenuButton

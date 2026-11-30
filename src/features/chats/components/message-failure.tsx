@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { CircleAlertIcon, FileTextIcon, RotateCwIcon } from 'lucide-react'
 import { useRef, useState } from 'react'
 
+import { canOpen, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover'
 import { useHoverPopover } from '@/shared/hooks'
@@ -89,8 +90,11 @@ export function MessageFailure({ chatId, message }: MessageFailureProps) {
   )
 }
 
+// Nothing for a member whose role doesn't open the page: the reason is above
 function PageLink({ action }: { action: keyof typeof PAGES }) {
+  const tenant = useCurrentTenant()
   const page = PAGES[action]
+  if (!canOpen(tenant, page.to)) return null
 
   return (
     <Button asChild variant="outline" size="sm">
