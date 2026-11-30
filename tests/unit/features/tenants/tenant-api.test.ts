@@ -26,11 +26,22 @@ describe('tenantApi', () => {
   })
 
   it('lists the current business’s members with GET /members', async () => {
-    const ana = { member_id: 'member-1', first_name: 'Ana', last_name: null }
+    const ana = { member_id: 'member-1', role: 'OWNER', first_name: 'Ana', last_name: null }
     fetchMock.mockResolvedValueOnce(new Response(JSON.stringify([ana]), { status: 200 }))
 
     expect(await tenantApi.members()).toEqual([ana])
     expect(fetchMock.mock.calls[0][0]).toMatch(/\/members$/)
+  })
+
+  it('changes a member’s role with PUT /members/{member_id}/role', async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }))
+
+    await tenantApi.changeMemberRole({ member_id: 'member-2', role: 'OWNER' })
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toMatch(/\/members\/member-2\/role$/)
+    expect(init.method).toBe('PUT')
+    expect(JSON.parse(init.body as string)).toEqual({ role: 'OWNER' })
   })
 
   it('adds a business with its name, time zone and kind, never an owner', async () => {

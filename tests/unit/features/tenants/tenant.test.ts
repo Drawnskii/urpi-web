@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  can,
+  canOpen,
+  describeRoleChange,
   memberFullName,
   memberShortName,
+  otherRole,
   roleLabel,
   tenantInitial,
   type UserTenant,
@@ -26,6 +30,42 @@ describe('tenant labels', () => {
 
   it('stands in for a logo with the name’s first letter, uppercase', () => {
     expect(tenantInitial(pizza)).toBe('P')
+  })
+})
+
+describe('permissions', () => {
+  const templates: UserTenant = { ...pizza, permissions: ['MANAGE_TEMPLATES'] }
+
+  it('allows what the business’s list names, and nothing without a business', () => {
+    expect(can(templates, 'MANAGE_TEMPLATES')).toBe(true)
+    expect(can(templates, 'MANAGE_TEAM')).toBe(false)
+    expect(can(null, 'MANAGE_TEMPLATES')).toBe(false)
+  })
+
+  it('opens a restricted page only with its permission', () => {
+    expect(canOpen(templates, '/templates')).toBe(true)
+    expect(['/business', '/whatsapp'].filter((path) => canOpen(templates, path))).toEqual([])
+    expect(canOpen(null, '/templates')).toBe(false)
+  })
+
+  it('opens every other page to any member', () => {
+    expect(['/chats', '/chats/c1', '/notifications', '/saved-replies'].every((path) => canOpen(pizza, path))).toBe(true)
+  })
+})
+
+describe('changing a role', () => {
+  it('offers the other role', () => {
+    expect([otherRole('OWNER'), otherRole('MEMBER')]).toEqual(['MEMBER', 'OWNER'])
+  })
+
+  it('says what giving it does, naming whose it is', () => {
+    expect(describeRoleChange('OWNER', 'Ana').action).toBe('Make owner')
+    expect(describeRoleChange('MEMBER', 'Ana').effect).toMatch(/^Ana will keep chats/)
+  })
+
+  it('speaks to the member stepping down', () => {
+    expect(describeRoleChange('MEMBER', null).action).toBe('Make member')
+    expect(describeRoleChange('MEMBER', null).effect).toMatch(/^You will keep chats/)
   })
 })
 
