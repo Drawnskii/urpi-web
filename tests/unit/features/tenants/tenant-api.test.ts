@@ -43,4 +43,22 @@ describe('tenantApi', () => {
     expect(init.method).toBe('POST')
     expect(JSON.parse(init.body as string)).toEqual(input)
   })
+
+  it('changes the current business’s type with PUT /business/type', async () => {
+    await tenantApi.changeBusinessType('CLASSES')
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toMatch(/\/business\/type$/)
+    expect(init.method).toBe('PUT')
+    expect(JSON.parse(init.body as string)).toEqual({ business_type: 'CLASSES' })
+  })
+
+  it('switches a module with PUT /business/modules/{module}', async () => {
+    await tenantApi.switchBusinessModule({ module: 'ORDERS', enabled: false })
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit]
+    expect(url).toMatch(/\/business\/modules\/ORDERS$/)
+    expect(init.method).toBe('PUT')
+    expect(JSON.parse(init.body as string)).toEqual({ enabled: false })
+  })
 })
