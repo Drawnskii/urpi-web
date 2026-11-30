@@ -1,14 +1,18 @@
 import { http } from '@/shared/api'
 
 import type { Business, BusinessModule, BusinessType } from '../model/business'
-import type { AddTenantInput, TenantMember, UserTenant } from '../model/tenant'
+import type { AddTenantInput, MemberRoleChange, TenantMember, UserTenant } from '../model/tenant'
 
 // Named after the backend's use cases: ListUserTenants, AddTenant, ListTenantMembers,
-// ChangeBusinessType, SwitchBusinessModule. No X-Tenant-ID needed for /tenants: those routes are how
-// the user gets one to send
+// ChangeMemberRole, ChangeBusinessType, SwitchBusinessModule. No X-Tenant-ID needed for /tenants:
+// those routes are how the user gets one to send
 export const tenantApi = {
-  // The current business's members (X-Tenant-ID), oldest first, with their names
+  // The current business's members (X-Tenant-ID), oldest first, with their names and roles
   members: () => http<TenantMember[]>('/members'),
+
+  // 204. 409 LastOwnerError: the business keeps an owner
+  changeMemberRole: ({ member_id, role }: MemberRoleChange) =>
+    http<void>(`/members/${member_id}/role`, { method: 'PUT', body: { role } }),
 
   // The signed-in user's businesses, oldest first. Empty: they have none yet (onboarding)
   list: () => http<UserTenant[]>('/tenants'),

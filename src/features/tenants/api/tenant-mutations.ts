@@ -18,10 +18,10 @@ export function useAddTenant() {
   })
 }
 
-// A module on or off changes what other features answer (an off one's notifications are hidden), and
-// their keys aren't this one's to name: what no page is showing is dropped, so a loader can't hand it
-// back, and the rest is refetched. The tenant list is among it, before isPending ends: a switch never
-// jumps back
+// A module on or off, or a role, changes what other features answer (an off module's notifications are
+// hidden), and their keys aren't this one's to name: what no page is showing is dropped, so a loader
+// can't hand it back, and the rest is refetched. The tenant list is among it, before isPending ends: a
+// switch never jumps back
 function useBusinessMutation<Input>(mutationFn: (input: Input) => Promise<unknown>) {
   const queryClient = useQueryClient()
 
@@ -40,4 +40,8 @@ export function useChangeBusinessType() {
 
 export function useSwitchBusinessModule() {
   return useBusinessMutation(tenantApi.switchBusinessModule)
+}
+
+export function useChangeMemberRole() {
+  return useBusinessMutation(tenantApi.changeMemberRole)
 }

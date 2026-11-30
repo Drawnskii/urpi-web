@@ -22,12 +22,19 @@ export interface UserTenant extends Business {
   permissions: Permission[]
 }
 
-// Mirrors TenantMemberOut (GET /members): a teammate, named for who wrote a reply or is writing one.
-// Names only, never the email; WorkOS doesn't require either part
+// Mirrors TenantMemberOut (GET /members): a teammate, named for who wrote a reply or is writing one,
+// with their role. Names only, never the email; WorkOS doesn't require either part
 export interface TenantMember {
   member_id: string
+  role: TenantMemberRole
   first_name: string | null
   last_name: string | null
+}
+
+// Mirrors ChangeMemberRoleIn, with whose role it is
+export interface MemberRoleChange {
+  member_id: string
+  role: TenantMemberRole
 }
 
 // Mirrors AddTenantIn. The owner comes from the session, never the body
@@ -61,6 +68,29 @@ const ROLE_LABELS: Record<TenantMemberRole, string> = { OWNER: 'Owner', MEMBER: 
 export function roleLabel(role: TenantMemberRole) {
   return ROLE_LABELS[role]
 }
+
+// The role a member can be given instead of theirs
+export function otherRole(role: TenantMemberRole): TenantMemberRole {
+  return role === 'OWNER' ? 'MEMBER' : 'OWNER'
+}
+
+// What to say before giving a member that role. name: null for oneself
+export function describeRoleChange(role: TenantMemberRole, name: string | null) {
+  const who = name ?? 'You'
+  if (role === 'OWNER') {
+    return {
+      action: 'Make owner',
+      effect: `${who} will be able to change everything: the business, WhatsApp, templates and roles, yours too.`,
+    }
+  }
+  return {
+    action: 'Make member',
+    effect: `${who} will keep chats, appointments and orders, and lose the business’s settings.`,
+  }
+}
+
+// What to call a teammate without a name
+export const UNNAMED_MEMBER = 'A teammate'
 
 // "Ana García": the parts they have; null without a name
 export function memberFullName(member: TenantMember) {

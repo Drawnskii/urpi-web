@@ -30,11 +30,13 @@ describe('tenant labels', () => {
 })
 
 describe('member names', () => {
+  const ana = { member_id: 'm1', role: 'MEMBER' as const, first_name: 'Ana', last_name: 'García' }
+
   it('names a teammate in full and short, with whatever part they have', () => {
-    expect(memberFullName({ member_id: 'm1', first_name: 'Ana', last_name: 'García' })).toBe('Ana García')
-    expect(memberShortName({ member_id: 'm1', first_name: 'Ana', last_name: 'García' })).toBe('Ana')
-    expect(memberShortName({ member_id: 'm1', first_name: null, last_name: 'García' })).toBe('García')
-    expect(memberFullName({ member_id: 'm1', first_name: null, last_name: null })).toBeNull()
-    expect(memberShortName({ member_id: 'm1', first_name: null, last_name: null })).toBeNull()
+    expect(memberFullName(ana)).toBe('Ana García')
+    expect(memberShortName(ana)).toBe('Ana')
+    expect(memberShortName({ ...ana, first_name: null })).toBe('García')
+    expect(memberFullName({ ...ana, first_name: null, last_name: null })).toBeNull()
+    expect(memberShortName({ ...ana, first_name: null, last_name: null })).toBeNull()
   })
 })

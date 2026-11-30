@@ -1,7 +1,7 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import { memberFullName, tenantQueries, useCurrentTenant } from '@/features/tenants'
+import { memberFullName, tenantQueries, UNNAMED_MEMBER, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Switch } from '@/shared/components/ui/switch'
 
@@ -36,7 +36,7 @@ export function TeamAlerts() {
   return (
     <ul className="flex flex-col gap-4">
       {team.map(({ member_id: memberId, alerts }) => {
-        const name = (memberId === myMemberId ? 'You' : names.get(memberId)) || 'A teammate'
+        const name = (memberId === myMemberId ? 'You' : names.get(memberId)) || UNNAMED_MEMBER
         return (
           <li key={memberId} className="flex flex-col gap-1">
             <h3 className="font-medium">{name}</h3>

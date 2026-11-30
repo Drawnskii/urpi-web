@@ -14,9 +14,9 @@ import {
 const team: Team = {
   myMemberId: 'me',
   members: new Map([
-    ['me', { member_id: 'me', first_name: 'Sam', last_name: 'Ruiz' }],
-    ['ana', { member_id: 'ana', first_name: 'Ana', last_name: 'García' }],
-    ['nameless', { member_id: 'nameless', first_name: null, last_name: null }],
+    ['me', { member_id: 'me', role: 'OWNER', first_name: 'Sam', last_name: 'Ruiz' }],
+    ['ana', { member_id: 'ana', role: 'MEMBER', first_name: 'Ana', last_name: 'García' }],
+    ['nameless', { member_id: 'nameless', role: 'MEMBER', first_name: null, last_name: null }],
   ]),
 }
 

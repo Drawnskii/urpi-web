@@ -1,4 +1,4 @@
-import { BusinessModuleList, BusinessTypeForm, useCurrentTenant } from '@/features/tenants'
+import { BusinessModuleList, BusinessTypeForm, can, TeamList, useCurrentTenant } from '@/features/tenants'
 
 export function BusinessPage() {
   const tenant = useCurrentTenant()
@@ -18,6 +18,12 @@ export function BusinessPage() {
           <h2>Type</h2>
           <BusinessTypeForm />
         </section>
+        {can(tenant, 'MANAGE_TEAM') && (
+          <section className="flex min-w-0 flex-col gap-3">
+            <h2>Team</h2>
+            <TeamList />
+          </section>
+        )}
       </div>
     </div>
   )
