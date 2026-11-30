@@ -1,5 +1,6 @@
 // Mirrors app/modules/tenant/api/schemas.py and the rules of MessageTemplateEntity.check_draft
 // (app/modules/tenant/domain/entities.py): the form checks what the backend would refuse
+import type { BusinessModule } from '@/features/tenants'
 
 export type MessageTemplateCategory = 'UTILITY' | 'MARKETING' // AUTHENTICATION: Urpi doesn't create these
 
@@ -165,11 +166,18 @@ export function hasValueErrors(errors: TemplateValueErrors) {
   return Boolean(errors.tooLong) || Object.keys(errors.variables).length > 0
 }
 
+interface StarterTemplate {
+  label: string
+  module?: BusinessModule // only for businesses with it on; without one, for every business
+  draft: CreateMessageTemplateInput
+}
+
 // Drafts to start from, in the clients' language. Utility ones are about something the client did,
 // or Meta moves them to Marketing
-export const STARTER_TEMPLATES: { label: string; draft: CreateMessageTemplateInput }[] = [
+export const STARTER_TEMPLATES: StarterTemplate[] = [
   {
     label: 'Appointment reminder',
+    module: 'APPOINTMENTS',
     draft: {
       name: 'recordatorio_cita',
       language: 'es',
@@ -180,12 +188,24 @@ export const STARTER_TEMPLATES: { label: string; draft: CreateMessageTemplateInp
   },
   {
     label: 'Order ready',
+    module: 'ORDERS',
     draft: {
       name: 'pedido_listo',
       language: 'es',
       category: 'UTILITY',
       body: 'Hola {{nombre}}, tu pedido {{pedido}} está listo. Responde a este mensaje para coordinar la entrega.',
       examples: { nombre: 'Ana', pedido: '1024' },
+    },
+  },
+  {
+    label: 'Class reminder',
+    module: 'CLASSES',
+    draft: {
+      name: 'recordatorio_clase',
+      language: 'es',
+      category: 'UTILITY',
+      body: 'Hola {{nombre}}, te recordamos tu clase de {{clase}} el {{fecha}} a las {{hora}}. Si no puedes asistir, responde a este mensaje.',
+      examples: { nombre: 'Ana', clase: 'salsa', fecha: 'lunes 12', hora: '19:00' },
     },
   },
   {
@@ -199,6 +219,10 @@ export const STARTER_TEMPLATES: { label: string; draft: CreateMessageTemplateInp
     },
   },
 ]
+
+export function starterTemplates(modules: BusinessModule[]) {
+  return STARTER_TEMPLATES.filter((starter) => !starter.module || modules.includes(starter.module))
+}
 
 // The input the backend expects: trimmed, with exactly the body's variables as examples
 export function toCreateInput(draft: CreateMessageTemplateInput): CreateMessageTemplateInput {

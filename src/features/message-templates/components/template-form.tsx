@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
 
+import { useCurrentTenant } from '@/features/tenants'
 import { fieldErrorsFrom, isApiError } from '@/shared/api'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
@@ -16,7 +17,7 @@ import {
   templateVariables,
   toCreateInput,
   toTemplateName,
-  STARTER_TEMPLATES,
+  starterTemplates,
   TEMPLATE_BODY_MAX_LENGTH,
   type CreateMessageTemplateInput,
   type MessageTemplateCategory,
@@ -47,6 +48,7 @@ export function TemplateForm() {
   const [formError, setFormError] = useState<string>()
   const [hasNoNumber, setHasNoNumber] = useState(false)
   const createTemplate = useCreateMessageTemplate()
+  const modules = useCurrentTenant()?.modules ?? [] // which starters to offer
 
   // One example input per variable, as the tenant types the body
   const variables = templateVariables(values.body)
@@ -92,7 +94,7 @@ export function TemplateForm() {
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-body-sm text-muted-foreground">Start from:</span>
-        {STARTER_TEMPLATES.map(({ label, draft }) => (
+        {starterTemplates(modules).map(({ label, draft }) => (
           <Button key={draft.name} type="button" variant="outline" size="sm" onClick={() => startFrom(draft)}>
             {label}
           </Button>
