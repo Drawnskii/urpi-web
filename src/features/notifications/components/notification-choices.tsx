@@ -22,25 +22,25 @@ export function NotificationChoices() {
 
   return (
     <>
-      <table className="w-full border-collapse text-left">
-        <thead>
+      <table className="w-full border-collapse text-left max-sm:block">
+        <thead className="max-sm:sr-only">
           <tr className="border-b text-body-sm text-muted-foreground">
-            <th scope="col" className="py-2 pr-2 font-normal sm:pr-4">
+            <th scope="col" className="py-2 pr-4 font-normal">
               Event
             </th>
             {CHANNELS.map((channel) => (
-              <th key={channel} scope="col" className="w-16 py-2 text-center font-normal sm:w-24">
+              <th key={channel} scope="col" className="w-24 py-2 text-center font-normal">
                 {CHANNEL_LABELS[channel]}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-sm:block">
           {settings.events.map((event) => {
             const { label, hint } = EVENT_INFO[event.type]
             return (
-              <tr key={event.type} className="border-b">
-                <th scope="row" className="py-3 pr-2 font-normal sm:pr-4">
+              <tr key={event.type} className="border-b max-sm:flex max-sm:flex-wrap max-sm:pb-3">
+                <th scope="row" className="py-3 font-normal max-sm:w-full sm:pr-4">
                   <span className="flex flex-wrap items-center gap-2">
                     {label}
                     {event.urgency === 'HIGH' && <Badge variant="secondary">Urgent</Badge>}
@@ -51,7 +51,14 @@ export function NotificationChoices() {
                   const state = choiceState(event, channel)
                   const name = `${label}, ${CHANNEL_LABELS[channel]}`
                   return (
-                    <td key={channel} className="py-3 text-center">
+                    <td
+                      key={channel}
+                      className="py-3 text-center max-sm:flex max-sm:flex-1 max-sm:flex-col max-sm:items-center max-sm:gap-1 max-sm:py-0"
+                    >
+                      {/* Phones have no column headings: each switch says its channel */}
+                      <span aria-hidden="true" className="text-body-sm text-muted-foreground sm:hidden">
+                        {CHANNEL_LABELS[channel]}
+                      </span>
                       {state.block === 'NOT_SUPPORTED' ? (
                         <>
                           <span aria-hidden="true" className="text-muted-foreground">
