@@ -5,6 +5,7 @@ import { useState } from 'react'
 import {
   AddDealDialog,
   DealDrawer,
+  DealSettingsButton,
   DealsBoard,
   DealsFilters,
   DealsTableView,
@@ -47,6 +48,7 @@ export function DealsPage() {
               <TabsTrigger value="table">Table</TabsTrigger>
             </TabsList>
           </Tabs>
+          <DealSettingsButton />
           <AddDealDialog stages={stages} />
         </div>
       </header>

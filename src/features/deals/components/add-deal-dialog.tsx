@@ -1,5 +1,5 @@
 import { PlusIcon } from 'lucide-react'
-import { useId, useState, type SubmitEvent } from 'react'
+import { useId, useState, type ReactNode, type SubmitEvent } from 'react'
 
 import { ClientPicker, type Client } from '@/features/clients'
 import { Button } from '@/shared/components/ui/button'
@@ -16,19 +16,24 @@ import { Label } from '@/shared/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 
 import { useAddDeal } from '../api/deal-mutations'
-import type { Stage } from '../model/deal'
+import type { Deal, Stage } from '../model/deal'
 import { emptyDraft, hasErrors, inputOf, validateDraft, type DealDraft, type DealDraftErrors } from '../model/deal-form'
 import { DealDetailsFields } from './deal-details-fields'
 
 interface AddDealDialogProps {
   stages: Stage[]
+  lead?: { clientId: string; clientLabel: string; chatId: string } // a chat's: its client, and the chat itself
+  trigger?: ReactNode // the button that opens it; "Add deal" without one
+  onAdded?: (deal: Deal) => void
 }
 
-// "Add deal": for a client who wrote, or a prospect found elsewhere (the picker adds them)
-export function AddDealDialog({ stages }: AddDealDialogProps) {
+// "Add deal": for a client who wrote, or a prospect found elsewhere (the picker adds them). From a chat, with
+// the client and the chat given, there's nobody to pick
+export function AddDealDialog({ stages, lead, trigger, onAdded }: AddDealDialogProps) {
   const id = useId()
   const [isOpen, setIsOpen] = useState(false)
-  const [client, setClient] = useState<Client | null>(null)
+  const [picked, setPicked] = useState<Client | null>(null)
+  const clientId = lead?.clientId ?? picked?.id
   const [stageId, setStageId] = useState<string>()
   const [draft, setDraft] = useState<DealDraft>(emptyDraft)
   const [errors, setErrors] = useState<DealDraftErrors>({})
@@ -39,7 +44,7 @@ export function AddDealDialog({ stages }: AddDealDialogProps) {
   function handleOpenChange(open: boolean) {
     setIsOpen(open)
     if (!open) {
-      setClient(null)
+      setPicked(null)
       setStageId(undefined)
       setDraft(emptyDraft)
       setErrors({})
@@ -54,13 +59,16 @@ export function AddDealDialog({ stages }: AddDealDialogProps) {
     const found = validateDraft(draft)
     setErrors(found)
     setFormError(undefined)
-    setClientError(client ? undefined : 'Choose who the deal is with')
-    if (!client || hasErrors(found)) return
+    setClientError(clientId ? undefined : 'Choose who the deal is with')
+    if (!clientId || hasErrors(found)) return
 
     addDeal.mutate(
-      { ...inputOf(draft), client_id: client.id, stage_id: stageId ?? null },
+      { ...inputOf(draft), client_id: clientId, stage_id: stageId ?? null, chat_id: lead?.chatId },
       {
-        onSuccess: () => handleOpenChange(false),
+        onSuccess: (deal) => {
+          handleOpenChange(false)
+          onAdded?.(deal)
+        },
         onError: (error) => setFormError(error.message),
       },
     )
@@ -69,10 +77,12 @@ export function AddDealDialog({ stages }: AddDealDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button>
-          <PlusIcon aria-hidden="true" />
-          Add deal
-        </Button>
+        {trigger ?? (
+          <Button>
+            <PlusIcon aria-hidden="true" />
+            Add deal
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent>
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
@@ -82,7 +92,13 @@ export function AddDealDialog({ stages }: AddDealDialogProps) {
           </DialogHeader>
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={`${id}-client`}>Client</Label>
-            <ClientPicker id={`${id}-client`} value={client} onChange={setClient} />
+            {lead ? (
+              <p id={`${id}-client`} className="text-body">
+                {lead.clientLabel}
+              </p>
+            ) : (
+              <ClientPicker id={`${id}-client`} value={picked} onChange={setPicked} />
+            )}
             {clientError && <p className="text-body-sm text-destructive">{clientError}</p>}
           </div>
           <DealDetailsFields draft={draft} errors={errors} onChange={setDraft} />

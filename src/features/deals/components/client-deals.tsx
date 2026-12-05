@@ -1,0 +1,43 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+
+import { Badge } from '@/shared/components/ui/badge'
+
+import { dealQueries } from '../api/deal-queries'
+
+interface ClientDealsProps {
+  clientId: string
+  phoneNumber: string // what the board is searched by, to show only this client's
+}
+
+// A client's deals in every stage, for their info in a chat. Reads only while it's on screen
+export function ClientDeals({ clientId, phoneNumber }: ClientDealsProps) {
+  const { data: deals, isPending, isError } = useQuery(dealQueries.ofClient(clientId))
+  const { data: stages } = useQuery(dealQueries.pipeline({}))
+
+  return (
+    <section aria-label="Deals" className="mt-3 flex flex-col gap-1.5 border-t pt-3">
+      <h4 className="font-medium">Deals</h4>
+      {isPending && <p className="text-muted-foreground">Loading…</p>}
+      {isError && <p className="text-destructive">The deals could not be loaded.</p>}
+      {deals?.length === 0 && <p className="text-muted-foreground">No deals yet</p>}
+      {deals && deals.length > 0 && (
+        <>
+          <ul className="flex flex-col gap-1">
+            {deals.map((deal) => (
+              <li key={deal.id} className="flex items-center justify-between gap-3">
+                <span className="truncate">{deal.title}</span>
+                <Badge variant="secondary" className="shrink-0">
+                  {stages?.find((stage) => stage.id === deal.stage_id)?.name ?? deal.status}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+          <Link to="/deals" search={{ view: 'board', q: phoneNumber, page: 1 }} className="underline underline-offset-4 hover:text-foreground">
+            See them on the board
+          </Link>
+        </>
+      )}
+    </section>
+  )
+}
