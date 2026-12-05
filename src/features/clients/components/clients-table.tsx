@@ -29,7 +29,7 @@ export function ClientsTable({
 }: ClientsTableProps) {
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-xl border" aria-busy={isFetching}>
+      <div className="overflow-hidden rounded-lg border" aria-busy={isFetching}>
         <Table>
           <TableHeader>
             <TableRow>

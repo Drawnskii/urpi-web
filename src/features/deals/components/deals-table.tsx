@@ -114,7 +114,7 @@ export function DealsTable({ deals, stages, total, search, onSearchChange, onOpe
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-xl border" aria-busy={isFetching}>
+      <div className="overflow-hidden rounded-lg border" aria-busy={isFetching}>
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((group) => (
