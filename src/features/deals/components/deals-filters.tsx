@@ -1,10 +1,9 @@
 import { useQuery } from '@tanstack/react-query'
 import { SlidersHorizontalIcon, XIcon } from 'lucide-react'
-import type { ComponentProps } from 'react'
 
 import { clientQueries } from '@/features/clients'
 import { DateRangePicker } from '@/shared/components/date-picker'
-import { DebouncedInput } from '@/shared/components/debounced-input'
+import { FilterField } from '@/shared/components/filter-field'
 import { Button } from '@/shared/components/ui/button'
 import { SearchInput } from '@/shared/components/search-input'
 import { Label } from '@/shared/components/ui/label'
@@ -22,22 +21,6 @@ interface DealsFiltersProps {
 
 const ANYONE = 'anyone'
 const ANY_TAG = 'any-tag'
-
-interface FilterFieldProps extends Pick<ComponentProps<typeof DebouncedInput>, 'inputMode' | 'placeholder'> {
-  id: string
-  label: string
-  value: string | undefined
-  onCommit: (value: string) => void
-}
-
-function FilterField({ id, label, value, onCommit, ...props }: FilterFieldProps) {
-  return (
-    <div className="flex flex-col gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
-      <DebouncedInput id={id} value={value ?? ''} onCommit={onCommit} {...props} />
-    </div>
-  )
-}
 
 // The ways to narrow the pipeline, in the address: owner, a tag of the client, a search, a value range and a close
 // date range. The columns' counts and totals follow them
