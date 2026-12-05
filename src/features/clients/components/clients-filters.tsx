@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { SearchIcon, XIcon } from 'lucide-react'
+import { XIcon } from 'lucide-react'
 
-import { DebouncedInput } from '@/shared/components/debounced-input'
+import { SearchInput } from '@/shared/components/search-input'
 import { Button } from '@/shared/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 
@@ -21,20 +21,12 @@ export function ClientsFilters({ filters, onChange }: ClientsFiltersProps) {
 
   return (
     <search aria-label="Filter the clients" className="flex flex-wrap items-center gap-2">
-      <div className="relative min-w-48 flex-1 md:max-w-72">
-        <SearchIcon
-          aria-hidden="true"
-          className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground"
-        />
-        <DebouncedInput
-          type="search"
-          aria-label="Search clients by name or number"
-          placeholder="Search by name or number"
-          className="pl-8"
-          value={filters.q ?? ''}
-          onCommit={(q) => onChange({ ...filters, q: q.trim() || undefined })}
-        />
-      </div>
+      <SearchInput
+        aria-label="Search clients by name or number"
+        placeholder="Search by name or number"
+        value={filters.q ?? ''}
+        onCommit={(q) => onChange({ ...filters, q: q.trim() || undefined })}
+      />
       {tags.length > 0 && (
         <Select
           value={filters.tag ?? ANY_TAG}

@@ -12,9 +12,9 @@ import {
 import { canOpen, useCurrentTenant } from '@/features/tenants'
 import { PaymentMethodCard, whatsAppConnectionQueries } from '@/features/whatsapp-connection'
 import { DialogView } from '@/shared/components/dialog-view'
+import { SearchInput } from '@/shared/components/search-input'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
-import { Input } from '@/shared/components/ui/input'
 
 import { TemplateValuesForm } from './template-values-form'
 
@@ -123,10 +123,10 @@ function TemplateChoice({ list: { data: templates, error }, onChoose }: Template
 
   return (
     <div className="flex min-w-0 flex-col gap-2">
-      <Input
-        type="search"
+      <SearchInput
+        className="md:max-w-none"
         value={search}
-        onChange={(event) => setSearch(event.target.value)}
+        onCommit={setSearch}
         placeholder="Search templates"
         aria-label="Search templates"
       />

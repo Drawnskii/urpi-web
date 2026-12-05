@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { SearchIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react'
+import { SlidersHorizontalIcon, XIcon } from 'lucide-react'
 import type { ComponentProps } from 'react'
 
 import { clientQueries } from '@/features/clients'
 import { DateRangePicker } from '@/shared/components/date-picker'
 import { DebouncedInput } from '@/shared/components/debounced-input'
 import { Button } from '@/shared/components/ui/button'
+import { SearchInput } from '@/shared/components/search-input'
 import { Label } from '@/shared/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
@@ -51,20 +52,12 @@ export function DealsFilters({ filters, onChange }: DealsFiltersProps) {
 
   return (
     <search aria-label="Filter the deals" className="flex flex-wrap items-center gap-2">
-      <div className="relative min-w-48 flex-1 md:max-w-72">
-        <SearchIcon
-          aria-hidden="true"
-          className="pointer-events-none absolute top-2.5 left-2.5 size-4 text-muted-foreground"
-        />
-        <DebouncedInput
-          type="search"
-          aria-label="Search deals by title, client or number"
-          placeholder="Search deals or clients"
-          className="pl-8"
-          value={filters.q ?? ''}
-          onCommit={(q) => set({ q: q.trim() || undefined })}
-        />
-      </div>
+      <SearchInput
+        aria-label="Search deals by title, client or number"
+        placeholder="Search deals or clients"
+        value={filters.q ?? ''}
+        onCommit={(q) => set({ q: q.trim() || undefined })}
+      />
       <Select
         value={filters.owner ?? ANYONE}
         onValueChange={(owner) => set({ owner: owner === ANYONE ? undefined : owner })}
