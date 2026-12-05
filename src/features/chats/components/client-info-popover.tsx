@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { InfoIcon } from 'lucide-react'
 import type { MouseEvent, ReactNode } from 'react'
 
@@ -11,6 +12,7 @@ function keepOffTheLink(event: MouseEvent) {
 }
 
 interface ClientInfoPopoverProps {
+  clientId: string
   name: string | null   // the tenant's name for the client, else their WhatsApp name
   phoneNumber: string
   children?: ReactNode // more about the client, from a feature this one doesn't know (their deals)
@@ -18,7 +20,7 @@ interface ClientInfoPopoverProps {
 
 // The client's details (never the chat's): more than the list row has room for. Opens on hover,
 // or a click (touch screens, keyboard)
-export function ClientInfoPopover({ name, phoneNumber, children }: ClientInfoPopoverProps) {
+export function ClientInfoPopover({ clientId, name, phoneNumber, children }: ClientInfoPopoverProps) {
   const popover = useHoverPopover()
 
   return (
@@ -52,6 +54,9 @@ export function ClientInfoPopover({ name, phoneNumber, children }: ClientInfoPop
           <dt className="text-muted-foreground">Phone</dt>
           <dd className="tabular-nums">{phoneNumber}</dd>
         </dl>
+        <Link to="/clients/$clientId" params={{ clientId }} className="mt-2 inline-block underline underline-offset-4">
+          Open the client’s page
+        </Link>
         {children}
       </PopoverContent>
     </Popover>

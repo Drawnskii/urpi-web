@@ -77,7 +77,11 @@ export function ChatList({ renderClientDetails }: ChatListProps) {
                         {/* Who the client is: their name and number, on hover */}
                         <span className="flex size-3.5">
                           {chat.client_phone_number && (
-                            <ClientInfoPopover name={chat.client_name} phoneNumber={chat.client_phone_number}>
+                            <ClientInfoPopover
+                              clientId={chat.client_id}
+                              name={chat.client_name}
+                              phoneNumber={chat.client_phone_number}
+                            >
                               {renderClientDetails?.(chat)}
                             </ClientInfoPopover>
                           )}
