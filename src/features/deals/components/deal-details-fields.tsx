@@ -1,5 +1,6 @@
 import { useId } from 'react'
 
+import { DatePicker } from '@/shared/components/date-picker'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
@@ -95,11 +96,11 @@ export function DealDetailsFields({ draft, errors, onChange }: DealDetailsFields
         </div>
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${id}-close`}>Expected close date</Label>
-          <Input
+          <DatePicker
             id={`${id}-close`}
-            type="date"
             value={draft.expected_close_date}
-            onChange={(event) => set('expected_close_date', event.target.value)}
+            onChange={(day) => set('expected_close_date', day)}
+            clearable
           />
         </div>
       </div>

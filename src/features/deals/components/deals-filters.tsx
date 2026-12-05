@@ -3,6 +3,7 @@ import { SearchIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react'
 import type { ComponentProps } from 'react'
 
 import { clientQueries } from '@/features/clients'
+import { DateRangePicker } from '@/shared/components/date-picker'
 import { DebouncedInput } from '@/shared/components/debounced-input'
 import { Button } from '@/shared/components/ui/button'
 import { Label } from '@/shared/components/ui/label'
@@ -21,7 +22,7 @@ interface DealsFiltersProps {
 const ANYONE = 'anyone'
 const ANY_TAG = 'any-tag'
 
-interface FilterFieldProps extends Pick<ComponentProps<typeof DebouncedInput>, 'type' | 'inputMode' | 'placeholder'> {
+interface FilterFieldProps extends Pick<ComponentProps<typeof DebouncedInput>, 'inputMode' | 'placeholder'> {
   id: string
   label: string
   value: string | undefined
@@ -108,7 +109,7 @@ export function DealsFilters({ filters, onChange }: DealsFiltersProps) {
         <PopoverContent align="start" className="grid w-80 grid-cols-2 gap-3">
           <FilterField
             id="deals-min"
-            label="Value from"
+            label="Minimum value"
             inputMode="decimal"
             placeholder="0"
             value={filters.min}
@@ -116,25 +117,19 @@ export function DealsFilters({ filters, onChange }: DealsFiltersProps) {
           />
           <FilterField
             id="deals-max"
-            label="Value to"
+            label="Maximum value"
             inputMode="decimal"
             value={filters.max}
             onCommit={(max) => set({ max: normalizeAmount(max) || undefined })}
           />
-          <FilterField
-            id="deals-from"
-            label="Closes from"
-            type="date"
-            value={filters.from}
-            onCommit={(from) => set({ from: from || undefined })}
-          />
-          <FilterField
-            id="deals-to"
-            label="Closes to"
-            type="date"
-            value={filters.to}
-            onCommit={(to) => set({ to: to || undefined })}
-          />
+          <div className="col-span-2 flex flex-col gap-1.5">
+            <Label htmlFor="deals-close">Closes between</Label>
+            <DateRangePicker
+              id="deals-close"
+              value={{ from: filters.from, to: filters.to }}
+              onChange={({ from, to }) => set({ from, to })}
+            />
+          </div>
         </PopoverContent>
       </Popover>
       {hasFilters(filters) && (
