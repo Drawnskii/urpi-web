@@ -98,6 +98,12 @@ describe('dealApi', () => {
     expect(JSON.parse(last()[1].body as string)).toEqual(input)
   })
 
+  it('counts the open deals of several clients with one repeated parameter', async () => {
+    await dealApi.countOpen(['c1', 'c2'])
+
+    expect(last()[0]).toMatch(/\/deals\/counts\?client_ids=c1&client_ids=c2$/)
+  })
+
   it('reads and replaces the settings with /crm/settings', async () => {
     await dealApi.getSettings()
     await dealApi.changeSettings({ win_deals_on_sale: false })
