@@ -16,11 +16,13 @@ export function DebouncedInput({ value, onCommit, ...props }: DebouncedInputProp
   const committed = useRef(value)
 
   useEffect(() => {
-    if (debounced !== committed.current) {
+    // Only what was typed and has paused: while the page clears the value, the debounce still holds the old text for a
+    // moment, and a re-render then must not commit it again
+    if (debounced === text && debounced !== committed.current) {
       committed.current = debounced
       onCommit(debounced)
     }
-  }, [debounced, onCommit])
+  }, [debounced, text, onCommit])
 
   useEffect(() => {
     if (value !== committed.current) {
