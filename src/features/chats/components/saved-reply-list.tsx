@@ -1,18 +1,9 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { PencilIcon, Trash2Icon } from 'lucide-react'
-import { useState, type MouseEvent } from 'react'
+import { useState } from 'react'
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/shared/components/ui/alert-dialog'
+import { DialogView } from '@/shared/components/dialog-view'
+import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from '@/shared/components/ui/alert-dialog'
 import { Button } from '@/shared/components/ui/button'
 
 import { useChangeSavedReply, useRemoveSavedReply } from '../api/saved-reply-mutations'
@@ -91,13 +82,6 @@ function RemoveSavedReplyButton({ reply }: { reply: SavedReply }) {
     if (!open) removeReply.reset()
   }
 
-  // Radix closes the dialog on the action's click: wait for the server instead. The item, and the
-  // dialog with it, goes once the list is read again
-  function handleConfirm(event: MouseEvent<HTMLButtonElement>) {
-    event.preventDefault()
-    removeReply.mutate()
-  }
-
   return (
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
       <AlertDialogTrigger asChild>
@@ -106,23 +90,22 @@ function RemoveSavedReplyButton({ reply }: { reply: SavedReply }) {
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Remove /{reply.shortcut}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            Nobody on your team can insert it any more. Messages already sent with it stay.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        {removeReply.isError && (
-          <p role="alert" className="text-body-sm text-destructive">
-            {removeReply.error.message}
-          </p>
-        )}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={removeReply.isPending}>Keep it</AlertDialogCancel>
-          <AlertDialogAction variant="destructive" disabled={removeReply.isPending} onClick={handleConfirm}>
-            {removeReply.isPending ? 'Removing…' : 'Remove'}
-          </AlertDialogAction>
-        </AlertDialogFooter>
+        {/* The dialog stays open until the server confirms; the item, and the dialog with it, goes once the list is read again */}
+        <DialogView
+          alert
+          title={`Remove /${reply.shortcut}?`}
+          description="Nobody on your team can insert it any more. Messages already sent with it stay."
+          cancelLabel="Keep it"
+          onCancel={() => handleOpenChange(false)}
+          error={removeReply.error?.message}
+          submit={{
+            label: 'Remove',
+            pendingLabel: 'Removing…',
+            isPending: removeReply.isPending,
+            destructive: true,
+            onSubmit: () => removeReply.mutate(),
+          }}
+        />
       </AlertDialogContent>
     </AlertDialog>
   )
