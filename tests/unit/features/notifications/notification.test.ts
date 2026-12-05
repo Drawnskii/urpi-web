@@ -113,13 +113,20 @@ describe('notificationLabel', () => {
 })
 
 describe('notificationTarget', () => {
-  it.each(['CHAT_NEEDS_PERSON', 'ORDER_PLACED', 'APPOINTMENT_BOOKED', 'APPOINTMENT_CANCELLED'] as const)(
+  it.each(['CHAT_NEEDS_PERSON', 'APPOINTMENT_BOOKED', 'APPOINTMENT_CANCELLED'] as const)(
     '%s opens the chat it happened in, or the inbox once that is gone',
     (type) => {
       expect(notificationTarget({ type, chat_id: 'c1' })).toEqual({ to: '/chats/$chatId', params: { chatId: 'c1' } })
       expect(notificationTarget({ type, chat_id: null })).toEqual({ to: '/chats' })
     },
   )
+
+  it('ORDER_PLACED opens the orders, newest first, from a chat or not', () => {
+    const newest = { to: '/orders', search: { sort: 'CREATED', desc: true } }
+
+    expect(notificationTarget({ type: 'ORDER_PLACED', chat_id: 'c1' })).toEqual(newest)
+    expect(notificationTarget({ type: 'ORDER_PLACED', chat_id: null })).toEqual(newest)
+  })
 
   it.each([
     ['TEMPLATE_REVIEWED', '/templates'],

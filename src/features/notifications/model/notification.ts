@@ -162,7 +162,7 @@ export function notificationLabel(type: NoticeType) {
 // The page about each event that doesn't happen in a chat, or whose chat is gone
 const PAGES = {
   CHAT_NEEDS_PERSON: '/chats',
-  ORDER_PLACED: '/chats',
+  ORDER_PLACED: '/orders',
   APPOINTMENT_BOOKED: '/chats',
   APPOINTMENT_CANCELLED: '/chats',
   TEMPLATE_REVIEWED: '/templates',
@@ -178,9 +178,13 @@ export function isNoticeType(value: unknown): value is NoticeType {
   return typeof value === 'string' && Object.hasOwn(PAGES, value)
 }
 
-// Where opening a notification leads: its chat, else its page. Orders and appointments have no
-// page of their own yet
+// A new order lands on the orders page, newest first: the one that just arrived is at the top, whenever it is due
+const NEW_ORDER = { to: '/orders', search: { sort: 'CREATED', desc: true } } as const
+
+// Where opening a notification leads: the orders page for an order (its chat is one click from the order), else the
+// chat, else its page. Appointments have a page, but the notification doesn't say which day: they open their chat
 export function notificationTarget({ type, chat_id }: Pick<Notification, 'type' | 'chat_id'>) {
+  if (type === 'ORDER_PLACED') return NEW_ORDER
   return chat_id ? ({ to: '/chats/$chatId', params: { chatId: chat_id } } as const) : { to: PAGES[type] }
 }
 
