@@ -54,6 +54,12 @@ describe('permissions', () => {
     expect(canOpen(null, '/appointments')).toBe(false)
   })
 
+  it('opens the orders page only with the orders module', () => {
+    expect(canOpen(pizza, '/orders')).toBe(true)
+    expect(canOpen({ ...pizza, modules: ['APPOINTMENTS'] }, '/orders')).toBe(false)
+    expect(canOpen(null, '/orders')).toBe(false)
+  })
+
   it('opens every other page to any member', () => {
     expect(['/chats', '/chats/c1', '/notifications', '/saved-replies'].every((path) => canOpen(pizza, path))).toBe(true)
   })

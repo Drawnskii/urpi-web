@@ -20,6 +20,7 @@ import { Route as AppDealsRouteImport } from './routes/_app.deals'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
 import { Route as AppOnboardingRouteImport } from './routes/_app.onboarding'
 import { Route as AppOpenNotificationRouteImport } from './routes/_app.open-notification'
+import { Route as AppOrdersRouteImport } from './routes/_app.orders'
 import { Route as AppSavedRepliesRouteImport } from './routes/_app.saved-replies'
 import { Route as AppTemplatesRouteImport } from './routes/_app.templates'
 import { Route as AppWhatsappRouteImport } from './routes/_app.whatsapp'
@@ -81,6 +82,11 @@ const AppOpenNotificationRoute = AppOpenNotificationRouteImport.update({
   path: '/open-notification',
   getParentRoute: () => AppRoute,
 } as any)
+const AppOrdersRoute = AppOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSavedRepliesRoute = AppSavedRepliesRouteImport.update({
   id: '/saved-replies',
   path: '/saved-replies',
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof AppNotificationsRoute
   '/onboarding': typeof AppOnboardingRoute
   '/open-notification': typeof AppOpenNotificationRoute
+  '/orders': typeof AppOrdersRoute
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
@@ -146,6 +153,7 @@ export interface FileRoutesByTo {
   '/notifications': typeof AppNotificationsRoute
   '/onboarding': typeof AppOnboardingRoute
   '/open-notification': typeof AppOpenNotificationRoute
+  '/orders': typeof AppOrdersRoute
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
@@ -166,6 +174,7 @@ export interface FileRoutesById {
   '/_app/notifications': typeof AppNotificationsRoute
   '/_app/onboarding': typeof AppOnboardingRoute
   '/_app/open-notification': typeof AppOpenNotificationRoute
+  '/_app/orders': typeof AppOrdersRoute
   '/_app/saved-replies': typeof AppSavedRepliesRoute
   '/_app/templates': typeof AppTemplatesRoute
   '/_app/whatsapp': typeof AppWhatsappRoute
@@ -187,6 +196,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/onboarding'
     | '/open-notification'
+    | '/orders'
     | '/saved-replies'
     | '/templates'
     | '/whatsapp'
@@ -205,6 +215,7 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/onboarding'
     | '/open-notification'
+    | '/orders'
     | '/saved-replies'
     | '/templates'
     | '/whatsapp'
@@ -224,6 +235,7 @@ export interface FileRouteTypes {
     | '/_app/notifications'
     | '/_app/onboarding'
     | '/_app/open-notification'
+    | '/_app/orders'
     | '/_app/saved-replies'
     | '/_app/templates'
     | '/_app/whatsapp'
@@ -318,6 +330,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOpenNotificationRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/orders': {
+      id: '/_app/orders'
+      path: '/orders'
+      fullPath: '/orders'
+      preLoaderRoute: typeof AppOrdersRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/saved-replies': {
       id: '/_app/saved-replies'
       path: '/saved-replies'
@@ -391,6 +410,7 @@ interface AppRouteChildren {
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppOpenNotificationRoute: typeof AppOpenNotificationRoute
+  AppOrdersRoute: typeof AppOrdersRoute
   AppSavedRepliesRoute: typeof AppSavedRepliesRoute
   AppTemplatesRoute: typeof AppTemplatesRoute
   AppWhatsappRoute: typeof AppWhatsappRoute
@@ -407,6 +427,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppNotificationsRoute: AppNotificationsRoute,
   AppOnboardingRoute: AppOnboardingRoute,
   AppOpenNotificationRoute: AppOpenNotificationRoute,
+  AppOrdersRoute: AppOrdersRoute,
   AppSavedRepliesRoute: AppSavedRepliesRoute,
   AppTemplatesRoute: AppTemplatesRoute,
   AppWhatsappRoute: AppWhatsappRoute,
