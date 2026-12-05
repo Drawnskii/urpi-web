@@ -14,6 +14,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { useChangeDeal } from '../api/deal-mutations'
 import { useDealMove } from '../hooks/use-deal-move'
 import { dealClientLabel, type Deal, type Stage } from '../model/deal'
+import { dealSourceLabel } from '../model/deal-activity'
 import { draftOf, hasErrors, inputOf, validateDraft, type DealDraft, type DealDraftErrors } from '../model/deal-form'
 import { DealDetailsFields } from './deal-details-fields'
 import { DealTimeline } from './deal-timeline'
@@ -34,6 +35,7 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
   const { request, isPending: isMoving, lostDialog } = useDealMove({ onMoved: onChange })
   const { data: chats } = useQuery(chatQueries.newestOfClients([deal.client_id]))
   const chat = chats?.get(deal.client_id)
+  const sourceLabel = dealSourceLabel(deal.source)
 
   function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -71,13 +73,34 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
         </SheetHeader>
         <ScrollArea className="min-h-0 flex-1">
           <div className="flex flex-col gap-6 px-4 pb-6">
-            {chat && (
-              <Button asChild variant="outline" className="self-start">
-                <Link to="/chats/$chatId" params={{ chatId: chat.id }}>
-                  <MessageSquareIcon aria-hidden="true" />
-                  Open the chat
-                </Link>
-              </Button>
+            {(chat || sourceLabel) && (
+              <div className="flex flex-col items-start gap-2">
+                {chat && (
+                  <Button asChild variant="outline">
+                    <Link to="/chats/$chatId" params={{ chatId: chat.id }}>
+                      <MessageSquareIcon aria-hidden="true" />
+                      Open the chat
+                    </Link>
+                  </Button>
+                )}
+                {sourceLabel && (
+                  <p className="text-body-sm text-muted-foreground">
+                    {sourceLabel}
+                    {deal.source_chat_id && deal.source_chat_id !== chat?.id && (
+                      <>
+                        {' · '}
+                        <Link
+                          to="/chats/$chatId"
+                          params={{ chatId: deal.source_chat_id }}
+                          className="text-foreground underline underline-offset-4"
+                        >
+                          that chat
+                        </Link>
+                      </>
+                    )}
+                  </p>
+                )}
+              </div>
             )}
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="deal-stage">Stage</Label>
@@ -108,7 +131,7 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
                 {changeDeal.isPending ? 'Saving…' : 'Save'}
               </Button>
             </form>
-            <DealTimeline dealId={deal.id} stages={stages} />
+            <DealTimeline dealId={deal.id} source={deal.source} stages={stages} />
           </div>
         </ScrollArea>
         {lostDialog}

@@ -9,27 +9,22 @@ import { formatDateTime } from '@/shared/lib'
 import { useAddDealNote } from '../api/deal-mutations'
 import { dealQueries } from '../api/deal-queries'
 import { useMembers } from '../hooks/use-members'
-import { NOTE_MAX_LENGTH, type DealActivity, type Stage } from '../model/deal'
+import { NOTE_MAX_LENGTH, type DealSource, type Stage } from '../model/deal'
+import { activityActor, activityDetail, describeActivity } from '../model/deal-activity'
 
 interface DealTimelineProps {
   dealId: string
+  source: DealSource // who opened the deal: the assistant's lines have no member
   stages: Stage[]
 }
 
 // What happened to a deal, oldest first, and a note to add
-export function DealTimeline({ dealId, stages }: DealTimelineProps) {
+export function DealTimeline({ dealId, source, stages }: DealTimelineProps) {
   const { data: lines, isPending, isError } = useQuery(dealQueries.activities(dealId))
   const { fullName } = useMembers()
   const [note, setNote] = useState('')
   const [error, setError] = useState<string>()
   const addNote = useAddDealNote(dealId)
-
-  function describe(line: DealActivity) {
-    const stageName = stages.find((stage) => stage.id === line.stage_id)?.name ?? 'a stage'
-    if (line.kind === 'CREATED') return `Added to ${stageName}`
-    if (line.kind === 'MOVED') return `Moved to ${stageName}`
-    return line.text
-  }
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -53,17 +48,22 @@ export function DealTimeline({ dealId, stages }: DealTimelineProps) {
         </p>
       )}
       <ol className="flex flex-col gap-3">
-        {lines?.map((line) => (
-          <li key={line.id} className="flex flex-col gap-0.5 border-l-2 pl-3">
-            <p className={line.kind === 'NOTE' ? 'whitespace-pre-wrap' : 'font-medium'}>{describe(line)}</p>
-            {line.kind === 'MOVED' && line.text && (
-              <p className="text-body-sm whitespace-pre-wrap">Why: {line.text}</p>
-            )}
-            <p className="text-body-sm text-muted-foreground">
-              {fullName(line.member_id)} · <time dateTime={line.created_at}>{formatDateTime(line.created_at)}</time>
-            </p>
-          </li>
-        ))}
+        {lines?.map((line) => {
+          const detail = activityDetail(line)
+
+          return (
+            <li key={line.id} className="flex flex-col gap-0.5 border-l-2 pl-3">
+              <p className={line.kind === 'NOTE' ? 'whitespace-pre-wrap' : 'font-medium'}>
+                {describeActivity(line, stages.find((stage) => stage.id === line.stage_id)?.name ?? 'a stage')}
+              </p>
+              {detail && <p className="text-body-sm whitespace-pre-wrap">{detail}</p>}
+              <p className="text-body-sm text-muted-foreground">
+                {activityActor(line, source) ?? fullName(line.member_id)} ·{' '}
+                <time dateTime={line.created_at}>{formatDateTime(line.created_at)}</time>
+              </p>
+            </li>
+          )
+        })}
       </ol>
       <form onSubmit={handleSubmit} className="flex flex-col gap-2">
         <Label htmlFor="deal-note">Add a note</Label>

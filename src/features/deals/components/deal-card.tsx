@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { CalendarIcon, MessageSquareIcon } from 'lucide-react'
+import { BotIcon, CalendarIcon, MessageSquareIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import type { Chat } from '@/features/chats'
@@ -39,7 +39,15 @@ export function DealCard({ deal, ownerName, chat, handle, stages, onOpen, onMove
             <span className="line-clamp-2">{deal.title}</span>
           </button>
         </div>
-        <p className="truncate text-body-sm text-muted-foreground">{dealClientLabel(deal)}</p>
+        <p className="flex items-center gap-1 text-body-sm text-muted-foreground">
+          {deal.source === 'AGENT' && (
+            <>
+              <BotIcon aria-hidden="true" className="size-3 shrink-0" />
+              <span className="sr-only">Opened by the assistant. </span>
+            </>
+          )}
+          <span className="truncate">{dealClientLabel(deal)}</span>
+        </p>
         {(value || deal.expected_close_date) && (
           <div className="flex flex-wrap items-center gap-x-3 text-body-sm">
             {value && <span className="font-medium">{value}</span>}
