@@ -4,7 +4,8 @@ import { formatMoney } from '@/shared/lib'
 
 type StageKind = 'OPEN' | 'WON' | 'LOST'
 type DealStatus = 'OPEN' | 'WON' | 'LOST'
-type DealActivityKind = 'CREATED' | 'MOVED' | 'NOTE' | 'WON_BY_SALE'
+type DealActivityKind = 'CREATED' | 'MOVED' | 'EDITED' | 'NOTE' | 'WON_BY_SALE'
+type DealActivityActor = 'MEMBER' | 'AGENT' | 'AUTOMATIC'
 // Who opened a deal: a member from the board (MANUAL) or from a chat (CHAT), or the assistant (AGENT)
 export type DealSource = 'MANUAL' | 'CHAT' | 'AGENT'
 
@@ -47,9 +48,14 @@ export interface Deal {
 export interface DealActivity {
   id: string
   kind: DealActivityKind
-  stage_id: string | null // the stage it went into; a note has none
-  member_id: string | null // who did it; null once they've left, or when no member did (the assistant, a sale)
-  text: string | null // the note, why a deal was lost, the assistant's summary or the sale that won it
+  actor: DealActivityActor // who made it: a member, the assistant or a rule (the win by a sale)
+  stage_id: string | null // the stage it went into; a note or an edit has none
+  from_stage_id: string | null // the stage a move or a win left
+  member_id: string | null // a member's line: who; null once they've left
+  chat_id: string | null // the assistant's line: the chat it was in; null once that is gone
+  text: string | null // the note, why a deal was lost, the assistant's summary, how its request changed, or the sale
+  reason: string | null // why the assistant did it: only its lines have one
+  changes: Record<string, [string | null, string | null]> | null // an edit: each field as [before, after]
   created_at: string
 }
 

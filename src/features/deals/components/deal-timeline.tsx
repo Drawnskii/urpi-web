@@ -1,4 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { MessageSquareIcon } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
@@ -9,19 +11,25 @@ import { formatDateTime } from '@/shared/lib'
 import { useAddDealNote } from '../api/deal-mutations'
 import { dealQueries } from '../api/deal-queries'
 import { useMembers } from '../hooks/use-members'
-import { NOTE_MAX_LENGTH, type DealSource, type Stage } from '../model/deal'
-import { activityActor, activityDetail, describeActivity } from '../model/deal-activity'
+import { NOTE_MAX_LENGTH, type Stage } from '../model/deal'
+import {
+  activityActor,
+  activityDetail,
+  changeLines,
+  describeActivity,
+  FORMER_MEMBER,
+} from '../model/deal-activity'
 
 interface DealTimelineProps {
   dealId: string
-  source: DealSource // who opened the deal: the assistant's lines have no member
   stages: Stage[]
 }
 
-// What happened to a deal, oldest first, and a note to add
-export function DealTimeline({ dealId, source, stages }: DealTimelineProps) {
+// What happened to a deal, oldest first: who did it, what changed and, for the assistant, why. And a note to add
+export function DealTimeline({ dealId, stages }: DealTimelineProps) {
   const { data: lines, isPending, isError } = useQuery(dealQueries.activities(dealId))
   const { fullName } = useMembers()
+  const stageName = (stageId: string | null) => stages.find((stage) => stage.id === stageId)?.name
   const [note, setNote] = useState('')
   const [error, setError] = useState<string>()
   const addNote = useAddDealNote(dealId)
@@ -50,16 +58,41 @@ export function DealTimeline({ dealId, source, stages }: DealTimelineProps) {
       <ol className="flex flex-col gap-3">
         {lines?.map((line) => {
           const detail = activityDetail(line)
+          const changes = changeLines(line, fullName)
 
           return (
             <li key={line.id} className="flex flex-col gap-0.5 border-l-2 pl-3">
               <p className={line.kind === 'NOTE' ? 'whitespace-pre-wrap' : 'font-medium'}>
-                {describeActivity(line, stages.find((stage) => stage.id === line.stage_id)?.name ?? 'a stage')}
+                {describeActivity(line, stageName(line.stage_id), stageName(line.from_stage_id))}
               </p>
+              {changes.map((change) => (
+                <p key={change} className="text-body-sm">
+                  {change}
+                </p>
+              ))}
               {detail && <p className="text-body-sm whitespace-pre-wrap">{detail}</p>}
+              {line.reason && (
+                <p className="text-body-sm whitespace-pre-wrap">
+                  <span className="font-medium">Why: </span>
+                  {line.reason}
+                </p>
+              )}
               <p className="text-body-sm text-muted-foreground">
-                {activityActor(line, source) ?? fullName(line.member_id)} ·{' '}
+                {activityActor(line) ?? (line.member_id === null ? FORMER_MEMBER : fullName(line.member_id))} ·{' '}
                 <time dateTime={line.created_at}>{formatDateTime(line.created_at)}</time>
+                {line.chat_id && (
+                  <>
+                    {' · '}
+                    <Link
+                      to="/chats/$chatId"
+                      params={{ chatId: line.chat_id }}
+                      className="inline-flex items-center gap-1 text-foreground underline underline-offset-4"
+                    >
+                      <MessageSquareIcon aria-hidden="true" className="size-3" />
+                      Open in chat
+                    </Link>
+                  </>
+                )}
               </p>
             </li>
           )

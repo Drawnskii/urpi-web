@@ -131,7 +131,7 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
                 {changeDeal.isPending ? 'Saving…' : 'Save'}
               </Button>
             </form>
-            <DealTimeline dealId={deal.id} source={deal.source} stages={stages} />
+            <DealTimeline dealId={deal.id} stages={stages} />
           </div>
         </ScrollArea>
         {lostDialog}
