@@ -10,9 +10,9 @@ import { SearchInput } from '@/shared/components/search-input'
 import { Label } from '@/shared/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
+import { normalizeAmount } from '@/shared/lib'
 
 import { useMembers } from '../hooks/use-members'
-import { normalizeAmount } from '../model/deal-form'
 import { hasFilters, type DealFilters } from '../model/deal-filters'
 
 interface DealsFiltersProps {

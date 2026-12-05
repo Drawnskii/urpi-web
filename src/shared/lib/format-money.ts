@@ -3,3 +3,8 @@
 export function formatMoney(amount: string, currency: string) {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(amount))
 }
+
+// The decimal point the backend reads: a comma typed as one is accepted
+export function normalizeAmount(value: string) {
+  return value.trim().replace(',', '.')
+}

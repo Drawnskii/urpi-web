@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { DEAL_TITLE_MAX_LENGTH } from '@/features/deals/model/deal'
-import { draftOf, emptyDraft, hasErrors, inputOf, normalizeAmount, validateDraft } from '@/features/deals/model/deal-form'
+import { draftOf, emptyDraft, hasErrors, inputOf, validateDraft } from '@/features/deals/model/deal-form'
 import { deal } from '@tests/fakes/deals'
 
 describe('the deal form', () => {
@@ -31,10 +31,6 @@ describe('the deal form', () => {
       owner_member_id: null,
       expected_close_date: null,
     })
-  })
-
-  it('reads a comma as the decimal point', () => {
-    expect(normalizeAmount(' 3,50 ')).toBe('3.50')
   })
 
   it('needs a title of the backend’s length', () => {

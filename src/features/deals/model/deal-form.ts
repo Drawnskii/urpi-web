@@ -1,3 +1,5 @@
+import { normalizeAmount } from '@/shared/lib'
+
 import {
   DEAL_TITLE_MAX_LENGTH,
   DEFAULT_CURRENCY,
@@ -58,11 +60,6 @@ export function validateDraft(draft: DealDraft): DealDraftErrors {
   if (value && !AMOUNT.test(value)) errors.value = 'A number with up to two decimals'
   if (value && !CURRENCY.test(draft.currency.trim())) errors.currency = 'Three letters, like USD'
   return errors
-}
-
-// The decimal point the backend reads: a comma typed as one is accepted
-export function normalizeAmount(value: string) {
-  return value.trim().replace(',', '.')
 }
 
 export const hasErrors = (errors: DealDraftErrors) => Object.keys(errors).length > 0
