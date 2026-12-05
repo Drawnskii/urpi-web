@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 
+import { orderLiveEvents } from '@/features/bookings'
 import { chatLiveEvents } from '@/features/chats'
 import { templateLiveEvents } from '@/features/message-templates'
 import { notificationLiveEvents } from '@/features/notifications'
@@ -28,6 +29,7 @@ export function useLiveEvents() {
         templateLiveEvents(queryClient),
         whatsAppConnectionLiveEvents(queryClient),
         notificationLiveEvents(queryClient),
+        orderLiveEvents(queryClient),
       ],
       onFirstReady: () => {
         const readyAt = Date.now()
