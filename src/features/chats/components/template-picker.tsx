@@ -1,10 +1,17 @@
-import { usePrefetchQuery, useQuery } from '@tanstack/react-query'
+import { useQuery, type UseQueryResult } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { CATEGORY_LABELS, messageTemplateQueries, pickerTemplates, STATUS_INFO } from '@/features/message-templates'
+import {
+  CATEGORY_LABELS,
+  messageTemplateQueries,
+  pickerTemplates,
+  STATUS_INFO,
+  type MessageTemplate,
+} from '@/features/message-templates'
 import { canOpen, useCurrentTenant } from '@/features/tenants'
 import { PaymentMethodCard, whatsAppConnectionQueries } from '@/features/whatsapp-connection'
+import { DialogView } from '@/shared/components/dialog-view'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
@@ -13,14 +20,48 @@ import { TemplateValuesForm } from './template-values-form'
 
 interface TemplatePickerProps {
   chatId: string
-  onSent: () => void
+  onClose: () => void // once the template is sent, or when the dialog is left
+}
+
+// The template dialog's views: the templates to choose from and, once one is chosen, its values to fill
+export function TemplatePicker({ chatId, onClose }: TemplatePickerProps) {
+  const [chosenId, setChosenId] = useState<string>()
+  const list = useQuery(messageTemplateQueries.list()) // alongside the number, not after it
+  // Read from the list, which stays live: one Meta stops approving meanwhile goes back to it
+  const chosen = list.data?.find((template) => template.id === chosenId && template.status === 'APPROVED')
+
+  if (chosen) {
+    return (
+      <TemplateValuesForm
+        chatId={chatId}
+        template={chosen}
+        onBack={() => setChosenId(undefined)}
+        onCancel={onClose}
+        onSent={onClose}
+      />
+    )
+  }
+
+  return (
+    <DialogView
+      title="Send a template"
+      description="WhatsApp bills your business for each delivered template, and marketing ones cost more. Sending one doesn't reopen the 24-hour window: the client's answer does."
+      onCancel={onClose}
+    >
+      <TemplateOptions list={list} onChoose={setChosenId} />
+    </DialogView>
+  )
+}
+
+interface TemplateOptionsProps {
+  list: UseQueryResult<MessageTemplate[]>
+  onChoose: (templateId: string) => void
 }
 
 // While the business can't send templates, why instead of them. A number that can't be read leaves
 // them: the server still refuses what mustn't go
-export function TemplatePicker(props: TemplatePickerProps) {
+function TemplateOptions({ list, onChoose }: TemplateOptionsProps) {
   const connection = useQuery(whatsAppConnectionQueries.detail())
-  usePrefetchQuery(messageTemplateQueries.list()) // alongside the number, not after it
 
   if (connection.isPending) return <LoadingTemplates />
 
@@ -33,7 +74,7 @@ export function TemplatePicker(props: TemplatePickerProps) {
     <div className="flex min-w-0 flex-col gap-2">
       {/* Stays in place when the templates come back, so it can confirm what its check found */}
       {!isOnWithoutCard && <PaymentMethodCard />}
-      {!isOff && <TemplateChoice {...props} />}
+      {!isOff && <TemplateChoice list={list} onChoose={onChoose} />}
       {isOff && number.payment_method_ready && (
         <p className="text-body-sm text-muted-foreground">
           Sending templates is turned off for your business. Contact Urpi to turn it on.
@@ -64,17 +105,10 @@ function NoTemplates() {
   )
 }
 
-// Choose a template (approved ones first; the others show why they can't go), then fill it
-function TemplateChoice({ chatId, onSent }: TemplatePickerProps) {
-  const { data: templates, error } = useQuery(messageTemplateQueries.list())
+// Choose a template: approved ones first; the others show why they can't go
+function TemplateChoice({ list: { data: templates, error }, onChoose }: TemplateOptionsProps) {
   const [search, setSearch] = useState('')
-  const [chosenId, setChosenId] = useState<string>()
-  // Read from the list, which stays live: one Meta stops approving meanwhile goes back to it
-  const chosen = templates?.find((template) => template.id === chosenId && template.status === 'APPROVED')
 
-  if (chosen) {
-    return <TemplateValuesForm chatId={chatId} template={chosen} onBack={() => setChosenId(undefined)} onSent={onSent} />
-  }
   if (error) {
     return (
       <p role="alert" className="text-body-sm text-destructive">
@@ -105,7 +139,7 @@ function TemplateChoice({ chatId, onSent }: TemplatePickerProps) {
               type="button"
               variant="outline"
               disabled={template.status !== 'APPROVED'}
-              onClick={() => setChosenId(template.id)}
+              onClick={() => onChoose(template.id)}
               className="h-auto w-full flex-col items-stretch gap-1 p-2 text-left font-normal whitespace-normal"
             >
               <span className="flex flex-wrap items-center gap-2">

@@ -1,4 +1,4 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState } from 'react'
 
 import {
   CATEGORY_LABELS,
@@ -9,7 +9,7 @@ import {
   type MessageTemplate,
   type TemplateValueErrors,
 } from '@/features/message-templates'
-import { Button } from '@/shared/components/ui/button'
+import { DialogView } from '@/shared/components/dialog-view'
 
 import { useSendTemplate } from '../api/chat-mutations'
 import { MessageBubble } from './message-bubble'
@@ -18,20 +18,18 @@ interface TemplateValuesFormProps {
   chatId: string
   template: MessageTemplate // an approved one
   onBack: () => void
+  onCancel: () => void
   onSent: () => void
 }
 
-// One field per variable, the bubble as it will look, and Send
-export function TemplateValuesForm({ chatId, template, onBack, onSent }: TemplateValuesFormProps) {
+// The dialog's view to send a template: one field per variable, the bubble as it will look, and Send
+export function TemplateValuesForm({ chatId, template, onBack, onCancel, onSent }: TemplateValuesFormProps) {
   const [values, setValues] = useState<Record<string, string>>({})
   const [errors, setErrors] = useState<TemplateValueErrors>({ variables: {} })
   const sendTemplate = useSendTemplate(chatId)
   const [previewedAt] = useState(() => new Date().toISOString()) // the preview bubble's time
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    // The dialog is a portal, but React still bubbles its events to the composer's own form
-    event.stopPropagation()
+  function handleSubmit() {
     const found = checkTemplateValues(template, values)
     setErrors(found)
     if (hasValueErrors(found)) return
@@ -46,10 +44,23 @@ export function TemplateValuesForm({ chatId, template, onBack, onSent }: Templat
   const formError = errors.tooLong ?? sendTemplate.error?.message
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex min-w-0 flex-col gap-4">
-      <p className="text-body-sm">
-        <span className="font-medium">{template.name}</span> · {CATEGORY_LABELS[template.category]}
-      </p>
+    <DialogView
+      title="Send a template"
+      description={
+        <p>
+          <span className="font-medium">{template.name}</span> · {CATEGORY_LABELS[template.category]}
+        </p>
+      }
+      onBack={onBack}
+      onCancel={onCancel}
+      error={formError}
+      submit={{
+        label: 'Send template',
+        pendingLabel: 'Sending…',
+        isPending: sendTemplate.isPending,
+        onSubmit: handleSubmit,
+      }}
+    >
       <VariableFields
         idPrefix="template-value"
         variables={template.variables}
@@ -77,20 +88,6 @@ export function TemplateValuesForm({ chatId, template, onBack, onSent }: Templat
           }}
         />
       </ol>
-
-      {formError && (
-        <p role="alert" className="text-body-sm text-destructive">
-          {formError}
-        </p>
-      )}
-      <div className="flex justify-between gap-2">
-        <Button type="button" variant="ghost" onClick={onBack} disabled={sendTemplate.isPending}>
-          Back
-        </Button>
-        <Button type="submit" disabled={sendTemplate.isPending}>
-          {sendTemplate.isPending ? 'Sending…' : 'Send template'}
-        </Button>
-      </div>
-    </form>
+    </DialogView>
   )
 }

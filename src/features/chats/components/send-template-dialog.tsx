@@ -2,14 +2,7 @@ import { FileTextIcon } from 'lucide-react'
 import { useState, type ComponentProps, type ReactNode } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/shared/components/ui/dialog'
+import { Dialog, DialogContent, DialogTrigger } from '@/shared/components/ui/dialog'
 
 import { TemplatePicker } from './template-picker'
 
@@ -52,14 +45,7 @@ export function TemplateDialog({ chatId, onCloseAutoFocus, children, ...dialog }
     <Dialog {...dialog}>
       {children}
       <DialogContent className="max-h-[85dvh] grid-cols-1 overflow-y-auto sm:max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
-        <DialogHeader>
-          <DialogTitle>Send a template</DialogTitle>
-          <DialogDescription>
-            WhatsApp bills your business for each delivered template, and marketing ones cost more. Sending one doesn't
-            reopen the 24-hour window: the client's answer does.
-          </DialogDescription>
-        </DialogHeader>
-        <TemplatePicker chatId={chatId} onSent={() => dialog.onOpenChange(false)} />
+        <TemplatePicker chatId={chatId} onClose={() => dialog.onOpenChange(false)} />
       </DialogContent>
     </Dialog>
   )
