@@ -1,0 +1,8 @@
+export { dealQueries } from './api/deal-queries'
+export { AddDealDialog } from './components/add-deal-dialog'
+export { DealDrawer } from './components/deal-drawer'
+export { DealsBoard } from './components/deals-board'
+export { DealsFilters } from './components/deals-filters'
+export { DealsTableView } from './components/deals-table-view'
+export type { Deal } from './model/deal'
+export { filtersOf, parseDealsSearch, type DealFilters, type DealsSearch, type DealsView } from './model/deal-filters'
