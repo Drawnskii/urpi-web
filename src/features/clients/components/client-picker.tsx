@@ -21,13 +21,20 @@ import { clientLabel, type Client } from '../model/client'
 interface ClientPickerProps {
   id?: string
   value: Client | null
+  placeholder?: string // what the button says with no client
   onChange: (client: Client) => void
   onAddProspect?: () => void // the dialog it's in shows the form to add one (`NewClientForm`); none: no such choice, as in a filter
 }
 
 // Picks one of the business's clients by searching their name or number, or (with onAddProspect) asks to add a prospect
 // found elsewhere
-export function ClientPicker({ id, value, onChange, onAddProspect }: ClientPickerProps) {
+export function ClientPicker({
+  id,
+  value,
+  placeholder = 'Choose a client',
+  onChange,
+  onAddProspect,
+}: ClientPickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [text, setText] = useState('')
   const search = useDebouncedValue(text.trim())
@@ -53,7 +60,7 @@ export function ClientPicker({ id, value, onChange, onAddProspect }: ClientPicke
     <Popover open={isOpen} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <Button id={id} type="button" variant="outline" className="justify-between">
-          <span className="truncate">{value ? clientLabel(value) : 'Choose a client'}</span>
+          <span className="truncate">{value ? clientLabel(value) : placeholder}</span>
           <ChevronsUpDownIcon aria-hidden="true" className="opacity-50" />
         </Button>
       </PopoverTrigger>
