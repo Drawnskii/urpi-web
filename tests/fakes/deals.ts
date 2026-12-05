@@ -18,6 +18,8 @@ export function deal(id: string, stage_id: string, fields: Partial<Deal> = {}): 
     expected_close_date: null,
     status: 'OPEN',
     lost_reason: null,
+    source: 'MANUAL',
+    source_chat_id: null,
     created_at: '2026-12-01T12:00:00Z',
     updated_at: '2026-12-01T12:00:00Z',
     ...fields,

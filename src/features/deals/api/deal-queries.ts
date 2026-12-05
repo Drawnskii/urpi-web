@@ -16,7 +16,12 @@ export const dealKeys = {
   table: (search: DealsSearch) =>
     [...dealKeys.tables(), filtersOf(search), search.sort, search.desc, search.page] as const,
   activities: (dealId: string) => [...dealKeys.all, 'activities', dealId] as const,
+  ofClient: (clientId: string) => [...dealKeys.all, 'client', clientId] as const,
+  settings: () => [...dealKeys.all, 'settings'] as const,
 }
+
+// A client with more deals than this shows the newest
+const CLIENT_DEALS_LIMIT = 20
 
 export const dealQueries = {
   // The columns, with the count and value of the deals the filters take in
@@ -53,4 +58,11 @@ export const dealQueries = {
       queryKey: dealKeys.activities(dealId),
       queryFn: () => dealApi.listActivities(dealId),
     }),
+  // A client's deals in every stage, newest first: what their chat's info shows
+  ofClient: (clientId: string) =>
+    queryOptions({
+      queryKey: dealKeys.ofClient(clientId),
+      queryFn: () => dealApi.list({ filters: {}, clientId, limit: CLIENT_DEALS_LIMIT, offset: 0 }),
+    }),
+  settings: () => queryOptions({ queryKey: dealKeys.settings(), queryFn: dealApi.getSettings }),
 }

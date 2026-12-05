@@ -2,7 +2,9 @@
 
 type StageKind = 'OPEN' | 'WON' | 'LOST'
 type DealStatus = 'OPEN' | 'WON' | 'LOST'
-type DealActivityKind = 'CREATED' | 'MOVED' | 'NOTE'
+type DealActivityKind = 'CREATED' | 'MOVED' | 'NOTE' | 'WON_BY_SALE'
+// Who opened a deal: a member from the board (MANUAL) or from a chat (CHAT), or the assistant (AGENT)
+export type DealSource = 'MANUAL' | 'CHAT' | 'AGENT'
 
 // Mirrors StageTotalOut: what a stage's deals are worth in one currency
 interface MoneyTotal {
@@ -33,6 +35,8 @@ export interface Deal {
   expected_close_date: string | null // YYYY-MM-DD
   status: DealStatus // follows the stage's kind
   lost_reason: string | null
+  source: DealSource
+  source_chat_id: string | null // the chat a CHAT or AGENT deal came from; null once it's gone
   created_at: string
   updated_at: string
 }
@@ -42,8 +46,8 @@ export interface DealActivity {
   id: string
   kind: DealActivityKind
   stage_id: string | null // the stage it went into; a note has none
-  member_id: string | null // who did it; null once they've left
-  text: string | null // the note, or why a deal was lost
+  member_id: string | null // who did it; null once they've left, or when no member did (the assistant, a sale)
+  text: string | null // the note, why a deal was lost, the assistant's summary or the sale that won it
   created_at: string
 }
 
@@ -60,6 +64,12 @@ export interface DealDetailsInput {
 export interface AddDealInput extends DealDetailsInput {
   client_id: string
   stage_id: string | null // the first stage when null
+  chat_id?: string // the client's chat it comes from: the deal's source is CHAT, else MANUAL
+}
+
+// Mirrors CrmSettingsOut and CrmSettingsIn
+export interface DealSettings {
+  win_deals_on_sale: boolean // an order placed or an appointment booked moves the client's deal to Won
 }
 
 // Mirrors DealMoveIn: a stage, between the cards it lands under and above. None of either: the bottom

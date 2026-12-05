@@ -6,6 +6,7 @@ import type {
   Deal,
   DealActivity,
   DealDetailsInput,
+  DealSettings,
   DealSort,
   MoveDealInput,
   Stage,
@@ -16,10 +17,11 @@ export const dealApi = {
   getPipeline: (filters: DealFilters) => http<Stage[]>('/pipeline', { params: dealFilterParams(filters) }),
 
   // A stage's deals in the order of the board, or every deal sorted (POSITION needs a stage; with no sort: a
-  // stage's by position, all by newest), a page at a time. 404 StageNotFoundError
+  // stage's by position, all by newest), a page at a time; clientId: only that client's. 404 StageNotFoundError
   list: (params: {
     filters: DealFilters
     stageId?: string
+    clientId?: string
     sort?: DealSort
     descending?: boolean
     limit: number
@@ -29,6 +31,7 @@ export const dealApi = {
       params: {
         ...dealFilterParams(params.filters),
         stage_id: params.stageId,
+        client_id: params.clientId,
         sort: params.sort,
         descending: params.descending,
         limit: params.limit,
@@ -36,8 +39,8 @@ export const dealApi = {
       },
     }),
 
-  // 201, at the bottom of the stage. 404 StageNotFoundError, DealClientNotFoundError, DealOwnerNotFoundError;
-  // 422 InvalidDealError
+  // 201, at the bottom of the stage. 404 StageNotFoundError, DealClientNotFoundError, DealChatNotFoundError (the
+  // chat isn't that client's), DealOwnerNotFoundError; 422 InvalidDealError
   add: (input: AddDealInput) => http<Deal>('/deals', { method: 'POST', body: input }),
 
   // The details replaced whole. 404 DealNotFoundError, DealOwnerNotFoundError; 422 InvalidDealError
@@ -55,4 +58,8 @@ export const dealApi = {
 
   // Oldest first
   listActivities: (dealId: string) => http<DealActivity[]>(`/deals/${dealId}/activities`),
+
+  // Every member reads them; changing them needs MANAGE_BUSINESS (403 MissingPermissionError)
+  getSettings: () => http<DealSettings>('/crm/settings'),
+  changeSettings: (settings: DealSettings) => http<DealSettings>('/crm/settings', { method: 'PUT', body: settings }),
 }

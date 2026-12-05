@@ -32,6 +32,15 @@ export function useChangeDeal() {
   })
 }
 
+export function useChangeDealSettings() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: dealApi.changeSettings,
+    onSuccess: (settings) => queryClient.setQueryData(dealKeys.settings(), settings),
+  })
+}
+
 export function useMoveDeal() {
   const queryClient = useQueryClient()
 
