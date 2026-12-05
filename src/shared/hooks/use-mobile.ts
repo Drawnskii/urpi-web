@@ -9,7 +9,12 @@ function subscribe(onChange: () => void) {
   return () => mql.removeEventListener('change', onChange)
 }
 
+// true below md (768px), read now: for a route's loader, which can't use the hook
+export function isMobileScreen() {
+  return window.matchMedia(query).matches
+}
+
 // true below md (768px): the sidebar becomes a sheet. shadcn's sidebar imports it by this name
 export function useIsMobile() {
-  return useSyncExternalStore(subscribe, () => window.matchMedia(query).matches)
+  return useSyncExternalStore(subscribe, isMobileScreen)
 }

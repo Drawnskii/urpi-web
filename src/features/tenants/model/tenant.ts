@@ -1,5 +1,5 @@
 // Mirrors app/modules/tenant/api/schemas.py. The user's word for a tenant is "business": say that in the UI
-import type { Business, BusinessType } from './business'
+import type { Business, BusinessModule, BusinessType } from './business'
 
 export type TenantMemberRole = 'OWNER' | 'MEMBER'
 
@@ -58,9 +58,15 @@ const PAGE_PERMISSIONS: Partial<Record<string, Permission>> = {
   '/whatsapp': 'MANAGE_WHATSAPP',
 }
 
+// The pages of one module: they open only while the business has it on (the backend says 403 otherwise)
+const PAGE_MODULES: Partial<Record<string, BusinessModule>> = {
+  '/appointments': 'APPOINTMENTS',
+}
+
 export function canOpen(tenant: UserTenant | null, path: string) {
   const needed = PAGE_PERMISSIONS[path]
-  return !needed || can(tenant, needed)
+  const module = PAGE_MODULES[path]
+  return (!needed || can(tenant, needed)) && (!module || (tenant?.modules.includes(module) ?? false))
 }
 
 const ROLE_LABELS: Record<TenantMemberRole, string> = { OWNER: 'Owner', MEMBER: 'Member' }

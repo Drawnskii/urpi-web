@@ -1,6 +1,7 @@
 import { Link, useMatchRoute, useNavigate, type LinkProps } from '@tanstack/react-router'
 import {
   BellIcon,
+  CalendarDaysIcon,
   FileTextIcon,
   HandshakeIcon,
   MessageSquareTextIcon,
@@ -43,6 +44,7 @@ const RAIL_PADDING = 'transition-[padding] duration-200 ease-linear group-data-[
 const NAV_ITEMS: NavItem[] = [
   { to: '/chats', label: 'Chats', icon: MessagesSquareIcon },
   { to: '/clients', label: 'Clients', icon: UsersIcon },
+  { to: '/appointments', label: 'Appointments', icon: CalendarDaysIcon },
   { to: '/deals', label: 'Deals', icon: HandshakeIcon },
   { to: '/whatsapp', label: 'WhatsApp number', icon: PhoneIcon },
   { to: '/templates', label: 'Message templates', icon: FileTextIcon },
