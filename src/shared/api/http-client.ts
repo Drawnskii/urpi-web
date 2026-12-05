@@ -35,7 +35,8 @@ export function configureHttp(options: {
   handleUnauthorized = options.onUnauthorized ?? (() => {})
 }
 
-type QueryParams = Record<string, string | number | boolean | null | undefined>
+// An array repeats the key, once per value (?id=1&id=2)
+type QueryParams = Record<string, string | number | boolean | null | undefined | readonly string[]>
 
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown
@@ -80,7 +81,9 @@ function buildUrl(path: string, params?: QueryParams) {
 
   const search = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined && value !== null) search.set(key, String(value))
+    if (value === undefined || value === null) continue
+    if (typeof value === 'object') for (const item of value) search.append(key, item)
+    else search.set(key, String(value))
   }
   const query = search.toString()
   return query ? `${url}?${query}` : url

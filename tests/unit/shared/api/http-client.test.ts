@@ -52,6 +52,15 @@ describe('http', () => {
     expect(init.headers).toMatchObject({ 'X-Tenant-ID': 'tenant-1' })
     expect(init).not.toHaveProperty('skipUnauthorizedHandler')
   })
+
+  it('repeats the key of an array param and drops the empty ones', async () => {
+    const fetchMock = respond(200, [])
+    vi.stubGlobal('fetch', fetchMock)
+
+    await http('/chats', { params: { client_ids: ['a', 'b'], latest_per_client: true, after_id: undefined } })
+
+    expect(String(fetchMock.mock.calls[0][0])).toMatch(/\/chats\?client_ids=a&client_ids=b&latest_per_client=true$/)
+  })
 })
 
 describe('streamUrl', () => {
