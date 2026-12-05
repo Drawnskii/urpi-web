@@ -78,6 +78,7 @@ export interface AddDealInput extends DealDetailsInput {
 // Mirrors CrmSettingsOut and CrmSettingsIn
 export interface DealSettings {
   win_deals_on_sale: boolean // an order placed or an appointment booked moves the client's deal to Won
+  agent_manages_leads: boolean // the assistant edits, moves and loses its chat's leads, with its reasons
 }
 
 // Mirrors DealMoveIn: a stage, between the cards it lands under and above. None of either: the bottom

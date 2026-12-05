@@ -106,12 +106,12 @@ describe('dealApi', () => {
 
   it('reads and replaces the settings with /crm/settings', async () => {
     await dealApi.getSettings()
-    await dealApi.changeSettings({ win_deals_on_sale: false })
+    await dealApi.changeSettings({ win_deals_on_sale: false, agent_manages_leads: false })
 
     expect(fetchMock.mock.calls[0][0]).toMatch(/\/crm\/settings$/)
     const put = fetchMock.mock.calls[1] as [string, RequestInit]
     expect(put[0]).toMatch(/\/crm\/settings$/)
     expect(put[1].method).toBe('PUT')
-    expect(JSON.parse(put[1].body as string)).toEqual({ win_deals_on_sale: false })
+    expect(JSON.parse(put[1].body as string)).toEqual({ win_deals_on_sale: false, agent_manages_leads: false })
   })
 })

@@ -10,15 +10,29 @@ import { Switch } from '@/shared/components/ui/switch'
 
 import { useChangeDealSettings } from '../api/deal-mutations'
 import { dealQueries } from '../api/deal-queries'
+import type { DealSettings } from '../model/deal'
+
+const SETTINGS: { key: keyof DealSettings; label: string; hint: string }[] = [
+  {
+    key: 'win_deals_on_sale',
+    label: 'Win a deal when the client buys',
+    hint: 'An order placed or an appointment booked moves the client’s deal to Won. With several open deals, the one named like what they bought; if none fits, you decide.',
+  },
+  {
+    key: 'agent_manages_leads',
+    label: 'Let the assistant keep leads up to date',
+    hint: 'It edits, moves and loses the leads of the chat it is in, and says why in each one’s history. Off: it only opens them, and you do the rest.',
+  },
+]
 
 // How the pipeline behaves: every member sees it, whoever manages the business changes it
 export function DealSettingsButton() {
   const tenant = useCurrentTenant()
   const { data: settings } = useQuery(dealQueries.settings())
   const change = useChangeDealSettings()
-  // While it saves, the switch shows what was asked
-  const isOn = change.isPending ? change.variables.win_deals_on_sale : (settings?.win_deals_on_sale ?? true)
   const canChange = can(tenant, 'MANAGE_BUSINESS')
+  // While it saves, the switches show what was asked. A change sends the other setting as the server last said it
+  const shown = change.isPending ? change.variables : settings
 
   return (
     <Popover>
@@ -31,24 +45,25 @@ export function DealSettingsButton() {
         <PopoverHeader>
           <PopoverTitle>Deal settings</PopoverTitle>
         </PopoverHeader>
-        <div className="flex items-start gap-3">
-          <div className="flex flex-1 flex-col gap-1">
-            <Label htmlFor="win-deals-on-sale">Win a deal when the client buys</Label>
-            <p className="text-body-sm text-muted-foreground">
-              An order placed or an appointment booked moves the client’s deal to Won. With several open deals, the one
-              named like what they bought; if none fits, you decide.
-              {!canChange && ' Only whoever manages the business can change this.'}
-            </p>
+        {SETTINGS.map(({ key, label, hint }) => (
+          <div key={key} className="flex items-start gap-3">
+            <div className="flex flex-1 flex-col gap-1">
+              <Label htmlFor={key}>{label}</Label>
+              <p className="text-body-sm text-muted-foreground">{hint}</p>
+            </div>
+            <Switch
+              id={key}
+              checked={shown?.[key] ?? true}
+              disabled={!settings || !canChange || change.isPending}
+              onCheckedChange={(checked) =>
+                settings && change.mutate({ ...settings, [key]: checked }, { onError: (error) => toast.error(error.message) })
+              }
+            />
           </div>
-          <Switch
-            id="win-deals-on-sale"
-            checked={isOn}
-            disabled={!settings || !canChange || change.isPending}
-            onCheckedChange={(win_deals_on_sale) =>
-              change.mutate({ win_deals_on_sale }, { onError: (error) => toast.error(error.message) })
-            }
-          />
-        </div>
+        ))}
+        {!canChange && (
+          <p className="text-body-sm text-muted-foreground">Only whoever manages the business can change these.</p>
+        )}
       </PopoverContent>
     </Popover>
   )
