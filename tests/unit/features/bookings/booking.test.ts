@@ -44,4 +44,35 @@ describe('bookingApi', () => {
     expect(fetchMock.mock.calls[0][0]).toMatch(/\/bookings\/orders\?client_id=c1$/)
     expect(fetchMock.mock.calls[1][0]).toMatch(/\/bookings\/appointments\?client_id=c1$/)
   })
+
+  it('lists the appointments, the hours and the free times of what the calendar shows', async () => {
+    await bookingApi.listAppointments('2026-11-30', '2026-12-06')
+    await bookingApi.getOpeningHours('2026-11-30', '2026-12-06')
+    await bookingApi.getAvailability({ day: '2026-12-01', serviceId: 's1', movingId: 'a1' })
+    await bookingApi.getAvailability({ day: '2026-12-01', serviceId: 's1' })
+
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/bookings\/appointments\?from=2026-11-30&to=2026-12-06$/)
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\/bookings\/schedule\?from=2026-11-30&to=2026-12-06$/)
+    expect(fetchMock.mock.calls[2][0]).toMatch(
+      /\/bookings\/availability\?day=2026-12-01&service_id=s1&ignoring_appointment_id=a1$/,
+    )
+    expect(fetchMock.mock.calls[3][0]).toMatch(/\/bookings\/availability\?day=2026-12-01&service_id=s1$/)
+  })
+
+  it('books, moves, cancels and closes an appointment', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({}), { status: 200 }))
+
+    await bookingApi.book({ client_id: 'c1', service_id: 's1', day: '2026-12-01', start: '09:00:00', notes: null })
+    await bookingApi.reschedule('a1', { day: '2026-12-02', start: '10:00:00' })
+    await bookingApi.cancel('a1', 'closed')
+    await bookingApi.close('a1', 'NO_SHOW')
+
+    const sent = fetchMock.mock.calls.map(([url, init]) => [String(url).replace(/^.*\/bookings/, ''), init?.method, init?.body])
+    expect(sent).toEqual([
+      ['/appointments', 'POST', JSON.stringify({ client_id: 'c1', service_id: 's1', day: '2026-12-01', start: '09:00:00', notes: null })],
+      ['/appointments/a1/reschedule', 'POST', JSON.stringify({ day: '2026-12-02', start: '10:00:00' })],
+      ['/appointments/a1/cancel', 'POST', JSON.stringify({ reason: 'closed' })],
+      ['/appointments/a1/close', 'POST', JSON.stringify({ outcome: 'NO_SHOW' })],
+    ])
+  })
 })

@@ -27,13 +27,9 @@ export function ClientAppointments({ clientId }: ClientAppointmentsProps) {
 
   return (
     <ul className="flex flex-col gap-1">
-      {appointments.map((appointment) => (
-        <li key={appointment.id}>
-          <Link
-            to="/chats/$chatId"
-            params={{ chatId: appointment.chat_id }}
-            className="flex flex-col gap-0.5 rounded-lg p-2 outline-hidden hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
-          >
+      {appointments.map((appointment) => {
+        const lines = (
+          <>
             <span className="flex items-center gap-2">
               <span className="min-w-0 flex-1 truncate font-medium">{appointment.name}</span>
               <Badge variant="secondary">{APPOINTMENT_STATUS_LABELS[appointment.status]}</Badge>
@@ -43,9 +39,25 @@ export function ClientAppointments({ clientId }: ClientAppointmentsProps) {
               {appointmentTimeLabel(appointment)}
               {appointment.status === 'BOOKED' && appointment.confirmation === 'CONFIRMED' && ' · coming'}
             </span>
-          </Link>
-        </li>
-      ))}
+          </>
+        )
+        // One a member booked for a client who never wrote has no chat to open
+        return (
+          <li key={appointment.id}>
+            {appointment.chat_id ? (
+              <Link
+                to="/chats/$chatId"
+                params={{ chatId: appointment.chat_id }}
+                className="flex flex-col gap-0.5 rounded-lg p-2 outline-hidden hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                {lines}
+              </Link>
+            ) : (
+              <div className="flex flex-col gap-0.5 p-2">{lines}</div>
+            )}
+          </li>
+        )
+      })}
     </ul>
   )
 }
