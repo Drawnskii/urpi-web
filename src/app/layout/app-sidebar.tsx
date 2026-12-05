@@ -2,6 +2,7 @@ import { Link, useMatchRoute, useNavigate, type LinkProps } from '@tanstack/reac
 import {
   BellIcon,
   FileTextIcon,
+  HandshakeIcon,
   MessageSquareTextIcon,
   MessagesSquareIcon,
   PhoneIcon,
@@ -40,6 +41,7 @@ const RAIL_PADDING = 'transition-[padding] duration-200 ease-linear group-data-[
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/chats', label: 'Chats', icon: MessagesSquareIcon },
+  { to: '/deals', label: 'Deals', icon: HandshakeIcon },
   { to: '/whatsapp', label: 'WhatsApp number', icon: PhoneIcon },
   { to: '/templates', label: 'Message templates', icon: FileTextIcon },
   { to: '/saved-replies', label: 'Saved replies', icon: MessageSquareTextIcon },

@@ -13,6 +13,12 @@ const SECTIONS = [
     action: 'Open chats',
   },
   {
+    to: '/deals',
+    title: 'Deals',
+    description: 'Follow each chance of a sale from the first message to won or lost.',
+    action: 'Open the board',
+  },
+  {
     to: '/whatsapp',
     title: 'WhatsApp number',
     description: "Connect your business's WhatsApp number through Meta.",
@@ -36,7 +42,7 @@ export function DashboardPage() {
         <p className="text-body-lg text-muted-foreground">Your clients' WhatsApp conversations, in one place.</p>
       </header>
       <PaymentMethodCard />
-      <div className="grid gap-10 md:grid-cols-3">
+      <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
         {SECTIONS.filter((section) => canOpen(tenant, section.to)).map((section) => (
           <section key={section.to} className="flex flex-col items-start gap-3">
             <h2 className="text-h3">{section.title}</h2>
