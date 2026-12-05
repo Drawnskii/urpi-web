@@ -3,6 +3,7 @@ import { SearchIcon, SlidersHorizontalIcon, XIcon } from 'lucide-react'
 import type { ComponentProps } from 'react'
 
 import { clientQueries } from '@/features/clients'
+import { DebouncedInput } from '@/shared/components/debounced-input'
 import { Button } from '@/shared/components/ui/button'
 import { Label } from '@/shared/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover'
@@ -11,7 +12,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { useMembers } from '../hooks/use-members'
 import { normalizeAmount } from '../model/deal-form'
 import { hasFilters, type DealFilters } from '../model/deal-filters'
-import { DebouncedInput } from './debounced-input'
 
 interface DealsFiltersProps {
   filters: DealFilters

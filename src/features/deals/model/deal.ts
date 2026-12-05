@@ -1,3 +1,5 @@
+import { formatMoney } from '@/shared/lib'
+
 // Mirrors app/modules/crm/api/schemas.py. Money is a decimal string on the wire ("120.50"): never a float
 
 type StageKind = 'OPEN' | 'WON' | 'LOST'
@@ -98,11 +100,6 @@ export const DEFAULT_CURRENCY = 'USD'
 export type DealSort = 'POSITION' | 'CREATED' | 'VALUE' | 'CLOSE_DATE' | 'TITLE'
 
 export const isFinished = (kind: StageKind) => kind !== 'OPEN'
-
-// "$120.50", "120.50 USD" where the locale has no symbol: in the viewer's locale
-function formatMoney(amount: string, currency: string) {
-  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(amount))
-}
 
 // "$300.00 · €12.00": a stage's value, one amount per currency; null when it holds nothing worth anything
 export function formatTotals(totals: MoneyTotal[]) {
