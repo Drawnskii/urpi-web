@@ -56,6 +56,10 @@ export const dealApi = {
   addNote: (dealId: string, text: string) =>
     http<DealActivity>(`/deals/${dealId}/notes`, { method: 'POST', body: { text } }),
 
+  // How many open deals each of those clients has (at most 100; 422 InvalidDealFilterError); a client with none isn't in it
+  countOpen: (clientIds: readonly string[]) =>
+    http<Record<string, number>>('/deals/counts', { params: { client_ids: [...clientIds] } }),
+
   // Oldest first
   listActivities: (dealId: string) => http<DealActivity[]>(`/deals/${dealId}/activities`),
 

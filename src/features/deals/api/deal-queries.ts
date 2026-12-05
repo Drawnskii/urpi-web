@@ -18,6 +18,7 @@ export const dealKeys = {
   activities: (dealId: string) => [...dealKeys.all, 'activities', dealId] as const,
   ofClient: (clientId: string) => [...dealKeys.all, 'client', clientId] as const,
   settings: () => [...dealKeys.all, 'settings'] as const,
+  openCounts: (clientIds: readonly string[]) => [...dealKeys.all, 'open-counts', ...clientIds] as const,
 }
 
 // A client with more deals than this shows the newest
@@ -65,4 +66,11 @@ export const dealQueries = {
       queryFn: () => dealApi.list({ filters: {}, clientId, limit: CLIENT_DEALS_LIMIT, offset: 0 }),
     }),
   settings: () => queryOptions({ queryKey: dealKeys.settings(), queryFn: dealApi.getSettings }),
+  // Each of those clients' open deals, for a list of clients (at most 100); none asked for, nothing read
+  openCounts: (clientIds: readonly string[]) =>
+    queryOptions({
+      queryKey: dealKeys.openCounts(clientIds),
+      queryFn: () => dealApi.countOpen(clientIds),
+      enabled: clientIds.length > 0,
+    }),
 }
