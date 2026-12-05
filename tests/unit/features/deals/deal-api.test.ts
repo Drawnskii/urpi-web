@@ -74,4 +74,38 @@ describe('dealApi', () => {
     expect(JSON.parse((fetchMock.mock.calls[0][1] as RequestInit).body as string)).toEqual({ text: 'Called' })
     expect(fetchMock.mock.calls[1][0]).toMatch(/\/deals\/d1\/activities$/)
   })
+
+  it('lists one client’s deals in every stage', async () => {
+    await dealApi.list({ filters: {}, clientId: 'c1', limit: 20, offset: 0 })
+
+    expect(last()[0]).toMatch(/\/deals\?client_id=c1&limit=20&offset=0$/)
+  })
+
+  it('adds a deal from a chat with the chat in the body', async () => {
+    const input = {
+      client_id: 'c',
+      chat_id: 'chat-1',
+      title: 'Cake',
+      value: null,
+      currency: null,
+      owner_member_id: null,
+      expected_close_date: null,
+      stage_id: null,
+    }
+
+    await dealApi.add(input)
+
+    expect(JSON.parse(last()[1].body as string)).toEqual(input)
+  })
+
+  it('reads and replaces the settings with /crm/settings', async () => {
+    await dealApi.getSettings()
+    await dealApi.changeSettings({ win_deals_on_sale: false })
+
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/crm\/settings$/)
+    const put = fetchMock.mock.calls[1] as [string, RequestInit]
+    expect(put[0]).toMatch(/\/crm\/settings$/)
+    expect(put[1].method).toBe('PUT')
+    expect(JSON.parse(put[1].body as string)).toEqual({ win_deals_on_sale: false })
+  })
 })
