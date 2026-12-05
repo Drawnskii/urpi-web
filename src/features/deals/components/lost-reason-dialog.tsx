@@ -1,14 +1,7 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState } from 'react'
 
-import { Button } from '@/shared/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/shared/components/ui/dialog'
+import { DialogView } from '@/shared/components/dialog-view'
+import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
 
@@ -24,19 +17,15 @@ interface LostReasonDialogProps {
 export function LostReasonDialog({ dealTitle, onConfirm, onCancel }: LostReasonDialogProps) {
   const [reason, setReason] = useState('')
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
-    onConfirm(reason.trim())
-  }
-
   return (
     <Dialog open onOpenChange={(open) => !open && onCancel()}>
       <DialogContent>
-        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <DialogHeader>
-            <DialogTitle>Mark as lost?</DialogTitle>
-            <DialogDescription>{dealTitle} moves to Lost. You can say why, if you know.</DialogDescription>
-          </DialogHeader>
+        <DialogView
+          title="Mark as lost?"
+          description={`${dealTitle} moves to Lost. You can say why, if you know.`}
+          onCancel={onCancel}
+          submit={{ label: 'Mark as lost', onSubmit: () => onConfirm(reason.trim()) }}
+        >
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="lost-reason">Why it was lost (optional)</Label>
             <Textarea
@@ -46,13 +35,7 @@ export function LostReasonDialog({ dealTitle, onConfirm, onCancel }: LostReasonD
               onChange={(event) => setReason(event.target.value)}
             />
           </div>
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={onCancel}>
-              Cancel
-            </Button>
-            <Button type="submit">Mark as lost</Button>
-          </DialogFooter>
-        </form>
+        </DialogView>
       </DialogContent>
     </Dialog>
   )
