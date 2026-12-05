@@ -12,6 +12,7 @@ export type NoticeType =
   | 'WHATSAPP_DISCONNECTED'
   | 'PAYMENT_METHOD_MISSING'
   | 'ALERT_NUMBER_REMOVED'
+  | 'LEAD_LOST_BY_AGENT'
   | 'TEST'
   | 'DAILY_DIGEST' // only chosen: an email, never a notification
 
@@ -95,6 +96,10 @@ export const EVENT_INFO: Record<ChoosableNoticeType, { label: string; hint: stri
     label: 'WhatsApp number disconnected',
     hint: 'Meta ended Urpi’s access to your number.',
   },
+  LEAD_LOST_BY_AGENT: {
+    label: 'Lead lost by the assistant',
+    hint: 'The assistant moved a lead to Lost because the client no longer wants it.',
+  },
   PAYMENT_METHOD_MISSING: {
     label: 'Payment method missing',
     hint: 'Meta has no payment method for your number, so templates stop.',
@@ -163,6 +168,7 @@ const PAGES = {
   TEMPLATE_REVIEWED: '/templates',
   WHATSAPP_DISCONNECTED: '/whatsapp',
   PAYMENT_METHOD_MISSING: '/whatsapp',
+  LEAD_LOST_BY_AGENT: '/deals',
   ALERT_NUMBER_REMOVED: '/notifications',
   TEST: '/notifications',
   DAILY_DIGEST: '/chats',
