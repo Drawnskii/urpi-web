@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { useId } from 'react'
 
+import { DatePicker } from '@/shared/components/date-picker'
 import { Button } from '@/shared/components/ui/button'
-import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 
 import { bookingQueries } from '../api/booking-queries'
@@ -32,13 +32,7 @@ export function FreeTimes({ day, serviceId, movingId, time, minDay, onDayChange,
     <>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={`${id}-day`}>Day</Label>
-        <Input
-          id={`${id}-day`}
-          type="date"
-          value={day}
-          min={minDay}
-          onChange={(event) => onDayChange(event.target.value)}
-        />
+        <DatePicker id={`${id}-day`} value={day} min={minDay} onChange={onDayChange} />
       </div>
       <fieldset className="flex flex-col gap-1.5">
         <legend className="text-label">Free times</legend>
