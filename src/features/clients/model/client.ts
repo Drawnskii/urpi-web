@@ -34,3 +34,31 @@ export function isE164(phoneNumber: string) {
 export function clientLabel(client: Pick<Client, 'display_name' | 'phone_number'>) {
   return client.display_name ?? client.phone_number
 }
+
+// Mirrors ClientNameIn: the name a member gives; the first name can't be blank
+export interface ClientNameInput {
+  first_name: string
+  last_name: string | null
+}
+
+// Mirrors ClientProfileIn: the tags and notes kept about a client, replaced whole
+export interface ClientProfileInput {
+  tags: string[]
+  notes: string | null
+}
+
+// Limits copied from the backend (client/domain/entities.py), for client-side checks
+export const CLIENT_TAGS_MAX = 20
+export const CLIENT_TAG_MAX_LENGTH = 30
+export const CLIENT_NOTES_MAX_LENGTH = 2000
+
+// A tag typed by a member, added to the client's: trimmed, and kept once whatever its letters (as the backend does).
+// error: why it wasn't added; the tags are then the same
+export function addTag(tags: string[], text: string): { tags: string[]; error?: string } {
+  const tag = text.trim()
+  if (!tag) return { tags }
+  if (tag.length > CLIENT_TAG_MAX_LENGTH) return { tags, error: `${CLIENT_TAG_MAX_LENGTH} characters at most` }
+  if (tags.some((kept) => kept.toLowerCase() === tag.toLowerCase())) return { tags }
+  if (tags.length >= CLIENT_TAGS_MAX) return { tags, error: `A client has ${CLIENT_TAGS_MAX} tags at most` }
+  return { tags: [...tags, tag] }
+}
