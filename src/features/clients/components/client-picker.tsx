@@ -22,10 +22,11 @@ interface ClientPickerProps {
   id?: string
   value: Client | null
   onChange: (client: Client) => void
-  onAddProspect: () => void // the dialog it's in shows the form to add one (`NewClientForm`)
+  onAddProspect?: () => void // the dialog it's in shows the form to add one (`NewClientForm`); none: no such choice, as in a filter
 }
 
-// Picks one of the business's clients by searching their name or number, or asks to add a prospect found elsewhere
+// Picks one of the business's clients by searching their name or number, or (with onAddProspect) asks to add a prospect
+// found elsewhere
 export function ClientPicker({ id, value, onChange, onAddProspect }: ClientPickerProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [text, setText] = useState('')
@@ -45,7 +46,7 @@ export function ClientPicker({ id, value, onChange, onAddProspect }: ClientPicke
 
   function handleAddProspect() {
     handleOpenChange(false)
-    onAddProspect()
+    onAddProspect?.()
   }
 
   return (
@@ -72,13 +73,17 @@ export function ClientPicker({ id, value, onChange, onAddProspect }: ClientPicke
                 </CommandItem>
               ))}
             </CommandGroup>
-            <CommandSeparator />
-            <CommandGroup>
-              <CommandItem value="add-a-prospect" onSelect={handleAddProspect}>
-                <UserPlusIcon aria-hidden="true" />
-                Add a prospect found elsewhere
-              </CommandItem>
-            </CommandGroup>
+            {onAddProspect && (
+              <>
+                <CommandSeparator />
+                <CommandGroup>
+                  <CommandItem value="add-a-prospect" onSelect={handleAddProspect}>
+                    <UserPlusIcon aria-hidden="true" />
+                    Add a prospect found elsewhere
+                  </CommandItem>
+                </CommandGroup>
+              </>
+            )}
           </CommandList>
         </Command>
       </PopoverContent>
