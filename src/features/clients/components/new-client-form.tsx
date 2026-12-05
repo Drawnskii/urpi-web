@@ -11,12 +11,13 @@ import { CLIENT_NAME_MAX_LENGTH, isE164, type Client } from '../model/client'
 interface NewClientFormProps {
   onAdded: (client: Client) => void
   onCancel: () => void
+  cancelLabel?: string
 }
 
 type FieldErrors = Partial<Record<'phone_number' | 'first_name' | 'last_name', string>>
 
 // A prospect the business found outside WhatsApp: their number, and their name if it knows it
-export function NewClientForm({ onAdded, onCancel }: NewClientFormProps) {
+export function NewClientForm({ onAdded, onCancel, cancelLabel = 'Back to the search' }: NewClientFormProps) {
   const [phoneNumber, setPhoneNumber] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
@@ -108,7 +109,7 @@ export function NewClientForm({ onAdded, onCancel }: NewClientFormProps) {
       )}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          Back to the search
+          {cancelLabel}
         </Button>
         <Button type="submit" size="sm" disabled={addClient.isPending}>
           {addClient.isPending ? 'Adding…' : 'Add prospect'}
