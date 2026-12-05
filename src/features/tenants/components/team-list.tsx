@@ -1,17 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { useState, type MouseEvent } from 'react'
+import { useState } from 'react'
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/shared/components/ui/alert-dialog'
+import { DialogView } from '@/shared/components/dialog-view'
+import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from '@/shared/components/ui/alert-dialog'
 import { Button } from '@/shared/components/ui/button'
 
 import { useChangeMemberRole } from '../api/tenant-mutations'
@@ -88,12 +79,6 @@ function ChangeRoleButton({ member, name, isMe }: { member: TenantMember; name: 
     else change.reset()
   }
 
-  // Radix closes the dialog on the action's click: wait for the server instead
-  function handleConfirm(event: MouseEvent<HTMLButtonElement>) {
-    event.preventDefault()
-    change.mutate({ member_id: member.member_id, role: asked }, { onSuccess: () => setIsOpen(false) })
-  }
-
   return (
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
       <AlertDialogTrigger asChild>
@@ -102,21 +87,19 @@ function ChangeRoleButton({ member, name, isMe }: { member: TenantMember; name: 
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{action}?</AlertDialogTitle>
-          <AlertDialogDescription>{effect}</AlertDialogDescription>
-        </AlertDialogHeader>
-        {change.isError && (
-          <p role="alert" className="text-body-sm text-destructive">
-            {change.error.message}
-          </p>
-        )}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={change.isPending}>Cancel</AlertDialogCancel>
-          <AlertDialogAction disabled={change.isPending} onClick={handleConfirm}>
-            {change.isPending ? 'Saving…' : action}
-          </AlertDialogAction>
-        </AlertDialogFooter>
+        <DialogView
+          alert
+          title={`${action}?`}
+          description={effect}
+          onCancel={() => handleOpenChange(false)}
+          error={change.error?.message}
+          submit={{
+            label: action,
+            pendingLabel: 'Saving…',
+            isPending: change.isPending,
+            onSubmit: () => change.mutate({ member_id: member.member_id, role: asked }, { onSuccess: () => setIsOpen(false) }),
+          }}
+        />
       </AlertDialogContent>
     </AlertDialog>
   )
