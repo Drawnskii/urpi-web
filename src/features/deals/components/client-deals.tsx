@@ -2,22 +2,24 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 
 import { Badge } from '@/shared/components/ui/badge'
+import { cn } from '@/shared/lib/utils'
 
 import { dealQueries } from '../api/deal-queries'
 
 interface ClientDealsProps {
   clientId: string
   phoneNumber: string // what the board is searched by, to show only this client's
+  titled?: boolean // false: where a card already names the section (the client's page), and no rule above it
 }
 
-// A client's deals in every stage, for their info in a chat. Reads only while it's on screen
-export function ClientDeals({ clientId, phoneNumber }: ClientDealsProps) {
+// A client's deals in every stage, for their info in a chat or their page. Reads only while it's on screen
+export function ClientDeals({ clientId, phoneNumber, titled = true }: ClientDealsProps) {
   const { data: deals, isPending, isError } = useQuery(dealQueries.ofClient(clientId))
   const { data: stages } = useQuery(dealQueries.pipeline({}))
 
   return (
-    <section aria-label="Deals" className="mt-3 flex flex-col gap-1.5 border-t pt-3">
-      <h4 className="font-medium">Deals</h4>
+    <section aria-label="Deals" className={cn('flex flex-col gap-1.5', titled && 'mt-3 border-t pt-3')}>
+      {titled && <h4 className="font-medium">Deals</h4>}
       {isPending && <p className="text-muted-foreground">Loading…</p>}
       {isError && <p className="text-destructive">The deals could not be loaded.</p>}
       {deals?.length === 0 && <p className="text-muted-foreground">No deals yet</p>}

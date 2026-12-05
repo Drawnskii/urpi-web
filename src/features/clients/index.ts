@@ -4,6 +4,7 @@ export { ClientHeader } from './components/client-header'
 export { ClientPicker } from './components/client-picker'
 export { ClientProfileEditor } from './components/client-profile-editor'
 export { ClientsFilters } from './components/clients-filters'
+export { ClientsTable } from './components/clients-table'
 export type { Client } from './model/client'
 export {
   CLIENTS_PAGE_SIZE,

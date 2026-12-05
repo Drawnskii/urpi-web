@@ -24,6 +24,8 @@ import { Route as AppTemplatesRouteImport } from './routes/_app.templates'
 import { Route as AppWhatsappRouteImport } from './routes/_app.whatsapp'
 import { Route as MarketingIndexRouteImport } from './routes/_marketing.index'
 import { Route as AppChatsChatIdRouteImport } from './routes/_app.chats.$chatId'
+import { Route as AppClientsIndexRouteImport } from './routes/_app.clients.index'
+import { Route as AppClientsClientIdRouteImport } from './routes/_app.clients.$clientId'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -98,6 +100,16 @@ const AppChatsChatIdRoute = AppChatsChatIdRouteImport.update({
   path: '/$chatId',
   getParentRoute: () => AppChatsRoute,
 } as any)
+const AppClientsIndexRoute = AppClientsIndexRouteImport.update({
+  id: '/clients/',
+  path: '/clients/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClientsClientIdRoute = AppClientsClientIdRouteImport.update({
+  id: '/clients/$clientId',
+  path: '/clients/$clientId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof MarketingIndexRoute
@@ -113,6 +125,8 @@ export interface FileRoutesByFullPath {
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
   '/chats/$chatId': typeof AppChatsChatIdRoute
+  '/clients/$clientId': typeof AppClientsClientIdRoute
+  '/clients/': typeof AppClientsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof MarketingIndexRoute
@@ -128,6 +142,8 @@ export interface FileRoutesByTo {
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
   '/chats/$chatId': typeof AppChatsChatIdRoute
+  '/clients/$clientId': typeof AppClientsClientIdRoute
+  '/clients': typeof AppClientsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -146,6 +162,8 @@ export interface FileRoutesById {
   '/_app/whatsapp': typeof AppWhatsappRoute
   '/_marketing/': typeof MarketingIndexRoute
   '/_app/chats/$chatId': typeof AppChatsChatIdRoute
+  '/_app/clients/$clientId': typeof AppClientsClientIdRoute
+  '/_app/clients/': typeof AppClientsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -163,6 +181,8 @@ export interface FileRouteTypes {
     | '/templates'
     | '/whatsapp'
     | '/chats/$chatId'
+    | '/clients/$clientId'
+    | '/clients/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -178,6 +198,8 @@ export interface FileRouteTypes {
     | '/templates'
     | '/whatsapp'
     | '/chats/$chatId'
+    | '/clients/$clientId'
+    | '/clients'
   id:
     | '__root__'
     | '/_app'
@@ -195,6 +217,8 @@ export interface FileRouteTypes {
     | '/_app/whatsapp'
     | '/_marketing/'
     | '/_app/chats/$chatId'
+    | '/_app/clients/$clientId'
+    | '/_app/clients/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -310,6 +334,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppChatsChatIdRouteImport
       parentRoute: typeof AppChatsRoute
     }
+    '/_app/clients/': {
+      id: '/_app/clients/'
+      path: '/clients'
+      fullPath: '/clients/'
+      preLoaderRoute: typeof AppClientsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clients/$clientId': {
+      id: '/_app/clients/$clientId'
+      path: '/clients/$clientId'
+      fullPath: '/clients/$clientId'
+      preLoaderRoute: typeof AppClientsClientIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
@@ -336,6 +374,8 @@ interface AppRouteChildren {
   AppSavedRepliesRoute: typeof AppSavedRepliesRoute
   AppTemplatesRoute: typeof AppTemplatesRoute
   AppWhatsappRoute: typeof AppWhatsappRoute
+  AppClientsClientIdRoute: typeof AppClientsClientIdRoute
+  AppClientsIndexRoute: typeof AppClientsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
@@ -349,6 +389,8 @@ const AppRouteChildren: AppRouteChildren = {
   AppSavedRepliesRoute: AppSavedRepliesRoute,
   AppTemplatesRoute: AppTemplatesRoute,
   AppWhatsappRoute: AppWhatsappRoute,
+  AppClientsClientIdRoute: AppClientsClientIdRoute,
+  AppClientsIndexRoute: AppClientsIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
