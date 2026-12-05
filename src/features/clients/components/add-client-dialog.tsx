@@ -2,7 +2,7 @@ import { UserPlusIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/shared/components/ui/dialog'
+import { Dialog, DialogContent, DialogTrigger } from '@/shared/components/ui/dialog'
 
 import type { Client } from '../model/client'
 import { NewClientForm } from './new-client-form'
@@ -24,12 +24,7 @@ export function AddClientDialog({ onAdded }: AddClientDialogProps) {
         </Button>
       </DialogTrigger>
       <DialogContent>
-        <DialogHeader>
-          <DialogTitle>Add a client</DialogTitle>
-          <DialogDescription>Someone you found outside WhatsApp.</DialogDescription>
-        </DialogHeader>
         <NewClientForm
-          cancelLabel="Cancel"
           onCancel={() => setIsOpen(false)}
           onAdded={(client) => {
             setIsOpen(false)

@@ -1,17 +1,10 @@
 import { PlusIcon } from 'lucide-react'
-import { useId, useState, type ReactNode, type SubmitEvent } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 
-import { ClientPicker, type Client } from '@/features/clients'
+import { ClientPicker, NewClientForm, type Client } from '@/features/clients'
+import { DialogView } from '@/shared/components/dialog-view'
 import { Button } from '@/shared/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/shared/components/ui/dialog'
+import { Dialog, DialogContent, DialogTrigger } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 
@@ -33,6 +26,7 @@ export function AddDealDialog({ stages, lead, trigger, onAdded }: AddDealDialogP
   const id = useId()
   const [isOpen, setIsOpen] = useState(false)
   const [picked, setPicked] = useState<Client | null>(null)
+  const [isAddingClient, setIsAddingClient] = useState(false) // the dialog shows the prospect's form in place of the deal's
   const clientId = lead?.clientId ?? picked?.id
   const [stageId, setStageId] = useState<string>()
   const [draft, setDraft] = useState<DealDraft>(emptyDraft)
@@ -44,6 +38,7 @@ export function AddDealDialog({ stages, lead, trigger, onAdded }: AddDealDialogP
   function handleOpenChange(open: boolean) {
     setIsOpen(open)
     if (!open) {
+      setIsAddingClient(false)
       setPicked(null)
       setStageId(undefined)
       setDraft(emptyDraft)
@@ -54,8 +49,13 @@ export function AddDealDialog({ stages, lead, trigger, onAdded }: AddDealDialogP
     }
   }
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function handleProspectAdded(client: Client) {
+    setPicked(client)
+    setClientError(undefined)
+    setIsAddingClient(false)
+  }
+
+  function handleSubmit() {
     const found = validateDraft(draft)
     setErrors(found)
     setFormError(undefined)
@@ -85,52 +85,54 @@ export function AddDealDialog({ stages, lead, trigger, onAdded }: AddDealDialogP
         )}
       </DialogTrigger>
       <DialogContent>
-        <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-          <DialogHeader>
-            <DialogTitle>Add a deal</DialogTitle>
-            <DialogDescription>A chance of a sale. It starts at the bottom of the stage you pick.</DialogDescription>
-          </DialogHeader>
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-client`}>Client</Label>
-            {lead ? (
-              <p id={`${id}-client`} className="text-body">
-                {lead.clientLabel}
-              </p>
-            ) : (
-              <ClientPicker id={`${id}-client`} value={picked} onChange={setPicked} />
-            )}
-            {clientError && <p className="text-body-sm text-destructive">{clientError}</p>}
-          </div>
-          <DealDetailsFields draft={draft} errors={errors} onChange={setDraft} />
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor={`${id}-stage`}>Stage</Label>
-            <Select value={stageId ?? stages[0]?.id} onValueChange={setStageId}>
-              <SelectTrigger id={`${id}-stage`} className="w-full">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {stages.map((stage) => (
-                  <SelectItem key={stage.id} value={stage.id}>
-                    {stage.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {formError && (
-            <p role="alert" className="text-body-sm text-destructive">
-              {formError}
-            </p>
-          )}
-          <DialogFooter>
-            <Button type="button" variant="ghost" onClick={() => handleOpenChange(false)}>
-              Cancel
-            </Button>
-            <Button type="submit" disabled={addDeal.isPending}>
-              {addDeal.isPending ? 'Adding…' : 'Add deal'}
-            </Button>
-          </DialogFooter>
-        </form>
+        {isAddingClient ? (
+          <NewClientForm
+            onBack={() => setIsAddingClient(false)}
+            onCancel={() => setIsAddingClient(false)}
+            onAdded={handleProspectAdded}
+          />
+        ) : (
+          <DialogView
+            title="Add a deal"
+            description="A chance of a sale. It starts at the bottom of the stage you pick."
+            onCancel={() => handleOpenChange(false)}
+            error={formError}
+            submit={{ label: 'Add deal', pendingLabel: 'Adding…', isPending: addDeal.isPending, onSubmit: handleSubmit }}
+          >
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-client`}>Client</Label>
+              {lead ? (
+                <p id={`${id}-client`} className="text-body">
+                  {lead.clientLabel}
+                </p>
+              ) : (
+                <ClientPicker
+                  id={`${id}-client`}
+                  value={picked}
+                  onChange={setPicked}
+                  onAddProspect={() => setIsAddingClient(true)}
+                />
+              )}
+              {clientError && <p className="text-body-sm text-destructive">{clientError}</p>}
+            </div>
+            <DealDetailsFields draft={draft} errors={errors} onChange={setDraft} />
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor={`${id}-stage`}>Stage</Label>
+              <Select value={stageId ?? stages[0]?.id} onValueChange={setStageId}>
+                <SelectTrigger id={`${id}-stage`} className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {stages.map((stage) => (
+                    <SelectItem key={stage.id} value={stage.id}>
+                      {stage.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </DialogView>
+        )}
       </DialogContent>
     </Dialog>
   )

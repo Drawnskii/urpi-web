@@ -1,7 +1,7 @@
-import { useState, type SubmitEvent } from 'react'
+import { useState } from 'react'
 
 import { isApiError } from '@/shared/api'
-import { Button } from '@/shared/components/ui/button'
+import { DialogView } from '@/shared/components/dialog-view'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 
@@ -11,13 +11,13 @@ import { CLIENT_NAME_MAX_LENGTH, isE164, type Client } from '../model/client'
 interface NewClientFormProps {
   onAdded: (client: Client) => void
   onCancel: () => void
-  cancelLabel?: string
+  onBack?: () => void // opened from another dialog's view: the way back to it
 }
 
 type FieldErrors = Partial<Record<'phone_number' | 'first_name' | 'last_name', string>>
 
-// A prospect the business found outside WhatsApp: their number, and their name if it knows it
-export function NewClientForm({ onAdded, onCancel, cancelLabel = 'Back to the search' }: NewClientFormProps) {
+// A dialog's view to add a prospect the business found outside WhatsApp: their number, and their name if it knows it
+export function NewClientForm({ onAdded, onCancel, onBack }: NewClientFormProps) {
   const [phoneNumber, setPhoneNumber] = useState('')
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
@@ -25,8 +25,7 @@ export function NewClientForm({ onAdded, onCancel, cancelLabel = 'Back to the se
   const [formError, setFormError] = useState<string>()
   const addClient = useAddClient()
 
-  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function handleSubmit() {
     setFormError(undefined)
     const found: FieldErrors = {}
     const number = phoneNumber.replace(/[\s().-]/g, '') // typed as people write it: +593 (99) 123-4567
@@ -56,65 +55,58 @@ export function NewClientForm({ onAdded, onCancel, cancelLabel = 'Back to the se
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3 p-3">
-      <p className="text-body-sm text-muted-foreground">
-        A prospect you found outside WhatsApp. They have no chat until they write to you.
-      </p>
-      <div className="flex flex-col gap-1.5">
-        <Label htmlFor="new-client-phone">WhatsApp number</Label>
-        <Input
-          id="new-client-phone"
-          type="tel"
-          autoComplete="off"
-          placeholder="+593 99 123 4567"
-          value={phoneNumber}
-          onChange={(event) => setPhoneNumber(event.target.value)}
-          aria-invalid={Boolean(errors.phone_number)}
-          aria-describedby={errors.phone_number ? 'new-client-phone-error' : undefined}
-        />
-        {errors.phone_number && (
-          <p id="new-client-phone-error" className="text-body-sm text-destructive">
-            {errors.phone_number}
-          </p>
-        )}
-      </div>
-      <div className="grid grid-cols-2 gap-3">
+    <DialogView
+      title="Add a client"
+      description="A prospect you found outside WhatsApp. They have no chat until they write to you."
+      onBack={onBack}
+      onCancel={onCancel}
+      error={formError}
+      submit={{ label: 'Add client', pendingLabel: 'Adding…', isPending: addClient.isPending, onSubmit: handleSubmit }}
+    >
+      <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="new-client-first-name">First name</Label>
+          <Label htmlFor="new-client-phone">WhatsApp number</Label>
           <Input
-            id="new-client-first-name"
+            id="new-client-phone"
+            type="tel"
             autoComplete="off"
-            value={firstName}
-            onChange={(event) => setFirstName(event.target.value)}
-            aria-invalid={Boolean(errors.first_name)}
+            placeholder="+593 99 123 4567"
+            value={phoneNumber}
+            onChange={(event) => setPhoneNumber(event.target.value)}
+            aria-invalid={Boolean(errors.phone_number)}
+            aria-describedby={errors.phone_number ? 'new-client-phone-error' : undefined}
           />
-          {errors.first_name && <p className="text-body-sm text-destructive">{errors.first_name}</p>}
+          {errors.phone_number && (
+            <p id="new-client-phone-error" className="text-body-sm text-destructive">
+              {errors.phone_number}
+            </p>
+          )}
         </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="new-client-last-name">Last name</Label>
-          <Input
-            id="new-client-last-name"
-            autoComplete="off"
-            value={lastName}
-            onChange={(event) => setLastName(event.target.value)}
-            aria-invalid={Boolean(errors.last_name)}
-          />
-          {errors.last_name && <p className="text-body-sm text-destructive">{errors.last_name}</p>}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="new-client-first-name">First name</Label>
+            <Input
+              id="new-client-first-name"
+              autoComplete="off"
+              value={firstName}
+              onChange={(event) => setFirstName(event.target.value)}
+              aria-invalid={Boolean(errors.first_name)}
+            />
+            {errors.first_name && <p className="text-body-sm text-destructive">{errors.first_name}</p>}
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="new-client-last-name">Last name</Label>
+            <Input
+              id="new-client-last-name"
+              autoComplete="off"
+              value={lastName}
+              onChange={(event) => setLastName(event.target.value)}
+              aria-invalid={Boolean(errors.last_name)}
+            />
+            {errors.last_name && <p className="text-body-sm text-destructive">{errors.last_name}</p>}
+          </div>
         </div>
       </div>
-      {formError && (
-        <p role="alert" className="text-body-sm text-destructive">
-          {formError}
-        </p>
-      )}
-      <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
-          {cancelLabel}
-        </Button>
-        <Button type="submit" size="sm" disabled={addClient.isPending}>
-          {addClient.isPending ? 'Adding…' : 'Add prospect'}
-        </Button>
-      </div>
-    </form>
+    </DialogView>
   )
 }
