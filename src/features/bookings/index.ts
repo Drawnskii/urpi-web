@@ -7,6 +7,17 @@ export { AttendanceSummary } from './components/attendance-summary'
 export { BookAppointmentDialog } from './components/book-appointment-dialog'
 export { ClientAppointments } from './components/client-appointments'
 export { ClientOrders } from './components/client-orders'
+export { OrderCards } from './components/order-cards'
+export { OrdersFilters } from './components/orders-filters'
+export { OrdersPager } from './components/orders-pager'
+export { OrdersTable } from './components/orders-table'
+export type { ListedOrder } from './model/booking'
+export {
+  ORDERS_PAGE_SIZE,
+  parseOrdersSearch,
+  type OrderFilters,
+  type OrdersSearch,
+} from './model/order-filters'
 export {
   parseAppointmentsSearch,
   resolveCalendar,
