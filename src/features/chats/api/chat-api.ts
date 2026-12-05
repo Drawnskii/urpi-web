@@ -15,12 +15,13 @@ import type {
 } from '../model/chat'
 
 export const chatApi = {
-  // latest_per_client: the inbox, one row per client (its newest chat). client_id: that client's chats
+  // latest_per_client: the inbox, one row per client (its newest chat). client_ids: only those clients' chats (one's:
+  // its history), at most a page's (422 TooManyClientsError); with latest_per_client, each one's newest
   list: (params?: {
     limit?: number
     after_updated_at?: string
     after_id?: string
-    client_id?: string
+    client_ids?: string[]
     latest_per_client?: boolean
   }) => http<ChatPage>('/chats', { params }),
 

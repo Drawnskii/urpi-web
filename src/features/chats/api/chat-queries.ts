@@ -11,6 +11,7 @@ export const chatKeys = {
   detail: (chatId: string) => [...chatKeys.allDetails(), chatId] as const,
   allClientChats: () => [...chatKeys.all, 'client'] as const,
   clientChats: (clientId: string) => [...chatKeys.allClientChats(), clientId] as const,
+  newestOfClients: (clientIds: readonly string[]) => [...chatKeys.allClientChats(), 'newest', ...clientIds] as const,
   allMessages: () => [...chatKeys.all, 'messages'] as const,
   messages: (chatId: string) => [...chatKeys.allMessages(), chatId] as const,
   // Outside allMessages(): a resync never refetches a link, so a playing file's source never changes
@@ -51,8 +52,17 @@ export const chatQueries = {
   clientChats: (clientId: string) =>
     queryOptions({
       queryKey: chatKeys.clientChats(clientId),
-      queryFn: () => chatApi.list({ client_id: clientId, limit: CLIENT_CHATS_LIMIT }),
+      queryFn: () => chatApi.list({ client_ids: [clientId], limit: CLIENT_CHATS_LIMIT }),
       select: (page) => page.chats,
+    }),
+  // Each of those clients' newest chat, for what shows who they're writing with (a card's last message and its
+  // link to the chat). At most CLIENT_CHATS_LIMIT clients; one with no chat (added by hand) has none
+  newestOfClients: (clientIds: readonly string[]) =>
+    queryOptions({
+      queryKey: chatKeys.newestOfClients(clientIds),
+      queryFn: () => chatApi.list({ client_ids: [...clientIds], latest_per_client: true, limit: CLIENT_CHATS_LIMIT }),
+      select: (page) => new Map(page.chats.map((chat) => [chat.client_id, chat])),
+      enabled: clientIds.length > 0,
     }),
   messages: (chatId: string) =>
     infiniteQueryOptions({
