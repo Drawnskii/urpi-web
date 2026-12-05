@@ -14,9 +14,9 @@ describe('booking labels', () => {
     expect(orderItemsLabel({ lines })).toBe('2 × Pan, 1 × Torta')
   })
 
-  it('shows an order’s total with its currency, and nothing while a price is to be confirmed', () => {
+  it('shows an order’s total with its currency, and that it is to confirm while a price is', () => {
     expect(orderTotalLabel({ total: '12.50', currency: 'USD' })).toMatch(/12[.,]50/)
-    expect(orderTotalLabel({ total: null, currency: null })).toBeNull()
+    expect(orderTotalLabel({ total: null, currency: null })).toBe('To confirm')
   })
 
   it('shows an appointment’s time without seconds', () => {
@@ -41,7 +41,7 @@ describe('bookingApi', () => {
     await bookingApi.listClientOrders('c1')
     await bookingApi.listClientAppointments('c1')
 
-    expect(fetchMock.mock.calls[0][0]).toMatch(/\/bookings\/orders\?client_id=c1$/)
+    expect(fetchMock.mock.calls[0][0]).toMatch(/\/bookings\/orders\?client_id=c1&sort=DUE&descending=true&limit=100$/)
     expect(fetchMock.mock.calls[1][0]).toMatch(/\/bookings\/appointments\?client_id=c1$/)
   })
 
@@ -57,6 +57,29 @@ describe('bookingApi', () => {
       /\/bookings\/availability\?day=2026-12-01&service_id=s1&ignoring_appointment_id=a1$/,
     )
     expect(fetchMock.mock.calls[3][0]).toMatch(/\/bookings\/availability\?day=2026-12-01&service_id=s1$/)
+  })
+
+  it('lists a page of orders with the filters by the backend’s names, and no sort for the default', async () => {
+    await bookingApi.listOrders({ filters: { status: 'PLACED', q: 'torta', from: '2026-12-01', min: '5' }, limit: 26, offset: 25 })
+    await bookingApi.listOrders({ filters: {}, sort: 'TOTAL', descending: true, limit: 100, offset: 0 })
+
+    expect(fetchMock.mock.calls[0][0]).toMatch(
+      /\/bookings\/orders\?status=PLACED&search=torta&due_from=2026-12-01&min_total=5&limit=26&offset=25$/,
+    )
+    expect(fetchMock.mock.calls[1][0]).toMatch(/\/bookings\/orders\?sort=TOTAL&descending=true&limit=100&offset=0$/)
+  })
+
+  it('moves an order to a status, with the reason when there is one', async () => {
+    fetchMock.mockImplementation(async () => new Response(JSON.stringify({}), { status: 200 }))
+
+    await bookingApi.moveOrder('o1', 'ACCEPTED')
+    await bookingApi.moveOrder('o1', 'CANCELLED', 'No hay harina')
+
+    const sent = fetchMock.mock.calls.map(([url, init]) => [String(url).replace(/^.*\/bookings/, ''), init?.method, init?.body])
+    expect(sent).toEqual([
+      ['/orders/o1/status', 'POST', JSON.stringify({ status: 'ACCEPTED' })],
+      ['/orders/o1/status', 'POST', JSON.stringify({ status: 'CANCELLED', reason: 'No hay harina' })],
+    ])
   })
 
   it('books, moves, cancels and closes an appointment', async () => {

@@ -1,11 +1,15 @@
-import { queryOptions } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 
+import { ORDERS_PAGE_SIZE, filtersOf, type OrdersSearch } from '../model/order-filters'
 import { bookingApi } from './booking-api'
 
 // The mutations invalidate by these keys: change both together
 export const bookingKeys = {
   all: ['bookings'] as const,
-  clientOrders: (clientId: string) => [...bookingKeys.all, 'client-orders', clientId] as const,
+  clientOrdersOf: () => [...bookingKeys.all, 'client-orders'] as const,
+  clientOrders: (clientId: string) => [...bookingKeys.clientOrdersOf(), clientId] as const,
+  orders: () => [...bookingKeys.all, 'orders'] as const,
+  orderList: (search: OrdersSearch) => [...bookingKeys.orders(), search] as const,
   clientAppointments: (clientId: string) => [...bookingKeys.all, 'client-appointments', clientId] as const,
   agendas: () => [...bookingKeys.all, 'agenda'] as const,
   agenda: (from: string, to: string) => [...bookingKeys.agendas(), from, to] as const,
@@ -21,6 +25,20 @@ export const bookingQueries = {
     queryOptions({
       queryKey: bookingKeys.clientOrders(clientId),
       queryFn: () => bookingApi.listClientOrders(clientId),
+    }),
+  // A page of the orders list, and one more to know whether there is a next page: the backend gives no total
+  orderList: (search: OrdersSearch) =>
+    queryOptions({
+      queryKey: bookingKeys.orderList(search),
+      queryFn: () =>
+        bookingApi.listOrders({
+          filters: filtersOf(search),
+          sort: search.sort,
+          descending: search.desc,
+          limit: ORDERS_PAGE_SIZE + 1,
+          offset: (search.page - 1) * ORDERS_PAGE_SIZE,
+        }),
+      placeholderData: keepPreviousData, // the old page stays while the next one comes
     }),
   clientAppointments: (clientId: string) =>
     queryOptions({

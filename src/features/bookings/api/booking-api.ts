@@ -6,15 +6,47 @@ import type {
   Availability,
   BookableService,
   BookAppointmentInput,
+  ListedOrder,
   OpeningHours,
   Order,
+  OrderSort,
+  OrderStatus,
   RescheduleAppointmentInput,
 } from '../model/booking'
+import { orderFilterParams, type OrderFilters } from '../model/order-filters'
 
 export const bookingApi = {
-  // A client's placed orders, latest due first (drafts are still the client's). 403 BusinessModuleOffError while the
-  // business has no orders module
-  listClientOrders: (clientId: string) => http<Order[]>('/bookings/orders', { params: { client_id: clientId } }),
+  // A client's placed orders, latest due first (drafts are still the client's), a hundred at most. 403
+  // BusinessModuleOffError while the business has no orders module
+  listClientOrders: (clientId: string) =>
+    http<ListedOrder[]>('/bookings/orders', {
+      params: { client_id: clientId, sort: 'DUE', descending: true, limit: 100 },
+    }),
+
+  // A page of the placed orders the filters take in, with who each is from; no sort: soonest due first. 422
+  // InvalidOrderError (a range the wrong way round); 403 BusinessModuleOffError
+  listOrders: (params: {
+    filters: OrderFilters
+    sort?: OrderSort
+    descending?: boolean
+    limit: number
+    offset: number
+  }) =>
+    http<ListedOrder[]>('/bookings/orders', {
+      params: {
+        ...orderFilterParams(params.filters),
+        sort: params.sort,
+        descending: params.descending,
+        limit: params.limit,
+        offset: params.offset,
+      },
+    }),
+
+  // Accept, reject or move it along (the backend says which moves a status allows). A reason is required to reject or
+  // cancel; the client isn't messaged. 404 OrderNotFoundError; 400 InvalidOrderTransitionError (read it again: it
+  // changed); 422 ReasonRequiredError
+  moveOrder: (orderId: string, status: OrderStatus, reason?: string) =>
+    http<Order>(`/bookings/orders/${orderId}/status`, { method: 'POST', body: { status, reason } }),
 
   // Every appointment of a client, newest first, cancelled ones too. 403 BusinessModuleOffError while the business has
   // no appointments module

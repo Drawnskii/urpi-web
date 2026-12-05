@@ -42,6 +42,15 @@ export interface Order {
   created_at: string
 }
 
+// Mirrors ListedOrderOut: what the members' list holds, with who each order is from
+export interface ListedOrder extends Order {
+  client_name: string | null // none: no name, not even on WhatsApp, or the client is gone
+  client_phone_number: string | null // none: the client is gone
+}
+
+// Mirrors OrderSort: what the list is ordered by
+export type OrderSort = 'DUE' | 'CREATED' | 'TOTAL' | 'NUMBER'
+
 // Mirrors AppointmentOut
 export interface Appointment {
   id: string
@@ -114,6 +123,44 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   REJECTED: 'Rejected',
 }
 
+// Where a member can take an order from each status, as the backend allows it (_ORDER_TRANSITIONS): the first is
+// the normal next step
+export const ORDER_MOVES: Record<OrderStatus, readonly OrderStatus[]> = {
+  PLACED: ['ACCEPTED', 'REJECTED', 'CANCELLED'],
+  ACCEPTED: ['IN_PROGRESS', 'READY', 'CANCELLED'],
+  IN_PROGRESS: ['READY', 'CANCELLED'],
+  READY: ['COMPLETED', 'CANCELLED'],
+  COMPLETED: [],
+  CANCELLED: [],
+  REJECTED: [],
+}
+
+// Rejecting or cancelling says why: it stays in the order's history
+export const MOVES_NEEDING_A_REASON: readonly OrderStatus[] = ['REJECTED', 'CANCELLED']
+
+export const ORDER_REASON_MAX_LENGTH = 500
+
+// The button that takes an order to a status: a pickup is handed over, a delivery is delivered
+export function orderMoveLabel(status: OrderStatus, fulfillment: Order['fulfillment']) {
+  const labels: Record<OrderStatus, string> = {
+    PLACED: 'Place',
+    ACCEPTED: 'Accept',
+    IN_PROGRESS: 'Start preparing',
+    READY: 'Mark ready',
+    COMPLETED: fulfillment === 'DELIVERY' ? 'Mark delivered' : 'Mark picked up',
+    CANCELLED: 'Cancel order',
+    REJECTED: 'Reject',
+  }
+  return labels[status]
+}
+
+// A placed order waits for the business: it stands out. Done ones fade, the ones that fell through are red
+export function orderStatusVariant(status: OrderStatus): 'default' | 'secondary' | 'outline' | 'destructive' {
+  if (status === 'PLACED') return 'default'
+  if (status === 'CANCELLED' || status === 'REJECTED') return 'destructive'
+  return status === 'COMPLETED' ? 'outline' : 'secondary'
+}
+
 export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
   BOOKED: 'Booked',
   COMPLETED: 'Completed',
@@ -126,8 +173,9 @@ export function orderItemsLabel(order: Pick<Order, 'lines'>) {
   return order.lines.map((line) => `${line.quantity} × ${line.name}`).join(', ')
 }
 
+// "$12.50", or "To confirm" while a price is still to be
 export function orderTotalLabel(order: Pick<Order, 'total' | 'currency'>) {
-  return order.total !== null && order.currency !== null ? formatMoney(order.total, order.currency) : null
+  return order.total !== null && order.currency !== null ? formatMoney(order.total, order.currency) : 'To confirm'
 }
 
 // "09:00" from the backend's "09:00:00"
