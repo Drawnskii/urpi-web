@@ -1,5 +1,5 @@
 import { InfoIcon } from 'lucide-react'
-import type { MouseEvent } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/shared/components/ui/popover'
 import { useHoverPopover } from '@/shared/hooks'
@@ -13,11 +13,12 @@ function keepOffTheLink(event: MouseEvent) {
 interface ClientInfoPopoverProps {
   name: string | null   // the tenant's name for the client, else their WhatsApp name
   phoneNumber: string
+  children?: ReactNode // more about the client, from a feature this one doesn't know (their deals)
 }
 
 // The client's details (never the chat's): more than the list row has room for. Opens on hover,
 // or a click (touch screens, keyboard)
-export function ClientInfoPopover({ name, phoneNumber }: ClientInfoPopoverProps) {
+export function ClientInfoPopover({ name, phoneNumber, children }: ClientInfoPopoverProps) {
   const popover = useHoverPopover()
 
   return (
@@ -51,6 +52,7 @@ export function ClientInfoPopover({ name, phoneNumber }: ClientInfoPopoverProps)
           <dt className="text-muted-foreground">Phone</dt>
           <dd className="tabular-nums">{phoneNumber}</dd>
         </dl>
+        {children}
       </PopoverContent>
     </Popover>
   )

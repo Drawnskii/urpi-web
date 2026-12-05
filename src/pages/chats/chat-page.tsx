@@ -3,6 +3,7 @@ import { getRouteApi, Link } from '@tanstack/react-router'
 import { ArrowLeftIcon } from 'lucide-react'
 
 import { ChatConversation, chatDisplayName, chatQueries, ChatResponderBadge } from '@/features/chats'
+import { CreateLeadButton } from '@/features/deals'
 import { Button } from '@/shared/components/ui/button'
 
 const route = getRouteApi('/_app/chats/$chatId')
@@ -14,15 +15,21 @@ export function ChatPage() {
 
   return (
     <>
-      {/* Below lg one pane at a time (ChatsPage): the way back to the list, and whose chat this is */}
-      <header className="flex h-12 shrink-0 items-center gap-2 border-b px-2 lg:hidden">
-        <Button asChild variant="ghost" size="icon-sm">
+      {/* Whose chat this is and what to do with them. Below lg one pane at a time (ChatsPage): the way back to the
+          list too */}
+      <header className="flex h-12 shrink-0 items-center gap-2 border-b px-2">
+        <Button asChild variant="ghost" size="icon-sm" className="lg:hidden">
           <Link to="/chats" aria-label="Back to chats">
             <ArrowLeftIcon aria-hidden="true" />
           </Link>
         </Button>
-        <h2 className="mr-auto truncate text-h4">{chatDisplayName(chat)}</h2>
+        <h2 className="mr-auto truncate text-h4 lg:pl-2">{chatDisplayName(chat)}</h2>
         <ChatResponderBadge status={chat.status} />
+        <CreateLeadButton
+          chatId={chat.id}
+          clientId={chat.client_id}
+          clientLabel={chat.client_name ?? chat.client_phone_number ?? 'The client'}
+        />
       </header>
       {/* Keyed: this page stays mounted between chats, and a draft or a file must never follow to
           another client */}

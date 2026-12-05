@@ -1,6 +1,7 @@
 import { useQuery, useSuspenseInfiniteQuery } from '@tanstack/react-query'
 import { Link, useParams } from '@tanstack/react-router'
 import { UserIcon } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar'
 import { Badge } from '@/shared/components/ui/badge'
@@ -9,6 +10,7 @@ import { ScrollArea } from '@/shared/components/ui/scroll-area'
 import { formatDateTime, formatListTime } from '@/shared/lib'
 
 import { chatQueries } from '../api/chat-queries'
+import type { Chat } from '../model/chat'
 import { ChatPreview } from './chat-preview'
 import { ChatResponderBadge } from './chat-responder-badge'
 import { ChatTitle } from './chat-title'
@@ -17,7 +19,11 @@ import { ClientInfoPopover } from './client-info-popover'
 // Above this the badge says 99+, so a busy chat doesn't widen the row
 const UNREAD_SHOWN_MAX = 99
 
-export function ChatList() {
+interface ChatListProps {
+  renderClientDetails?: (chat: Chat) => ReactNode // more under the client's info: what another feature knows of them
+}
+
+export function ChatList({ renderClientDetails }: ChatListProps) {
   const { data } = useSuspenseInfiniteQuery(chatQueries.list())
   const chats = data.pages.flatMap((page) => page.chats)
   // The open chat may be a client's past one, which isn't in the inbox: its client's row is the current one
@@ -71,7 +77,9 @@ export function ChatList() {
                         {/* Who the client is: their name and number, on hover */}
                         <span className="flex size-3.5">
                           {chat.client_phone_number && (
-                            <ClientInfoPopover name={chat.client_name} phoneNumber={chat.client_phone_number} />
+                            <ClientInfoPopover name={chat.client_name} phoneNumber={chat.client_phone_number}>
+                              {renderClientDetails?.(chat)}
+                            </ClientInfoPopover>
                           )}
                         </span>
                       </span>

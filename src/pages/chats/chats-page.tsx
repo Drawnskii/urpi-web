@@ -1,6 +1,7 @@
 import { Outlet, useChildMatches } from '@tanstack/react-router'
 
 import { ChatList } from '@/features/chats'
+import { ClientDeals } from '@/features/deals'
 import { useLiveEventsStatus, type LiveEventsStatus } from '@/shared/api'
 import { cn } from '@/shared/lib/utils'
 
@@ -27,7 +28,13 @@ export function ChatsPage() {
           Below lg (the sidebar takes 13rem) one pane at a time: the list, or the open chat (with its way back to the list) */}
       <div className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
         <aside className={cn('min-h-0 lg:block lg:border-r', hasSelectedChat && 'hidden')}>
-          <ChatList />
+          <ChatList
+            renderClientDetails={(chat) =>
+              chat.client_phone_number && (
+                <ClientDeals clientId={chat.client_id} phoneNumber={chat.client_phone_number} />
+              )
+            }
+          />
         </aside>
         <section className={cn('min-h-0 min-w-0 flex-col lg:flex', hasSelectedChat ? 'flex' : 'hidden')}>
           {hasSelectedChat ? <Outlet /> : <p className="m-auto text-muted-foreground">Select a chat</p>}
