@@ -1,13 +1,13 @@
 import { Button } from '@/shared/components/ui/button'
 
-interface OrdersPagerProps {
-  page: number
-  hasNext: boolean
+interface PagerProps {
+  page: number // from 1
+  hasNext: boolean // the backend gives no total: only whether there is a next page
   onPageChange: (page: number) => void
 }
 
-// The backend gives no total: only whether there is a next page
-export function OrdersPager({ page, hasNext, onPageChange }: OrdersPagerProps) {
+// "Page 3", Previous and Next: under a list the backend pages without a total
+export function Pager({ page, hasNext, onPageChange }: PagerProps) {
   return (
     <div className="flex items-center justify-between gap-3 text-body-sm text-muted-foreground">
       <p aria-live="polite">Page {page}</p>

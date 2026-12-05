@@ -7,14 +7,15 @@ import {
   OrderCards,
   OrderDrawer,
   OrdersFilters,
-  OrdersPager,
   OrdersTable,
   ORDERS_PAGE_SIZE,
   bookingQueries,
+  filtersOf,
   type ListedOrder,
   type OrderFilters,
   type OrdersSearch,
 } from '@/features/bookings'
+import { Pager } from '@/shared/components/pager'
 import { useIsMobile } from '@/shared/hooks'
 
 const route = getRouteApi('/_app/orders')
@@ -37,17 +38,7 @@ export function OrdersPage() {
 
   // A new filter starts the pages over
   function handleFiltersChange(next: OrderFilters) {
-    handleSearchChange({
-      status: undefined,
-      q: undefined,
-      client: undefined,
-      from: undefined,
-      to: undefined,
-      min: undefined,
-      max: undefined,
-      ...next,
-      page: 1,
-    })
+    handleSearchChange({ ...filtersOf({}), ...next, page: 1 })
   }
 
   return (
@@ -69,7 +60,7 @@ export function OrdersPage() {
             isFetching={isFetching}
           />
         )}
-        <OrdersPager
+        <Pager
           page={search.page}
           hasNext={found.length > ORDERS_PAGE_SIZE}
           onPageChange={(page) => handleSearchChange({ page })}

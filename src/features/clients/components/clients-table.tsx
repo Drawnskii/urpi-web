@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 
 import { Badge } from '@/shared/components/ui/badge'
-import { Button } from '@/shared/components/ui/button'
+import { Pager } from '@/shared/components/pager'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table'
 import { formatListTime } from '@/shared/lib'
 
@@ -83,17 +83,7 @@ export function ClientsTable({
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-between gap-3 text-body-sm text-muted-foreground">
-        <p aria-live="polite">Page {page}</p>
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-            Previous
-          </Button>
-          <Button type="button" variant="outline" size="sm" disabled={!hasNext} onClick={() => onPageChange(page + 1)}>
-            Next
-          </Button>
-        </div>
-      </div>
+      <Pager page={page} hasNext={hasNext} onPageChange={onPageChange} />
     </div>
   )
 }

@@ -12,11 +12,11 @@ export { ExportOrdersButton } from './components/export-orders-button'
 export { OrderCards } from './components/order-cards'
 export { OrderDrawer } from './components/order-drawer'
 export { OrdersFilters } from './components/orders-filters'
-export { OrdersPager } from './components/orders-pager'
 export { OrdersTable } from './components/orders-table'
 export type { ListedOrder } from './model/booking'
 export {
   ORDERS_PAGE_SIZE,
+  filtersOf,
   parseOrdersSearch,
   type OrderFilters,
   type OrdersSearch,
