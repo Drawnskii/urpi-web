@@ -53,6 +53,7 @@ export function can(tenant: UserTenant | null, permission: Permission) {
 
 // The pages only some members open: the sidebar, the route guard and links to them ask canOpen
 const PAGE_PERMISSIONS: Partial<Record<string, Permission>> = {
+  '/agent': 'MANAGE_AGENT',
   '/business': 'MANAGE_BUSINESS',
   '/templates': 'MANAGE_TEMPLATES',
   '/whatsapp': 'MANAGE_WHATSAPP',

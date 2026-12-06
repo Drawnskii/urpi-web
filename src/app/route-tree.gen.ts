@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as MarketingRouteImport } from './routes/_marketing'
 import { Route as SignedOutRouteImport } from './routes/signed-out'
+import { Route as AppAgentRouteImport } from './routes/_app.agent'
 import { Route as AppAppointmentsRouteImport } from './routes/_app.appointments'
 import { Route as AppBusinessRouteImport } from './routes/_app.business'
 import { Route as AppChatsRouteImport } from './routes/_app.chats'
@@ -42,6 +43,11 @@ const SignedOutRoute = SignedOutRouteImport.update({
   id: '/signed-out',
   path: '/signed-out',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppAgentRoute = AppAgentRouteImport.update({
+  id: '/agent',
+  path: '/agent',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppAppointmentsRoute = AppAppointmentsRouteImport.update({
   id: '/appointments',
@@ -132,6 +138,7 @@ const AppClientsClientIdRoute = AppClientsClientIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof MarketingIndexRoute
   '/signed-out': typeof SignedOutRoute
+  '/agent': typeof AppAgentRoute
   '/appointments': typeof AppAppointmentsRoute
   '/business': typeof AppBusinessRoute
   '/chats': typeof AppChatsRouteWithChildren
@@ -152,6 +159,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof MarketingIndexRoute
   '/signed-out': typeof SignedOutRoute
+  '/agent': typeof AppAgentRoute
   '/appointments': typeof AppAppointmentsRoute
   '/business': typeof AppBusinessRoute
   '/chats': typeof AppChatsRouteWithChildren
@@ -174,6 +182,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_marketing': typeof MarketingRouteWithChildren
   '/signed-out': typeof SignedOutRoute
+  '/_app/agent': typeof AppAgentRoute
   '/_app/appointments': typeof AppAppointmentsRoute
   '/_app/business': typeof AppBusinessRoute
   '/_app/chats': typeof AppChatsRouteWithChildren
@@ -197,6 +206,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/signed-out'
+    | '/agent'
     | '/appointments'
     | '/business'
     | '/chats'
@@ -217,6 +227,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/signed-out'
+    | '/agent'
     | '/appointments'
     | '/business'
     | '/chats'
@@ -238,6 +249,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/_marketing'
     | '/signed-out'
+    | '/_app/agent'
     | '/_app/appointments'
     | '/_app/business'
     | '/_app/chats'
@@ -285,6 +297,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/signed-out'
       preLoaderRoute: typeof SignedOutRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/agent': {
+      id: '/_app/agent'
+      path: '/agent'
+      fullPath: '/agent'
+      preLoaderRoute: typeof AppAgentRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/appointments': {
       id: '/_app/appointments'
@@ -421,6 +440,7 @@ const AppChatsRouteWithChildren = AppChatsRoute._addFileChildren(
 )
 
 interface AppRouteChildren {
+  AppAgentRoute: typeof AppAgentRoute
   AppAppointmentsRoute: typeof AppAppointmentsRoute
   AppBusinessRoute: typeof AppBusinessRoute
   AppChatsRoute: typeof AppChatsRouteWithChildren
@@ -439,6 +459,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppAgentRoute: AppAgentRoute,
   AppAppointmentsRoute: AppAppointmentsRoute,
   AppBusinessRoute: AppBusinessRoute,
   AppChatsRoute: AppChatsRouteWithChildren,

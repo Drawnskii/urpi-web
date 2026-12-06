@@ -2,6 +2,7 @@ import { Link, useMatchRoute, useNavigate, type LinkProps } from '@tanstack/reac
 import {
   BellIcon,
   BookOpenIcon,
+  BotIcon,
   CalendarDaysIcon,
   FileTextIcon,
   HandshakeIcon,
@@ -50,6 +51,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/orders', label: 'Orders', icon: ShoppingBagIcon },
   { to: '/deals', label: 'Deals', icon: HandshakeIcon },
   { to: '/knowledge', label: 'Knowledge', icon: BookOpenIcon },
+  { to: '/agent', label: 'Agent', icon: BotIcon },
   { to: '/whatsapp', label: 'WhatsApp number', icon: PhoneIcon },
   { to: '/templates', label: 'Message templates', icon: FileTextIcon },
   { to: '/saved-replies', label: 'Saved replies', icon: MessageSquareTextIcon },
