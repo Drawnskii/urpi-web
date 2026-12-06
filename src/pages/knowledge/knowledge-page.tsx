@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 
-import { SearchUpdatingBadge, knowledgeQueries } from '@/features/knowledge'
+import { ProfileSection, SearchUpdatingBadge, knowledgeQueries } from '@/features/knowledge'
 import { can, useCurrentTenant } from '@/features/tenants'
 
 // Everything the business told Urpi, in one place, so the owner can check it. Any member reads; whoever may manage the
@@ -22,6 +22,7 @@ export function KnowledgePage() {
           ? 'What the agent answers from. Change it here, or upload a file or write about the business and review what Urpi reads.'
           : 'What the agent answers from. A teammate who manages the agent can change it.'}
       </p>
+      <ProfileSection profile={document.profile} canManage={canManage} />
     </div>
   )
 }
