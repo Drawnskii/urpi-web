@@ -6,6 +6,7 @@ import { bookingApi } from './booking-api'
 // The mutations invalidate by these keys: change both together
 export const bookingKeys = {
   all: ['bookings'] as const,
+  settings: () => [...bookingKeys.all, 'settings'] as const,
   clientOrdersOf: () => [...bookingKeys.all, 'client-orders'] as const,
   clientOrders: (clientId: string) => [...bookingKeys.clientOrdersOf(), clientId] as const,
   orders: () => [...bookingKeys.all, 'orders'] as const,
@@ -21,6 +22,7 @@ export const bookingKeys = {
 }
 
 export const bookingQueries = {
+  settings: () => queryOptions({ queryKey: bookingKeys.settings(), queryFn: bookingApi.getSettings }),
   clientOrders: (clientId: string) =>
     queryOptions({
       queryKey: bookingKeys.clientOrders(clientId),

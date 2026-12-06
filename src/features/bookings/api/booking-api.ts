@@ -13,9 +13,18 @@ import type {
   OrderStatus,
   RescheduleAppointmentInput,
 } from '../model/booking'
+import type { BookingSettings } from '../model/booking-settings'
 import { orderFilterParams, type OrderFilters } from '../model/order-filters'
 
 export const bookingApi = {
+  // How the business takes bookings (the defaults while it never changed them). 403 BusinessModuleOffError while it has
+  // neither the appointments nor the orders module
+  getSettings: () => http<BookingSettings>('/bookings/settings'),
+
+  // Whole, like the answer. 403 MissingPermissionError (needs MANAGE_BUSINESS), BusinessModuleOffError
+  changeSettings: (settings: BookingSettings) =>
+    http<BookingSettings>('/bookings/settings', { method: 'PUT', body: settings }),
+
   // A client's placed orders, latest due first (drafts are still the client's), a hundred at most. 403
   // BusinessModuleOffError while the business has no orders module
   listClientOrders: (clientId: string) =>

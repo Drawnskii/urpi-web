@@ -19,6 +19,14 @@ function useRefreshBookings() {
   }
 }
 
+export function useChangeBookingSettings() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: bookingApi.changeSettings,
+    onSuccess: (settings) => queryClient.setQueryData(bookingKeys.settings(), settings),
+  })
+}
+
 export function useBookAppointment() {
   const { refresh, onConflict } = useRefreshBookings()
   return useMutation({ mutationFn: bookingApi.book, onSuccess: refresh, onError: onConflict })
