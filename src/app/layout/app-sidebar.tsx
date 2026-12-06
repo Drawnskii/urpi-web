@@ -1,6 +1,7 @@
 import { Link, useMatchRoute, useNavigate, type LinkProps } from '@tanstack/react-router'
 import {
   BellIcon,
+  BookOpenIcon,
   CalendarDaysIcon,
   FileTextIcon,
   HandshakeIcon,
@@ -48,6 +49,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/appointments', label: 'Appointments', icon: CalendarDaysIcon },
   { to: '/orders', label: 'Orders', icon: ShoppingBagIcon },
   { to: '/deals', label: 'Deals', icon: HandshakeIcon },
+  { to: '/knowledge', label: 'Knowledge', icon: BookOpenIcon },
   { to: '/whatsapp', label: 'WhatsApp number', icon: PhoneIcon },
   { to: '/templates', label: 'Message templates', icon: FileTextIcon },
   { to: '/saved-replies', label: 'Saved replies', icon: MessageSquareTextIcon },
