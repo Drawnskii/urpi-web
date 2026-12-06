@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { useCurrentTenant } from '@/features/tenants'
+import { SettingRow } from '@/shared/components/setting-row'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { Switch } from '@/shared/components/ui/switch'
 
@@ -75,7 +75,7 @@ export function BookingSettingsList() {
 
   function choiceRow({ setting, label, hint }: ChoiceRow) {
     return (
-      <Setting key={setting} label={label} hint={hint}>
+      <SettingRow key={setting} label={label} hint={hint}>
         <Select
           value={choiceText(shown[setting])}
           disabled={disabled}
@@ -92,7 +92,7 @@ export function BookingSettingsList() {
             ))}
           </SelectContent>
         </Select>
-      </Setting>
+      </SettingRow>
     )
   }
 
@@ -100,7 +100,7 @@ export function BookingSettingsList() {
     <ul className="flex flex-col gap-2">
       {tenant?.modules.includes('APPOINTMENTS') && (
         <>
-          <Setting
+          <SettingRow
             label="Several appointments a day"
             hint="A client can book more than one appointment on the same day. Off: they keep one a day."
           >
@@ -110,14 +110,14 @@ export function BookingSettingsList() {
               disabled={disabled}
               onCheckedChange={(several_appointments_per_day) => save({ several_appointments_per_day })}
             />
-          </Setting>
+          </SettingRow>
           {APPOINTMENT_CHOICES.map(choiceRow)}
         </>
       )}
       {tenant?.modules.includes('ORDERS') && (
         <>
           {choiceRow(ORDER_LEAD)}
-          <Setting
+          <SettingRow
             label="Accept orders at once"
             hint="A placed order is accepted without anyone looking at it. Off: a member accepts or rejects each one."
           >
@@ -127,21 +127,9 @@ export function BookingSettingsList() {
               disabled={disabled}
               onCheckedChange={(auto_accept_orders) => save({ auto_accept_orders })}
             />
-          </Setting>
+          </SettingRow>
         </>
       )}
     </ul>
-  )
-}
-
-function Setting({ label, hint, children }: { label: string; hint: string; children: ReactNode }) {
-  return (
-    <li className="flex items-center gap-3 rounded-lg border p-3">
-      <div className="flex min-w-0 flex-1 flex-col">
-        <h3 className="text-body font-medium">{label}</h3>
-        <p className="text-body-sm text-muted-foreground">{hint}</p>
-      </div>
-      {children}
-    </li>
   )
 }
