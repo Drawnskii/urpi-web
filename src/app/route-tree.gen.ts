@@ -17,6 +17,7 @@ import { Route as AppBusinessRouteImport } from './routes/_app.business'
 import { Route as AppChatsRouteImport } from './routes/_app.chats'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppDealsRouteImport } from './routes/_app.deals'
+import { Route as AppKnowledgeRouteImport } from './routes/_app.knowledge'
 import { Route as AppNotificationsRouteImport } from './routes/_app.notifications'
 import { Route as AppOnboardingRouteImport } from './routes/_app.onboarding'
 import { Route as AppOpenNotificationRouteImport } from './routes/_app.open-notification'
@@ -65,6 +66,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
 const AppDealsRoute = AppDealsRouteImport.update({
   id: '/deals',
   path: '/deals',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppKnowledgeRoute = AppKnowledgeRouteImport.update({
+  id: '/knowledge',
+  path: '/knowledge',
   getParentRoute: () => AppRoute,
 } as any)
 const AppNotificationsRoute = AppNotificationsRouteImport.update({
@@ -131,6 +137,7 @@ export interface FileRoutesByFullPath {
   '/chats': typeof AppChatsRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
   '/deals': typeof AppDealsRoute
+  '/knowledge': typeof AppKnowledgeRoute
   '/notifications': typeof AppNotificationsRoute
   '/onboarding': typeof AppOnboardingRoute
   '/open-notification': typeof AppOpenNotificationRoute
@@ -150,6 +157,7 @@ export interface FileRoutesByTo {
   '/chats': typeof AppChatsRouteWithChildren
   '/dashboard': typeof AppDashboardRoute
   '/deals': typeof AppDealsRoute
+  '/knowledge': typeof AppKnowledgeRoute
   '/notifications': typeof AppNotificationsRoute
   '/onboarding': typeof AppOnboardingRoute
   '/open-notification': typeof AppOpenNotificationRoute
@@ -171,6 +179,7 @@ export interface FileRoutesById {
   '/_app/chats': typeof AppChatsRouteWithChildren
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/deals': typeof AppDealsRoute
+  '/_app/knowledge': typeof AppKnowledgeRoute
   '/_app/notifications': typeof AppNotificationsRoute
   '/_app/onboarding': typeof AppOnboardingRoute
   '/_app/open-notification': typeof AppOpenNotificationRoute
@@ -193,6 +202,7 @@ export interface FileRouteTypes {
     | '/chats'
     | '/dashboard'
     | '/deals'
+    | '/knowledge'
     | '/notifications'
     | '/onboarding'
     | '/open-notification'
@@ -212,6 +222,7 @@ export interface FileRouteTypes {
     | '/chats'
     | '/dashboard'
     | '/deals'
+    | '/knowledge'
     | '/notifications'
     | '/onboarding'
     | '/open-notification'
@@ -232,6 +243,7 @@ export interface FileRouteTypes {
     | '/_app/chats'
     | '/_app/dashboard'
     | '/_app/deals'
+    | '/_app/knowledge'
     | '/_app/notifications'
     | '/_app/onboarding'
     | '/_app/open-notification'
@@ -307,6 +319,13 @@ declare module '@tanstack/react-router' {
       path: '/deals'
       fullPath: '/deals'
       preLoaderRoute: typeof AppDealsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/knowledge': {
+      id: '/_app/knowledge'
+      path: '/knowledge'
+      fullPath: '/knowledge'
+      preLoaderRoute: typeof AppKnowledgeRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/notifications': {
@@ -407,6 +426,7 @@ interface AppRouteChildren {
   AppChatsRoute: typeof AppChatsRouteWithChildren
   AppDashboardRoute: typeof AppDashboardRoute
   AppDealsRoute: typeof AppDealsRoute
+  AppKnowledgeRoute: typeof AppKnowledgeRoute
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppOpenNotificationRoute: typeof AppOpenNotificationRoute
@@ -424,6 +444,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppChatsRoute: AppChatsRouteWithChildren,
   AppDashboardRoute: AppDashboardRoute,
   AppDealsRoute: AppDealsRoute,
+  AppKnowledgeRoute: AppKnowledgeRoute,
   AppNotificationsRoute: AppNotificationsRoute,
   AppOnboardingRoute: AppOnboardingRoute,
   AppOpenNotificationRoute: AppOpenNotificationRoute,
