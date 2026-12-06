@@ -53,6 +53,30 @@ describe('http', () => {
     expect(init).not.toHaveProperty('skipUnauthorizedHandler')
   })
 
+  it('sends a FormData as it is, with no Content-Type of ours: the browser adds the boundary', async () => {
+    const fetchMock = respond(202, {})
+    vi.stubGlobal('fetch', fetchMock)
+    const form = new FormData()
+    form.set('title', 'Menu')
+
+    await http('/knowledge/sources', { method: 'POST', body: form })
+
+    const init = fetchMock.mock.calls[0][1] as RequestInit
+    expect(init.body).toBe(form)
+    expect(init.headers).not.toHaveProperty('Content-Type')
+  })
+
+  it('sends any other body as JSON', async () => {
+    const fetchMock = respond(200, {})
+    vi.stubGlobal('fetch', fetchMock)
+
+    await http('/clients', { method: 'POST', body: { name: 'Ana' } })
+
+    const init = fetchMock.mock.calls[0][1] as RequestInit
+    expect(init.body).toBe('{"name":"Ana"}')
+    expect(init.headers).toMatchObject({ 'Content-Type': 'application/json' })
+  })
+
   it('repeats the key of an array param and drops the empty ones', async () => {
     const fetchMock = respond(200, [])
     vi.stubGlobal('fetch', fetchMock)

@@ -39,7 +39,7 @@ export function configureHttp(options: {
 type QueryParams = Record<string, string | number | boolean | null | undefined | readonly string[]>
 
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
-  body?: unknown
+  body?: unknown // sent as JSON; a FormData (a file) goes as it is
   params?: QueryParams
   // A 401 is this call's answer, not a lost session: the caller handles it (GET /auth/me asks "signed in?")
   skipUnauthorizedHandler?: boolean
@@ -49,15 +49,17 @@ export async function http<T>(
   path: string,
   { body, params, headers, skipUnauthorizedHandler = false, ...init }: RequestOptions = {},
 ): Promise<T> {
+  // A FormData sets its own Content-Type, with the boundary: never ours
+  const isForm = body instanceof FormData
   const response = await fetch(buildUrl(path, params), {
     ...init,
     headers: {
       Accept: 'application/json',
-      ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
+      ...(body === undefined || isForm ? {} : { 'Content-Type': 'application/json' }),
       ...getDefaultHeaders(),
       ...headers,
     },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined || isForm ? (body as FormData | undefined) : JSON.stringify(body),
   })
 
   const data: unknown = response.status === 204 ? undefined : await response.json().catch(() => undefined)
