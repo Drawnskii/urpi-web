@@ -1,27 +1,45 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { bookingApi } from '@/features/bookings/api/booking-api'
-import { deadlineChoices } from '@/features/bookings/model/booking-settings'
+import {
+  choiceText,
+  choiceValue,
+  DEFAULT_BOOKING_SETTINGS,
+  settingChoices,
+} from '@/features/bookings/model/booking-settings'
 import { configureHttp } from '@/shared/api/http-client'
 
-describe('the confirmation deadline', () => {
-  it('says how long before the start in words', () => {
-    expect(deadlineChoices(90).map((choice) => choice.label)).toEqual([
+describe('the choices of a setting', () => {
+  const labels = (setting: Parameters<typeof settingChoices>[0], current: number | null) =>
+    settingChoices(setting, current).map((choice) => choice.label)
+
+  it('says each in words, with what zero means for it', () => {
+    expect(labels('confirmation_deadline_minutes', 60).slice(0, 4)).toEqual([
       'At the start',
       '30 minutes before',
       '1 hour before',
-      '1 hour 30 minutes before',
       '2 hours before',
-      '3 hours before',
-      '6 hours before',
-      '12 hours before',
-      '24 hours before',
     ])
+    expect(labels('buffer_minutes', 0)[0]).toBe('None')
+    expect(labels('client_cancel_notice_minutes', 0).slice(0, 2)).toEqual(['Any time', '2 hours before'])
+    expect(labels('order_lead_minutes', 0).slice(-3)).toEqual(['2 days', '3 days', '7 days'])
+    expect(labels('slot_step_minutes', 30)).toEqual(['10 minutes', '15 minutes', '20 minutes', '30 minutes', '1 hour'])
   })
 
-  it('offers the usual choices, and the business’s own in its place when it is not one of them', () => {
-    expect(deadlineChoices(60).map((choice) => choice.value)).toEqual(['0', '30', '60', '120', '180', '360', '720', '1440'])
-    expect(deadlineChoices(90).map((choice) => choice.value)).toEqual(['0', '30', '60', '90', '120', '180', '360', '720', '1440'])
+  it('offers no limit last for how far ahead, and reads null as it', () => {
+    const choices = settingChoices('max_advance_days', null)
+
+    expect(choices.at(-1)).toEqual({ value: 'none', label: 'No limit' })
+    expect(choices[0].label).toBe('7 days ahead')
+    expect([choiceText(null), choiceValue('none'), choiceValue('30')]).toEqual(['none', null, 30])
+  })
+
+  it('puts the business’s own value in its place when it is not one of the usual', () => {
+    expect(settingChoices('confirmation_deadline_minutes', 90).map((choice) => choice.value)).toEqual([
+      '0', '30', '60', '90', '120', '180', '360', '720', '1440',
+    ])
+    expect(labels('confirmation_deadline_minutes', 90)).toContain('1 hour 30 minutes before')
+    expect(labels('max_advance_days', 45)).toEqual(expect.arrayContaining(['45 days ahead']))
   })
 })
 
@@ -39,7 +57,7 @@ describe('the booking settings api', () => {
   })
 
   it('reads them, and replaces them whole', async () => {
-    const settings = { several_appointments_per_day: true, auto_accept_orders: false, confirmation_deadline_minutes: 120 }
+    const settings = { ...DEFAULT_BOOKING_SETTINGS, several_appointments_per_day: true, max_advance_days: 30 }
 
     await bookingApi.getSettings()
     await bookingApi.changeSettings(settings)
