@@ -1,0 +1,90 @@
+import { useQuery } from '@tanstack/react-query'
+import { toast } from 'sonner'
+
+import { Button } from '@/shared/components/ui/button'
+import { formatDateTime } from '@/shared/lib'
+
+import { useDecideChangeSet } from '../api/knowledge-mutations'
+import { knowledgeQueries } from '../api/knowledge-queries'
+import { reviewOf } from '../model/change-set'
+import type { KnowledgeChangeSet, KnowledgeDocument } from '../model/knowledge'
+import { ChangeReviewList } from './change-review'
+import { DocumentSection } from './document-section'
+
+interface ProposalsSectionProps {
+  document: KnowledgeDocument
+  canManage: boolean
+}
+
+// What Urpi read and proposes, waiting for the owner: nothing is written until it is applied. Without any, the
+// section isn't there
+export function ProposalsSection({ document, canManage }: ProposalsSectionProps) {
+  const { data: proposals } = useQuery(knowledgeQueries.proposals())
+  const { data: sources } = useQuery(knowledgeQueries.sources())
+
+  if (!proposals || proposals.length === 0) return null
+
+  return (
+    <DocumentSection
+      title="Urpi proposes changes"
+      description="From what you gave it to read. Check them: nothing changes until you apply them."
+    >
+      <ul className="flex flex-col gap-4">
+        {proposals.map((proposal) => (
+          <Proposal
+            key={proposal.id}
+            proposal={proposal}
+            document={document}
+            sourceTitle={sources?.find((source) => source.id === proposal.source_id)?.title}
+            canManage={canManage}
+          />
+        ))}
+      </ul>
+    </DocumentSection>
+  )
+}
+
+function Proposal({
+  proposal,
+  document,
+  sourceTitle,
+  canManage,
+}: {
+  proposal: KnowledgeChangeSet
+  document: KnowledgeDocument
+  sourceTitle: string | undefined
+  canManage: boolean
+}) {
+  const decide = useDecideChangeSet()
+
+  function handleDecide(decision: 'apply' | 'discard') {
+    decide.mutate(
+      { changeSetId: proposal.id, decision },
+      {
+        onSuccess: () => toast.success(decision === 'apply' ? 'Changes applied' : 'Changes discarded'),
+        // Someone decided it first (409): it leaves the list on its own, and the document has what they chose
+        onError: (error) => toast.error(error.message),
+      },
+    )
+  }
+
+  return (
+    <li className="flex flex-col gap-3 rounded-lg border p-3">
+      <p className="text-body-sm text-muted-foreground">
+        {sourceTitle ? `From “${sourceTitle}”` : 'From something you gave Urpi'} ·{' '}
+        <time dateTime={proposal.created_at}>{formatDateTime(proposal.created_at)}</time>
+      </p>
+      <ChangeReviewList review={reviewOf(proposal, document)} />
+      {canManage && (
+        <div className="flex justify-end gap-2">
+          <Button type="button" variant="outline" disabled={decide.isPending} onClick={() => handleDecide('discard')}>
+            Discard
+          </Button>
+          <Button type="button" disabled={decide.isPending} onClick={() => handleDecide('apply')}>
+            {decide.isPending ? 'Working…' : 'Apply'}
+          </Button>
+        </div>
+      )}
+    </li>
+  )
+}
