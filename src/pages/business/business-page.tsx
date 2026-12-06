@@ -1,7 +1,10 @@
+import { BookingSettingsList } from '@/features/bookings'
 import { BusinessModuleList, BusinessTypeForm, can, TeamList, useCurrentTenant } from '@/features/tenants'
 
 export function BusinessPage() {
   const tenant = useCurrentTenant()
+  // The backend answers booking settings only while the business takes appointments or orders
+  const takesBookings = tenant?.modules.some((module) => module === 'APPOINTMENTS' || module === 'ORDERS')
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 p-6">
@@ -18,6 +21,12 @@ export function BusinessPage() {
           <h2>Type</h2>
           <BusinessTypeForm />
         </section>
+        {takesBookings && (
+          <section className="flex min-w-0 flex-col gap-3 md:col-span-2">
+            <h2>Bookings</h2>
+            <BookingSettingsList />
+          </section>
+        )}
         {can(tenant, 'MANAGE_TEAM') && (
           <section className="flex min-w-0 flex-col gap-3">
             <h2>Team</h2>
