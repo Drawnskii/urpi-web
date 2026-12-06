@@ -91,7 +91,7 @@ export interface KnowledgeDocument {
   chunks_pending_embedding: number // > 0: search is catching up with the last edits
 }
 
-export type SourceStatus = 'PENDING' | 'EXTRACTING' | 'EXTRACTED' | 'FAILED'
+type SourceStatus = 'PENDING' | 'EXTRACTING' | 'EXTRACTED' | 'FAILED'
 
 // Mirrors KnowledgeSourceOut: an upload or a text, with where its reading stands
 export interface KnowledgeSource {
@@ -108,7 +108,7 @@ export interface KnowledgeSource {
   updated_at: string
 }
 
-export type ChangeOp = 'CREATE' | 'UPDATE' | 'DELETE'
+type ChangeOp = 'CREATE' | 'UPDATE' | 'DELETE'
 
 // What a change set says about one item. An UPDATE names the item by id and carries only the fields it sets: `fields`
 // says which, so that a field cleared to null can be told from one left alone

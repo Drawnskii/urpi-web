@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest'
+
+import { reviewOf } from '@/features/knowledge/model/change-set'
+import { formatMoney } from '@/shared/lib'
+import type { CatalogItem, KnowledgeDocument, ProposedChanges } from '@/features/knowledge/model/knowledge'
+
+const cake: CatalogItem = {
+  id: 'i1',
+  type: 'PRODUCT',
+  name: 'Torta de chocolate',
+  category: null,
+  description: null,
+  price: '18.00',
+  currency: 'USD',
+  unit: null,
+  duration_minutes: null,
+  stock: 3,
+  is_available: true,
+  attributes: {},
+  updated_at: '2026-12-05T10:00:00Z',
+}
+const alfajores: CatalogItem = { ...cake, id: 'i2', name: 'Alfajores', price: '6.50', stock: null }
+
+const document: KnowledgeDocument = {
+  profile: { description: 'Panadería', city: null } as KnowledgeDocument['profile'],
+  weekly_hours: [
+    { day: 1, start: '09:00:00', end: '13:00:00' },
+    { day: 2, start: '09:00:00', end: '13:00:00' },
+  ],
+  products: [cake, alfajores],
+  services: [],
+  entries: [{ id: 'e1', kind: 'FAQ', topic: 'Delivery', content: 'Sí', position: 0, updated_at: '2026-12-05T10:00:00Z' }],
+  pending_change_sets: 1,
+  chunks_pending_embedding: 0,
+}
+
+const usd = (amount: string) => formatMoney(amount, 'USD') // as the viewer's locale writes it
+
+function review(changes: Partial<ProposedChanges>) {
+  return reviewOf({ changes: { profile: {}, weekly_hours: null, items: [], entries: [], ...changes } }, document)
+}
+
+describe('reviewOf', () => {
+  it('shows a price change against the price now, and a removal by the name it had', () => {
+    const { items } = review({
+      items: [
+        { op: 'UPDATE', item_id: 'i1', fields: ['price'], price: '20.00', currency: null },
+        { op: 'DELETE', item_id: 'i2', fields: [], name: 'Alfajores' },
+      ],
+    })
+
+    expect(items).toEqual([
+      { op: 'CHANGE', title: 'Torta de chocolate', details: [{ label: 'Price', before: usd('18.00'), after: usd('20.00') }] },
+      { op: 'REMOVE', title: 'Alfajores', details: [] },
+    ])
+  })
+
+  it('shows what an item that is new would have, and leaves out what it leaves empty', () => {
+    const { items } = review({
+      items: [{ op: 'CREATE', type: 'SERVICE', fields: [], name: 'Corte', price: '10.00', currency: 'USD', duration_minutes: 45, stock: null }],
+    })
+
+    expect(items).toEqual([
+      {
+        op: 'NEW',
+        title: 'Service: Corte',
+        details: [
+          { label: 'Price', after: usd('10.00') },
+          { label: 'Length', after: '45 min' },
+        ],
+      },
+    ])
+  })
+
+  it('tells a field cleared from one left alone', () => {
+    const { items } = review({ items: [{ op: 'UPDATE', item_id: 'i1', fields: ['price', 'stock'], price: null, currency: null, stock: null }] })
+
+    expect(items[0].details).toEqual([
+      { label: 'Price', before: usd('18.00'), after: 'On request' },
+      { label: 'In stock', before: '3', after: 'Not counted' },
+    ])
+  })
+
+  it('names an item or an entry that is gone instead of failing', () => {
+    const { items, entries } = review({
+      items: [{ op: 'UPDATE', item_id: 'zzz', fields: ['price'], price: '1.00' }],
+      entries: [{ op: 'DELETE', entry_id: 'zzz' }],
+    })
+
+    expect(items[0].title).toBe('An item that is no longer there')
+    expect(entries[0]).toEqual({ op: 'REMOVE', title: '', details: [] })
+  })
+
+  it('shows a profile field against what it holds, and one emptied as none', () => {
+    const { profile } = review({ profile: { description: 'Panadería artesanal', city: 'Quito', address: null } })
+
+    expect(profile.map((row) => row.details[0])).toEqual([
+      { label: 'About the business', before: 'Panadería', after: 'Panadería artesanal' },
+      { label: 'Address', before: 'None', after: 'None' },
+      { label: 'City', before: 'None', after: 'Quito' },
+    ])
+  })
+
+  it('shows only the days whose hours change, and nothing when the week stays', () => {
+    const { hours } = review({
+      weekly_hours: [
+        { day: 1, start: '09:00', end: '13:00' },
+        { day: 2, start: '10:00', end: '14:00' },
+        { day: 3, start: '09:00', end: '13:00' },
+      ],
+    })
+
+    expect(hours).toEqual([
+      {
+        op: 'CHANGE',
+        title: 'The week',
+        details: [
+          { label: 'Tuesday', before: '09:00–13:00', after: '10:00–14:00' },
+          { label: 'Wednesday', before: 'Closed', after: '09:00–13:00' },
+        ],
+      },
+    ])
+    expect(review({ weekly_hours: [{ day: 1, start: '09:00', end: '13:00' }, { day: 2, start: '09:00', end: '13:00' }] }).hours).toEqual([])
+    expect(review({}).hours).toEqual([])
+  })
+
+  it('shows an entry’s new answer against the one it has', () => {
+    const { entries } = review({
+      entries: [
+        { op: 'UPDATE', entry_id: 'e1', content: 'Sólo en el norte' },
+        { op: 'CREATE', kind: 'POLICY', topic: 'Refunds', content: 'Within 7 days' },
+      ],
+    })
+
+    expect(entries).toEqual([
+      { op: 'CHANGE', title: 'Delivery', details: [{ label: 'Answer', before: 'Sí', after: 'Sólo en el norte' }] },
+      {
+        op: 'NEW',
+        title: 'Refunds',
+        details: [
+          { label: 'Kind', after: 'Policy' },
+          { label: 'Answer', after: 'Within 7 days' },
+        ],
+      },
+    ])
+  })
+})
