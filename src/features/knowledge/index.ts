@@ -1,5 +1,6 @@
 export { knowledgeQueries } from './api/knowledge-queries'
 export { CatalogSection } from './components/catalog-section'
 export { EntriesSection } from './components/entries-section'
+export { HoursSection } from './components/hours-section'
 export { ProfileSection } from './components/profile-section'
 export { SearchUpdatingBadge } from './components/search-updating-badge'
