@@ -1,0 +1,168 @@
+import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
+import { MessageSquareIcon, PencilIcon } from 'lucide-react'
+import { toast } from 'sonner'
+
+import { Badge } from '@/shared/components/ui/badge'
+import { Button } from '@/shared/components/ui/button'
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
+import { formatDateTime } from '@/shared/lib'
+
+import { useLeaveWaitlist } from '../api/classes-mutations'
+import { classesQueries } from '../api/classes-queries'
+import {
+  clientLabel,
+  slotTimeLabel,
+  WAITLIST_STATUS_LABELS,
+  type Enrollment,
+  type Roster,
+  type Timetable,
+  type TimetableSlot,
+  type WaitlistEntry,
+} from '../model/classes'
+import { classTypeName } from '../model/timetable-week'
+import { EnrollmentBadges } from './enrollment-badges'
+import { SeatsMeter } from './seats-meter'
+
+const dayFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeZone: 'UTC' })
+
+interface RosterDrawerProps {
+  slot: TimetableSlot
+  day: string
+  timetable: Timetable
+  canManage: boolean // may change the slot
+  onOpenEnrollment: (enrollment: Enrollment) => void
+  onEdit: (slot: TimetableSlot) => void
+  onClose: () => void
+}
+
+// One class on one day beside the grid: its seats, who comes (and what each has paid), and who waits for a seat. A
+// seat that freed is held for the first in line: the members tell them in their chat
+export function RosterDrawer({ slot, day, timetable, canManage, onOpenEnrollment, onEdit, onClose }: RosterDrawerProps) {
+  const { data: roster, isPending, isError } = useQuery(classesQueries.roster(slot.id, day))
+  const name = classTypeName(timetable, slot.class_type_id)
+
+  return (
+    <Sheet open onOpenChange={(open) => !open && onClose()}>
+      <SheetContent className="data-[side=right]:sm:max-w-md">
+        <SheetHeader>
+          <SheetTitle>
+            {name}
+            {slot.level && ` · ${slot.level}`}
+          </SheetTitle>
+          <SheetDescription>
+            <time dateTime={day}>{dayFormat.format(new Date(`${day}T00:00:00Z`))}</time>, {slotTimeLabel(slot)}
+            {slot.teacher && ` · ${slot.teacher}`}
+            {slot.room && ` · ${slot.room}`}
+          </SheetDescription>
+        </SheetHeader>
+        <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pb-6">
+          {isPending && <p className="text-body-sm text-muted-foreground">Loading…</p>}
+          {isError && (
+            <p role="alert" className="text-body-sm text-destructive">
+              The roster could not be loaded.
+            </p>
+          )}
+          {roster && <RosterBody roster={roster} slot={slot} onOpenEnrollment={onOpenEnrollment} />}
+          {canManage && (
+            <Button variant="outline" className="self-start" onClick={() => onEdit(slot)}>
+              <PencilIcon aria-hidden="true" />
+              Edit this class
+            </Button>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
+  )
+}
+
+interface RosterBodyProps {
+  roster: Roster
+  slot: TimetableSlot
+  onOpenEnrollment: (enrollment: Enrollment) => void
+}
+
+function RosterBody({ roster, slot, onOpenEnrollment }: RosterBodyProps) {
+  return (
+    <>
+      {roster.is_closed && (
+        <p className="rounded-md bg-muted p-3 text-body-sm">The business is closed that day: there is no class.</p>
+      )}
+      <SeatsMeter taken={roster.taken} capacity={slot.capacity} />
+      <section className="flex flex-col gap-2">
+        <h3 className="text-h4">Who comes</h3>
+        {roster.enrollments.length === 0 ? (
+          <p className="text-body-sm text-muted-foreground">Nobody has a seat in this class that day.</p>
+        ) : (
+          <ul className="flex flex-col gap-1">
+            {roster.enrollments.map((enrollment) => (
+              <li key={enrollment.id}>
+                <button
+                  type="button"
+                  onClick={() => onOpenEnrollment(enrollment)}
+                  className="flex w-full flex-col gap-1 rounded-lg p-2 text-left outline-hidden hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="min-w-0 truncate font-medium">{clientLabel(enrollment)}</span>
+                    {enrollment.seats > 1 && <span className="text-body-sm tabular-nums">{enrollment.seats} seats</span>}
+                  </span>
+                  <span className="text-body-sm text-muted-foreground">{enrollment.plan_name}</span>
+                  <EnrollmentBadges enrollment={enrollment} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      <section className="flex flex-col gap-2">
+        <h3 className="text-h4">In line for a seat</h3>
+        {roster.waiting.length === 0 ? (
+          <p className="text-body-sm text-muted-foreground">Nobody is waiting.</p>
+        ) : (
+          <ol className="flex flex-col gap-2">
+            {roster.waiting.map((entry) => (
+              <WaitingEntry key={entry.id} entry={entry} />
+            ))}
+          </ol>
+        )}
+      </section>
+    </>
+  )
+}
+
+function WaitingEntry({ entry }: { entry: WaitlistEntry }) {
+  const leave = useLeaveWaitlist()
+  const isOffered = entry.status === 'OFFERED'
+
+  return (
+    <li className="flex flex-col gap-1.5 rounded-lg border p-2">
+      <div className="flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate font-medium">{clientLabel(entry)}</span>
+        <Badge variant={isOffered ? 'default' : 'secondary'}>{WAITLIST_STATUS_LABELS[entry.status]}</Badge>
+      </div>
+      {isOffered && entry.offered_until && (
+        <p className="text-body-sm">
+          A seat is held for them until {formatDateTime(entry.offered_until)}: tell them in the chat.
+        </p>
+      )}
+      <div className="flex flex-wrap gap-2">
+        {entry.chat_id && (
+          <Button asChild variant="outline" size="sm">
+            <Link to="/chats/$chatId" params={{ chatId: entry.chat_id }}>
+              <MessageSquareIcon aria-hidden="true" />
+              Open the chat
+            </Link>
+          </Button>
+        )}
+        <Button
+          variant="ghost"
+          size="sm"
+          disabled={leave.isPending}
+          onClick={() => leave.mutate(entry.id, { onError: (error) => toast.error(error.message) })}
+        >
+          Take out of the line
+        </Button>
+      </div>
+    </li>
+  )
+}
