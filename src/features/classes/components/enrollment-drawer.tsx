@@ -202,9 +202,11 @@ function Classes({ enrollment, timetable }: { enrollment: Enrollment; timetable:
   return (
     <section className="flex flex-col gap-2">
       <h3 className="text-h4">{isFixed ? 'Classes, every week' : 'Classes booked'}</h3>
-      {!isFixed && enrollment.hours_left !== null && (
+      {!isFixed && (enrollment.classes_left !== null || enrollment.hours_left !== null) && (
         <p className="text-body-sm text-muted-foreground">
-          {Number(enrollment.hours_used)} hours used, {Number(enrollment.hours_left)} left.
+          {enrollment.classes_left !== null && `${enrollment.classes_left} classes left. `}
+          {enrollment.hours_left !== null &&
+            `${Number(enrollment.hours_used)} hours used, ${Number(enrollment.hours_left)} left.`}
         </p>
       )}
       {holds.length === 0 ? (

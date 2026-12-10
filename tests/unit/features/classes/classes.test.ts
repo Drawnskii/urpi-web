@@ -28,6 +28,7 @@ function plan(extra: Partial<Plan> = {}): Plan {
     deposit: null,
     total: '45.00',
     slots_per_week: 2,
+    classes_per_period: null,
     hours_per_period: null,
     max_hours_per_day: null,
     class_type_ids: [],
@@ -78,6 +79,7 @@ describe('what a plan allows', () => {
 
     expect(planRules(pack)).toBe('10 hours in all, at most 1.5 hours a day')
     expect(planRules(plan({ kind: 'FLEXIBLE', slots_per_week: 2 }))).toBe('2 classes a week')
+    expect(planRules(plan({ kind: 'FLEXIBLE', slots_per_week: null, classes_per_period: 8 }))).toBe('8 classes in all')
   })
 
   it('names the period a payment covers', () => {

@@ -64,6 +64,7 @@ export interface Plan {
   deposit: string | null
   total: string // the price and the materials: what a period costs
   slots_per_week: number | null
+  classes_per_period: number | null // a pack of classes, like 8 a month
   hours_per_period: string | null
   max_hours_per_day: string | null
   class_type_ids: string[] // empty: any class type
@@ -108,6 +109,7 @@ export interface Enrollment {
   holds: Hold[]
   hours_used: string
   hours_left: string | null // none: the plan doesn't count hours
+  classes_left: number | null // none: the plan doesn't count classes in all
   created_at: string
 }
 
@@ -171,6 +173,7 @@ export interface PlanInput {
   materials_fee: string | null
   deposit: string | null
   slots_per_week: number | null
+  classes_per_period: number | null
   hours_per_period: string | null
   max_hours_per_day: string | null
   class_type_ids: string[]
@@ -269,6 +272,7 @@ export function planRules(plan: Plan) {
     parts.push(`Up to ${plan.slots_per_week} weekly ${classes}, each held for the whole period`)
   } else {
     if (plan.slots_per_week) parts.push(`${plan.slots_per_week} classes a week`)
+    if (plan.classes_per_period) parts.push(`${plan.classes_per_period} classes in all`)
     if (plan.hours_per_period) parts.push(`${Number(plan.hours_per_period)} hours in all`)
   }
   if (plan.max_hours_per_day) parts.push(`at most ${Number(plan.max_hours_per_day)} hours a day`)

@@ -26,7 +26,7 @@ import {
   type PlanPeriod,
 } from '../model/classes'
 
-type Field = 'name' | 'price' | 'currency' | 'period_days' | 'slots_per_week' | 'hours_per_period'
+type Field = 'name' | 'price' | 'currency' | 'period_days' | 'slots_per_week' | 'classes_per_period' | 'hours_per_period'
 type FieldErrors = Partial<Record<Field | 'materials_fee' | 'deposit' | 'max_hours_per_day', string>>
 
 const MONEY = /^\d+(\.\d{1,2})?$/
@@ -55,6 +55,7 @@ export function PlanDialog({ classTypes, plan, onClose }: PlanDialogProps) {
   const [materialsFee, setMaterialsFee] = useState(plan?.materials_fee ?? '')
   const [deposit, setDeposit] = useState(plan?.deposit ?? '')
   const [slotsPerWeek, setSlotsPerWeek] = useState(String(plan?.slots_per_week ?? (plan ? '' : 2)))
+  const [classesPerPeriod, setClassesPerPeriod] = useState(String(plan?.classes_per_period ?? ''))
   const [hoursPerPeriod, setHoursPerPeriod] = useState(plan?.hours_per_period ?? '')
   const [maxHoursPerDay, setMaxHoursPerDay] = useState(plan?.max_hours_per_day ?? '')
   const [typeIds, setTypeIds] = useState(plan?.class_type_ids ?? [])
@@ -78,10 +79,13 @@ export function PlanDialog({ classTypes, plan, onClose }: PlanDialogProps) {
       found.slots_per_week = 'From 1 to 14 classes'
     }
     if (isFixed && !slotsPerWeek.trim()) found.slots_per_week = 'How many weekly classes the client picks'
+    if (classesPerPeriod.trim() && !(Number(classesPerPeriod) >= 1 && Number(classesPerPeriod) <= 100)) {
+      found.classes_per_period = 'From 1 to 100 classes'
+    }
     if (hoursPerPeriod.trim() && !HOURS.test(amount(hoursPerPeriod))) found.hours_per_period = 'Hours, like 10 or 7.5'
     if (maxHoursPerDay.trim() && !HOURS.test(amount(maxHoursPerDay))) found.max_hours_per_day = 'Hours, like 2 or 1.5'
-    if (!isFixed && !slotsPerWeek.trim() && !hoursPerPeriod.trim()) {
-      found.slots_per_week = 'Limit the classes a week, the hours, or both'
+    if (!isFixed && !slotsPerWeek.trim() && !classesPerPeriod.trim() && !hoursPerPeriod.trim()) {
+      found.slots_per_week = 'Limit the classes a week, the classes or the hours of the period'
     }
     setErrors(found)
     setFormError(undefined)
@@ -97,6 +101,7 @@ export function PlanDialog({ classTypes, plan, onClose }: PlanDialogProps) {
       materials_fee: materialsFee.trim() ? amount(materialsFee) : null,
       deposit: deposit.trim() ? amount(deposit) : null,
       slots_per_week: slotsPerWeek.trim() ? Number(slotsPerWeek) : null,
+      classes_per_period: !isFixed && classesPerPeriod.trim() ? Number(classesPerPeriod) : null,
       hours_per_period: !isFixed && hoursPerPeriod.trim() ? amount(hoursPerPeriod) : null,
       max_hours_per_day: maxHoursPerDay.trim() ? amount(maxHoursPerDay) : null,
       class_type_ids: typeIds,
@@ -221,6 +226,18 @@ export function PlanDialog({ classTypes, plan, onClose }: PlanDialogProps) {
               onChange={(event) => setSlotsPerWeek(event.target.value)}
             />
           </FormField>
+          {!isFixed && (
+            <FormField id={`${id}-classes`} label="Classes in all (optional)" error={errors.classes_per_period}>
+              <Input
+                id={`${id}-classes`}
+                type="number"
+                min={1}
+                max={100}
+                value={classesPerPeriod}
+                onChange={(event) => setClassesPerPeriod(event.target.value)}
+              />
+            </FormField>
+          )}
           {!isFixed && (
             <FormField id={`${id}-hours`} label="Hours in all (optional)" error={errors.hours_per_period}>
               <Input
