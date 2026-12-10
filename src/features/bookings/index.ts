@@ -23,9 +23,14 @@ export {
   type OrdersSearch,
 } from './model/order-filters'
 export {
+  addDays,
+  isRealDay,
   parseAppointmentsSearch,
+  rangeLabel,
   resolveCalendar,
+  stepDay,
   todayIn,
+  visibleRange,
   type AppointmentsSearch,
 } from './model/appointment-calendar'
 

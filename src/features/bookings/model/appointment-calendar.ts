@@ -36,7 +36,7 @@ function fromDays(days: number) {
   return new Date(days * DAY_MS).toISOString().slice(0, 10)
 }
 
-function isRealDay(value: string) {
+export function isRealDay(value: string) {
   return DAY.test(value) && fromDays(toDays(value)) === value
 }
 
