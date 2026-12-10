@@ -3,10 +3,10 @@ import { useId, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { toast } from 'sonner'
 
 import { fieldErrorsFrom, isApiError } from '@/shared/api'
+import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { Textarea } from '@/shared/components/ui/textarea'
 import { cn } from '@/shared/lib/utils'
 
@@ -130,33 +130,5 @@ export function AgentPersonaForm() {
         {change.isPending ? 'Saving…' : 'Save'}
       </Button>
     </form>
-  )
-}
-
-interface LabelledSelectProps<Value extends string> {
-  id: string
-  label: string
-  value: Value
-  options: Record<Value, string> // the labels, in the order they're offered
-  onChange: (value: Value) => void
-}
-
-function LabelledSelect<Value extends string>({ id, label, value, options, onChange }: LabelledSelectProps<Value>) {
-  return (
-    <div className="flex flex-col gap-1">
-      <Label htmlFor={id}>{label}</Label>
-      <Select value={value} onValueChange={(picked) => onChange(picked as Value)}>
-        <SelectTrigger id={id} className="w-48">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          {Object.entries<string>(options).map(([option, text]) => (
-            <SelectItem key={option} value={option}>
-              {text}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </div>
   )
 }
