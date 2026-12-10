@@ -45,6 +45,7 @@ export interface TimetableSlot extends Slot {
 
 // Mirrors TimetableOut
 export interface Timetable {
+  timezone: string // IANA: the days and the times are in it
   class_types: ClassType[]
   slots: TimetableSlot[]
 }

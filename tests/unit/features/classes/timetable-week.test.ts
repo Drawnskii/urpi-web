@@ -29,6 +29,7 @@ function slot(id: string, start: string, days: [string, number][], extra: Partia
 }
 
 const TIMETABLE: Timetable = {
+  timezone: 'America/Guayaquil',
   class_types: [
     { id: 't1', name: 'Bachata', description: null, is_active: true },
     { id: 't2', name: 'Salsa', description: null, is_active: false },

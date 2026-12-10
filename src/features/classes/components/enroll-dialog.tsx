@@ -1,0 +1,232 @@
+import { PlusIcon } from 'lucide-react'
+import { useId, useState } from 'react'
+import { toast } from 'sonner'
+
+import { ClientPicker, NewClientForm, type Client } from '@/features/clients'
+import { DialogView } from '@/shared/components/dialog-view'
+import { FormField } from '@/shared/components/form-field'
+import { LabelledSelect } from '@/shared/components/labelled-select'
+import { Button } from '@/shared/components/ui/button'
+import { Checkbox } from '@/shared/components/ui/checkbox'
+import { Dialog, DialogContent, DialogTrigger } from '@/shared/components/ui/dialog'
+import { Input } from '@/shared/components/ui/input'
+import { Label } from '@/shared/components/ui/label'
+import { Textarea } from '@/shared/components/ui/textarea'
+import { formatMoney } from '@/shared/lib'
+
+import { useEnrollClient } from '../api/classes-mutations'
+import {
+  CLASS_TEXT_MAX_LENGTH,
+  MAX_SEATS_PER_ENROLLMENT,
+  planRules,
+  slotTimeLabel,
+  weekdayLabel,
+  type Enrollment,
+  type Plan,
+  type Timetable,
+} from '../model/classes'
+import { classTypeName } from '../model/timetable-week'
+
+interface EnrollDialogProps {
+  plans: Plan[]
+  timetable: Timetable
+  today: string // in the business's zone
+  onEnrolled: (enrollment: Enrollment) => void
+}
+
+// "Enroll a client": a member enrolls a client by hand (a call, a walk-in) in a plan for a period. The same rules as the
+// assistant's: the seats are held until the enrollment is confirmed, a full class is refused naming it and its day
+export function EnrollDialog({ plans, timetable, today, onEnrolled }: EnrollDialogProps) {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+      <DialogTrigger asChild>
+        <Button>
+          <PlusIcon aria-hidden="true" />
+          Enroll a client
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        {/* Its own state is thrown away with the dialog's content: the next one starts empty */}
+        <EnrollView
+          plans={plans}
+          timetable={timetable}
+          today={today}
+          onClose={() => setIsOpen(false)}
+          onEnrolled={(enrollment) => {
+            setIsOpen(false)
+            toast.success('Client enrolled: their seats are held')
+            onEnrolled(enrollment)
+          }}
+        />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+interface EnrollViewProps extends EnrollDialogProps {
+  onClose: () => void
+}
+
+function EnrollView({ plans, timetable, today, onClose, onEnrolled }: EnrollViewProps) {
+  const id = useId()
+  const onSale = plans.filter((plan) => plan.is_active)
+  const [picked, setPicked] = useState<Client | null>(null)
+  const [isAddingClient, setIsAddingClient] = useState(false) // the dialog shows the prospect's form in its place
+  const [planId, setPlanId] = useState(onSale[0]?.id ?? '')
+  const [slotIds, setSlotIds] = useState<string[]>([])
+  const [periodDay, setPeriodDay] = useState(today)
+  const [seats, setSeats] = useState('1')
+  const [names, setNames] = useState('')
+  const [notes, setNotes] = useState('')
+  const [formError, setFormError] = useState<string>()
+  const enroll = useEnrollClient()
+  const plan = onSale.find((each) => each.id === planId)
+  const slots = timetable.slots.filter(
+    (slot) => slot.is_active && (!plan || plan.class_type_ids.length === 0 || plan.class_type_ids.includes(slot.class_type_id)),
+  )
+  const planOptions = Object.fromEntries(onSale.map((each) => [each.id, each.name]))
+
+  function handleSubmit() {
+    const count = Number(seats)
+    if (!picked) return setFormError('Choose who is enrolling')
+    if (!plan) return setFormError('Choose a plan')
+    if (plan.kind === 'FIXED_SLOTS' && slotIds.length === 0) return setFormError('Pick the weekly classes')
+    if (!Number.isInteger(count) || count < 1 || count > MAX_SEATS_PER_ENROLLMENT) {
+      return setFormError(`From 1 to ${MAX_SEATS_PER_ENROLLMENT} seats`)
+    }
+    setFormError(undefined)
+    enroll.mutate(
+      {
+        client_id: picked.id,
+        plan_id: plan.id,
+        slot_ids: plan.kind === 'FIXED_SLOTS' ? slotIds : [],
+        period_day: periodDay || null,
+        seats: count,
+        attendees: names.split('\n').map((name) => name.trim()).filter(Boolean),
+        notes: notes.trim() || null,
+      },
+      { onSuccess: onEnrolled, onError: (error) => setFormError(error.message) },
+    )
+  }
+
+  if (isAddingClient) {
+    return (
+      <NewClientForm
+        onBack={() => setIsAddingClient(false)}
+        onCancel={() => setIsAddingClient(false)}
+        onAdded={(client) => {
+          setPicked(client)
+          setIsAddingClient(false)
+        }}
+      />
+    )
+  }
+
+  return (
+    <DialogView
+      title="Enroll a client"
+      description="In a plan, for a week, a month or some days. Their seats are held until you confirm the enrollment."
+      onCancel={onClose}
+      error={formError}
+      submit={{ label: 'Enroll', pendingLabel: 'Enrolling…', isPending: enroll.isPending, onSubmit: handleSubmit }}
+    >
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor={`${id}-client`}>Client</Label>
+        <ClientPicker
+          id={`${id}-client`}
+          value={picked}
+          onChange={setPicked}
+          onAddProspect={() => setIsAddingClient(true)}
+        />
+      </div>
+      {onSale.length === 0 ? (
+        <p className="text-body-sm text-muted-foreground">There are no plans on sale yet: add one first.</p>
+      ) : (
+        <LabelledSelect
+          id={`${id}-plan`}
+          label="Plan"
+          value={planId}
+          options={planOptions}
+          onChange={(next) => {
+            setPlanId(next)
+            setSlotIds([])
+          }}
+          className="w-full"
+        />
+      )}
+      {plan && (
+        <p className="-mt-2 text-body-sm text-muted-foreground">
+          {formatMoney(plan.total, plan.currency)}. {planRules(plan)}.
+        </p>
+      )}
+      {plan?.kind === 'FIXED_SLOTS' && (
+        <fieldset className="flex flex-col gap-2">
+          <legend className="text-sm font-medium">Weekly classes</legend>
+          {slots.length === 0 && <p className="text-body-sm text-muted-foreground">The timetable has no classes yet.</p>}
+          {slots.map((slot) => (
+            <div key={slot.id} className="flex items-center gap-2">
+              <Checkbox
+                id={`${id}-slot-${slot.id}`}
+                checked={slotIds.includes(slot.id)}
+                onCheckedChange={(checked) =>
+                  setSlotIds(checked ? [...slotIds, slot.id] : slotIds.filter((each) => each !== slot.id))
+                }
+              />
+              <Label htmlFor={`${id}-slot-${slot.id}`}>
+                {weekdayLabel(slot.weekday)} {slotTimeLabel(slot)} · {classTypeName(timetable, slot.class_type_id)}
+                {slot.level && ` (${slot.level})`}
+              </Label>
+            </div>
+          ))}
+        </fieldset>
+      )}
+      <FormField
+        id={`${id}-period`}
+        label="A day of the period"
+        hint="The week or the month it falls in is what they pay for."
+      >
+        <Input
+          id={`${id}-period`}
+          type="date"
+          value={periodDay}
+          min={today}
+          aria-describedby={`${id}-period-note`}
+          onChange={(event) => setPeriodDay(event.target.value)}
+        />
+      </FormField>
+      <FormField id={`${id}-seats`} label="Seats" hint="The client and who comes with them.">
+        <Input
+          id={`${id}-seats`}
+          type="number"
+          min={1}
+          max={MAX_SEATS_PER_ENROLLMENT}
+          value={seats}
+          aria-describedby={`${id}-seats-note`}
+          onChange={(event) => setSeats(event.target.value)}
+        />
+      </FormField>
+      {Number(seats) > 1 && (
+        <FormField id={`${id}-names`} label="Names (optional)" hint="One per line.">
+          <Textarea
+            id={`${id}-names`}
+            rows={3}
+            value={names}
+            aria-describedby={`${id}-names-note`}
+            onChange={(event) => setNames(event.target.value)}
+          />
+        </FormField>
+      )}
+      <FormField id={`${id}-notes`} label="Notes (optional)" hint="Allergies, what to bring.">
+        <Textarea
+          id={`${id}-notes`}
+          value={notes}
+          maxLength={CLASS_TEXT_MAX_LENGTH}
+          aria-describedby={`${id}-notes-note`}
+          onChange={(event) => setNotes(event.target.value)}
+        />
+      </FormField>
+    </DialogView>
+  )
+}
