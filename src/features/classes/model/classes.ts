@@ -284,11 +284,6 @@ export function periodLabel(plan: Pick<Plan, 'period' | 'period_days'>) {
   return plan.period === 'WEEK' ? 'a week' : 'a month'
 }
 
-// Whether the enrollment still holds its seats (the backend frees them once it is cancelled)
-export function holdsSeats(enrollment: Pick<Enrollment, 'status'>) {
-  return enrollment.status !== 'CANCELLED'
-}
-
 // What the client still owes
 export function amountDue(enrollment: Pick<Enrollment, 'total' | 'amount_paid' | 'payment_status'>) {
   if (enrollment.payment_status === 'REFUNDED') return Number(enrollment.total)
