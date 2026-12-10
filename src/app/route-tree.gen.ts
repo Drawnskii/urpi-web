@@ -16,6 +16,7 @@ import { Route as AppAgentRouteImport } from './routes/_app.agent'
 import { Route as AppAppointmentsRouteImport } from './routes/_app.appointments'
 import { Route as AppBusinessRouteImport } from './routes/_app.business'
 import { Route as AppChatsRouteImport } from './routes/_app.chats'
+import { Route as AppClassesRouteImport } from './routes/_app.classes'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppDealsRouteImport } from './routes/_app.deals'
 import { Route as AppKnowledgeRouteImport } from './routes/_app.knowledge'
@@ -62,6 +63,11 @@ const AppBusinessRoute = AppBusinessRouteImport.update({
 const AppChatsRoute = AppChatsRouteImport.update({
   id: '/chats',
   path: '/chats',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClassesRoute = AppClassesRouteImport.update({
+  id: '/classes',
+  path: '/classes',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
@@ -142,6 +148,7 @@ export interface FileRoutesByFullPath {
   '/appointments': typeof AppAppointmentsRoute
   '/business': typeof AppBusinessRoute
   '/chats': typeof AppChatsRouteWithChildren
+  '/classes': typeof AppClassesRoute
   '/dashboard': typeof AppDashboardRoute
   '/deals': typeof AppDealsRoute
   '/knowledge': typeof AppKnowledgeRoute
@@ -163,6 +170,7 @@ export interface FileRoutesByTo {
   '/appointments': typeof AppAppointmentsRoute
   '/business': typeof AppBusinessRoute
   '/chats': typeof AppChatsRouteWithChildren
+  '/classes': typeof AppClassesRoute
   '/dashboard': typeof AppDashboardRoute
   '/deals': typeof AppDealsRoute
   '/knowledge': typeof AppKnowledgeRoute
@@ -186,6 +194,7 @@ export interface FileRoutesById {
   '/_app/appointments': typeof AppAppointmentsRoute
   '/_app/business': typeof AppBusinessRoute
   '/_app/chats': typeof AppChatsRouteWithChildren
+  '/_app/classes': typeof AppClassesRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/deals': typeof AppDealsRoute
   '/_app/knowledge': typeof AppKnowledgeRoute
@@ -210,6 +219,7 @@ export interface FileRouteTypes {
     | '/appointments'
     | '/business'
     | '/chats'
+    | '/classes'
     | '/dashboard'
     | '/deals'
     | '/knowledge'
@@ -231,6 +241,7 @@ export interface FileRouteTypes {
     | '/appointments'
     | '/business'
     | '/chats'
+    | '/classes'
     | '/dashboard'
     | '/deals'
     | '/knowledge'
@@ -253,6 +264,7 @@ export interface FileRouteTypes {
     | '/_app/appointments'
     | '/_app/business'
     | '/_app/chats'
+    | '/_app/classes'
     | '/_app/dashboard'
     | '/_app/deals'
     | '/_app/knowledge'
@@ -324,6 +336,13 @@ declare module '@tanstack/react-router' {
       path: '/chats'
       fullPath: '/chats'
       preLoaderRoute: typeof AppChatsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/classes': {
+      id: '/_app/classes'
+      path: '/classes'
+      fullPath: '/classes'
+      preLoaderRoute: typeof AppClassesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/dashboard': {
@@ -444,6 +463,7 @@ interface AppRouteChildren {
   AppAppointmentsRoute: typeof AppAppointmentsRoute
   AppBusinessRoute: typeof AppBusinessRoute
   AppChatsRoute: typeof AppChatsRouteWithChildren
+  AppClassesRoute: typeof AppClassesRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppDealsRoute: typeof AppDealsRoute
   AppKnowledgeRoute: typeof AppKnowledgeRoute
@@ -463,6 +483,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppAppointmentsRoute: AppAppointmentsRoute,
   AppBusinessRoute: AppBusinessRoute,
   AppChatsRoute: AppChatsRouteWithChildren,
+  AppClassesRoute: AppClassesRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppDealsRoute: AppDealsRoute,
   AppKnowledgeRoute: AppKnowledgeRoute,

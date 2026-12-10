@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 
 import { ClientAppointments, ClientOrders } from '@/features/bookings'
 import { ClientChats } from '@/features/chats'
+import { ClientEnrollments } from '@/features/classes'
 import { ClientHeader, ClientProfileEditor, clientQueries } from '@/features/clients'
 import { ClientDeals } from '@/features/deals'
 import { useCurrentTenant } from '@/features/tenants'
@@ -59,6 +60,11 @@ export function ClientPage() {
           {modules.includes('APPOINTMENTS') && (
             <Section title="Appointments">
               <ClientAppointments clientId={client.id} />
+            </Section>
+          )}
+          {modules.includes('CLASSES') && (
+            <Section title="Classes">
+              <ClientEnrollments clientId={client.id} />
             </Section>
           )}
         </div>

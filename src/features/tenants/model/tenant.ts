@@ -62,6 +62,7 @@ const PAGE_PERMISSIONS: Partial<Record<string, Permission>> = {
 // The pages of one module: they open only while the business has it on (the backend says 403 otherwise)
 const PAGE_MODULES: Partial<Record<string, BusinessModule>> = {
   '/appointments': 'APPOINTMENTS',
+  '/classes': 'CLASSES',
   '/orders': 'ORDERS',
 }
 
