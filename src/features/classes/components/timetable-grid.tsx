@@ -19,7 +19,7 @@ interface TimetableGridProps {
 export function TimetableGrid({ timetable, days, today, onOpen }: TimetableGridProps) {
   const cells = cellsByDay(timetable, days)
   return (
-    <div className="grid gap-3 md:grid-cols-7">
+    <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-7">
       {days.map((day) => {
         const classes = cells.get(day) ?? []
         const date = new Date(`${day}T00:00:00Z`)
