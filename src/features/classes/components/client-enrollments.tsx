@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { formatShortDate } from '@/shared/lib'
-
 import { classesQueries } from '../api/classes-queries'
+import { dayLabel } from '../model/classes'
 import { EnrollmentBadges } from './enrollment-badges'
 
 interface ClientEnrollmentsProps {
@@ -29,8 +28,7 @@ export function ClientEnrollments({ clientId }: ClientEnrollmentsProps) {
         <li key={enrollment.id} className="flex flex-col gap-1 p-2">
           <span className="font-medium">{enrollment.plan_name}</span>
           <span className="text-body-sm text-muted-foreground">
-            {formatShortDate(`${enrollment.period_start}T00:00:00`)} –{' '}
-            {formatShortDate(`${enrollment.period_end}T00:00:00`)}
+            {dayLabel(enrollment.period_start)} – {dayLabel(enrollment.period_end)}
             {enrollment.seats > 1 && ` · ${enrollment.seats} seats`}
           </span>
           <EnrollmentBadges enrollment={enrollment} />

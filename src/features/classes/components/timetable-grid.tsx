@@ -1,3 +1,4 @@
+import { rangeLabel } from '@/features/bookings'
 import { cn } from '@/shared/lib/utils'
 
 import { slotTimeLabel, seatsLabel, type Timetable } from '../model/classes'
@@ -5,7 +6,6 @@ import { cellsByDay, classTypeColor, classTypeName, type GridCell } from '../mod
 import { SeatsMeter } from './seats-meter'
 
 const dayFormat = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', timeZone: 'UTC' })
-const longDayFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeZone: 'UTC' })
 
 interface TimetableGridProps {
   timetable: Timetable
@@ -24,7 +24,7 @@ export function TimetableGrid({ timetable, days, today, onOpen }: TimetableGridP
         const classes = cells.get(day) ?? []
         const date = new Date(`${day}T00:00:00Z`)
         return (
-          <section key={day} aria-label={longDayFormat.format(date)} className="flex min-w-0 flex-col gap-2">
+          <section key={day} aria-label={rangeLabel('day', day)} className="flex min-w-0 flex-col gap-2">
             <h3
               className={cn(
                 'rounded-md px-2 py-1 text-body-sm font-medium',

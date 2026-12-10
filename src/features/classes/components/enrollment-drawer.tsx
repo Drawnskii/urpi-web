@@ -5,12 +5,13 @@ import { toast } from 'sonner'
 
 import { Button } from '@/shared/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
-import { formatMoney, formatShortDate } from '@/shared/lib'
+import { formatMoney } from '@/shared/lib'
 
 import { useConfirmEnrollment, useDropClass, useRefundEnrollment } from '../api/classes-mutations'
 import {
   amountDue,
   clientLabel,
+  dayLabel,
   slotTimeLabel,
   weekdayLabel,
   type Enrollment,
@@ -161,7 +162,7 @@ function Details({ enrollment }: { enrollment: Enrollment }) {
       </dd>
       <dt className="text-muted-foreground">Period</dt>
       <dd>
-        {formatShortDate(`${enrollment.period_start}T00:00:00`)} to {formatShortDate(`${enrollment.period_end}T00:00:00`)}
+        {dayLabel(enrollment.period_start)} to {dayLabel(enrollment.period_end)}
       </dd>
       <dt className="text-muted-foreground">Seats</dt>
       <dd>
@@ -246,5 +247,5 @@ function holdLabel(hold: Hold, timetable: Timetable, isFixed: boolean) {
   const kind = classTypeName(timetable, hold.class_type_id)
   const level = hold.level ? ` (${hold.level})` : ''
   const when = `${weekdayLabel(hold.weekday)} ${slotTimeLabel(hold)} ${kind}${level}`
-  return isFixed ? when : `${formatShortDate(`${hold.first_day}T00:00:00`)}, ${when}`
+  return isFixed ? when : `${dayLabel(hold.first_day)}, ${when}`
 }

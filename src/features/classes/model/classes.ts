@@ -1,3 +1,5 @@
+import { formatShortDate } from '@/shared/lib'
+
 // Mirrors app/modules/classes/api/schemas.py. Money is a decimal string on the wire: never a float. Times are the
 // business's local "HH:MM:SS"; days "YYYY-MM-DD"
 
@@ -231,6 +233,11 @@ export const WAITLIST_STATUS_LABELS: Record<WaitlistStatus, string> = {
   FULFILLED: 'Enrolled',
   EXPIRED: 'Offer lapsed',
   CANCELLED: 'Left the line',
+}
+
+// "19 Nov" for a day the backend sends as YYYY-MM-DD, in the viewer's language
+export function dayLabel(day: string) {
+  return formatShortDate(`${day}T00:00:00`)
 }
 
 // "19:00" from the backend's "19:00:00"

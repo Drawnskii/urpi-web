@@ -1,7 +1,6 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table'
-import { formatShortDate } from '@/shared/lib'
 
-import { clientLabel, type Enrollment } from '../model/classes'
+import { clientLabel, dayLabel, type Enrollment } from '../model/classes'
 import { EnrollmentBadges } from './enrollment-badges'
 
 interface EnrollmentsTableProps {
@@ -41,7 +40,7 @@ export function EnrollmentsTable({ enrollments, onOpen }: EnrollmentsTableProps)
             </TableCell>
             <TableCell>{enrollment.plan_name}</TableCell>
             <TableCell className="whitespace-nowrap">
-              {formatShortDate(`${enrollment.period_start}T00:00:00`)} – {formatShortDate(`${enrollment.period_end}T00:00:00`)}
+              {dayLabel(enrollment.period_start)} – {dayLabel(enrollment.period_end)}
             </TableCell>
             <TableCell className="text-right tabular-nums">{enrollment.seats}</TableCell>
             <TableCell>

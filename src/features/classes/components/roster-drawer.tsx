@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { MessageSquareIcon, PencilIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
+import { rangeLabel } from '@/features/bookings'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
@@ -23,8 +24,6 @@ import {
 import { classTypeName } from '../model/timetable-week'
 import { EnrollmentBadges } from './enrollment-badges'
 import { SeatsMeter } from './seats-meter'
-
-const dayFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeZone: 'UTC' })
 
 interface RosterDrawerProps {
   slot: TimetableSlot
@@ -51,7 +50,7 @@ export function RosterDrawer({ slot, day, timetable, canManage, onOpenEnrollment
             {slot.level && ` · ${slot.level}`}
           </SheetTitle>
           <SheetDescription>
-            <time dateTime={day}>{dayFormat.format(new Date(`${day}T00:00:00Z`))}</time>, {slotTimeLabel(slot)}
+            <time dateTime={day}>{rangeLabel('day', day)}</time>, {slotTimeLabel(slot)}
             {slot.teacher && ` · ${slot.teacher}`}
             {slot.room && ` · ${slot.room}`}
           </SheetDescription>
