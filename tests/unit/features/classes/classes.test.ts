@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import {
   amountDue,
   clientLabel,
+  dayTimeLabel,
+  enrollmentsLabel,
   periodLabel,
   planRules,
   seatsLabel,
@@ -33,6 +35,9 @@ function plan(extra: Partial<Plan> = {}): Plan {
     max_hours_per_day: null,
     class_type_ids: [],
     is_active: true,
+    min_enrollments: null,
+    enrolled: 0,
+    collected: '0.00',
     ...extra,
   }
 }
@@ -107,5 +112,30 @@ describe('who an enrollment is for, and what is owed', () => {
     expect(owed({})).toBe(30)
     expect(owed({ amount_paid: '50.00', payment_status: 'PAID' })).toBe(0)
     expect(owed({ payment_status: 'REFUNDED' })).toBe(50)
+  })
+})
+
+describe('a class on a day that does not go as the timetable says', () => {
+  const slot = { start: '19:00:00', end: '20:30:00' }
+
+  it('has the time of the timetable unless it is moved', () => {
+    expect(dayTimeLabel(slot, null)).toBe('19:00–20:30')
+    expect(dayTimeLabel(slot, { kind: 'CANCELLED', start: null, end: null, room: null, reason: null })).toBe('19:00–20:30')
+    expect(dayTimeLabel(slot, { kind: 'MOVED', start: '20:00:00', end: '21:30:00', room: null, reason: null })).toBe(
+      '20:00–21:30',
+    )
+  })
+
+  it('keeps the time of the timetable when only the room moves', () => {
+    expect(dayTimeLabel(slot, { kind: 'MOVED', start: null, end: null, room: 'Sala 2', reason: null })).toBe(
+      '19:00–20:30',
+    )
+  })
+})
+
+describe('how a plan stands against its least enrollments', () => {
+  it('says how many are enrolled of those needed, and nothing when none are needed', () => {
+    expect(enrollmentsLabel(plan({ enrolled: 3, min_enrollments: 6 }))).toBe('3 of 6 needed')
+    expect(enrollmentsLabel(plan({ enrolled: 3 }))).toBeNull()
   })
 })

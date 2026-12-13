@@ -1,11 +1,17 @@
 import { http } from '@/shared/api'
 
 import type {
+  AttendanceStatus,
+  ClassDayInput,
+  ClassDayResult,
+  ClassesSettings,
   ClassType,
   ClassTypeChange,
+  CourseCancelled,
   EnrollInput,
   Enrollment,
   EnrollmentStatus,
+  JoinWaitlistInput,
   Plan,
   PlanInput,
   Roster,
@@ -38,8 +44,8 @@ export const classesApi = {
   changeSlot: (slotId: string, input: SlotInput & { is_active: boolean }) =>
     http<Slot>(`/classes/slots/${slotId}`, { method: 'PUT', body: input }),
 
-  // The plans by name; only those still sold with activeOnly
-  listPlans: () => http<Plan[]>('/classes/plans'),
+  // The plans by name, each with how many are enrolled from today on and what they paid
+  listPlans: () => http<Plan[]>('/classes/plans', { params: { stats: true } }),
 
   // 201. 404 ClassTypeNotFoundError; 422 InvalidPlanError
   addPlan: (input: PlanInput) => http<Plan>('/classes/plans', { method: 'POST', body: input }),
@@ -95,6 +101,32 @@ export const classesApi = {
 
   // Who comes to a class on a day, and who waits. 404 SlotNotFoundError; 422 InvalidSlotError (not the slot's weekday)
   getRoster: (slotId: string, day: string) => http<Roster>('/classes/roster', { params: { slot_id: slotId, day } }),
+
+  // Cancels, moves or puts back one class on one date (no kind): the clients with a seat are told by the business's
+  // template, once each. Needs the day to be today or later. 404 SlotNotFoundError; 422 InvalidSlotError
+  changeClassDay: (slotId: string, day: string, input: ClassDayInput) =>
+    http<ClassDayResult>(`/classes/slots/${slotId}/days/${day}`, { method: 'PUT', body: input }),
+
+  // Marks who came to a class on a day, or clears the mark (no status). 409 AttendanceNotTrackedError
+  recordAttendance: (slotId: string, day: string, enrollmentId: string, status: AttendanceStatus | null) =>
+    http<{ status: AttendanceStatus | null }>(`/classes/slots/${slotId}/days/${day}/attendance/${enrollmentId}`, {
+      method: 'PUT',
+      body: { status },
+    }),
+
+  getSettings: () => http<ClassesSettings>('/classes/settings'),
+
+  // Whole. For who manages the business
+  changeSettings: (input: ClassesSettings) => http<ClassesSettings>('/classes/settings', { method: 'PUT', body: input }),
+
+  // Cancels a plan's period for everyone enrolled, frees their seats and tells each client. For who manages the
+  // business. 404 PlanNotFoundError; 422 InvalidEnrollmentError (the period is over, or nobody is enrolled in it)
+  cancelCourse: (planId: string, day: string) =>
+    http<CourseCancelled>(`/classes/plans/${planId}/cancel-period`, { method: 'POST', body: { day } }),
+
+  // Puts a client in line for a full class. 201. 409 SeatsAvailableError (it has seats: enroll instead),
+  // ClientAlreadyEnrolledError; 422 InvalidEnrollmentError
+  joinWaitlist: (input: JoinWaitlistInput) => http<WaitlistEntry>('/classes/waitlist', { method: 'POST', body: input }),
 
   // Takes a client out of the line; a seat offered to them goes to the next. 400 InvalidEnrollmentTransitionError
   leaveWaitlist: (entryId: string) => http<WaitlistEntry>(`/classes/waitlist/${entryId}`, { method: 'DELETE' }),

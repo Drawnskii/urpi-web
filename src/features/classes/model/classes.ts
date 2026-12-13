@@ -9,6 +9,8 @@ export type EnrollmentStatus = 'RESERVED' | 'CONFIRMED' | 'CANCELLED'
 export type PaymentStatus = 'PENDING' | 'PARTIAL' | 'PAID' | 'REFUNDED'
 export type EnrollmentSource = 'AGENT' | 'MEMBER'
 export type WaitlistStatus = 'WAITING' | 'OFFERED' | 'FULFILLED' | 'EXPIRED' | 'CANCELLED'
+export type DayChangeKind = 'CANCELLED' | 'MOVED'
+export type AttendanceStatus = 'PRESENT' | 'LATE' | 'ABSENT'
 
 // Mirrors ClassTypeOut
 export interface ClassType {
@@ -31,12 +33,23 @@ export interface Slot {
   teacher: string | null
   room: string | null
   is_active: boolean // off: taken off the timetable
+  on_date: string | null // a one-off class (a workshop): the only day it meets
+}
+
+// Mirrors DayChangeOut: a class on a date that doesn't go as the timetable says
+export interface DayChange {
+  kind: DayChangeKind
+  start: string | null // MOVED: the new time; none: the slot's own
+  end: string | null
+  room: string | null
+  reason: string | null
 }
 
 // Mirrors SlotDayOut: the seats held on one day a slot meets
 export interface SlotDay {
   day: string
   taken: number
+  change: DayChange | null // cancelled or moved that day
 }
 
 // Mirrors TimetableSlotOut
@@ -71,6 +84,9 @@ export interface Plan {
   max_hours_per_day: string | null
   class_type_ids: string[] // empty: any class type
   is_active: boolean // off: not sold; the enrollments on it go on
+  min_enrollments: number | null // fewer than this by the start: the course may be cancelled
+  enrolled: number // active enrollments from today on
+  collected: string // what they have paid so far
 }
 
 // Mirrors HoldOut: seats held in a slot on every day of its weekday from one day to the other
@@ -138,9 +154,45 @@ export interface Roster {
   slot: Slot
   day: string
   is_closed: boolean // the business is closed that day: no class
+  change: DayChange | null // cancelled or moved that day
   taken: number
+  tracks_attendance: boolean // the roster is a check list
+  attendance: { enrollment_id: string; status: AttendanceStatus }[] // an enrollment not marked isn't here
   enrollments: Enrollment[]
   waiting: WaitlistEntry[] // in the order they asked
+}
+
+// Mirrors ClassesSettingsIO
+export interface ClassesSettings {
+  track_attendance: boolean
+  remind_clients: boolean
+  cancel_notice_hours: number // before a class: the client may no longer drop it; 0: any time
+}
+
+// What PUT /classes/slots/{id}/days/{day} takes: no kind puts the class back as the timetable says
+export interface ClassDayInput {
+  kind: DayChangeKind | null
+  start: string | null
+  end: string | null
+  room: string | null
+  reason: string | null
+  notify: boolean // tell the clients who have a seat that day
+}
+
+// Mirrors ClassDayOut
+export interface ClassDayResult {
+  change: DayChange | null
+  clients: number // with a seat that day
+  told: number // of them, how many the business's template was queued for
+}
+
+// Mirrors CourseCancelledOut
+export interface CourseCancelled {
+  plan_name: string
+  period_start: string
+  period_end: string
+  cancelled: number
+  told: number
 }
 
 // What PUT /classes/class-types/{id} takes
@@ -153,7 +205,8 @@ export interface ClassTypeChange {
 // What POST /classes/slots and PUT /classes/slots/{id} take (the PUT also says is_active)
 export interface SlotInput {
   class_type_id: string
-  weekday: number
+  weekday: number | null // none for a one-off: its date sets it
+  on_date: string | null // a one-off class: the only day it meets
   start: string
   end: string
   capacity: number
@@ -179,6 +232,16 @@ export interface PlanInput {
   hours_per_period: string | null
   max_hours_per_day: string | null
   class_type_ids: string[]
+  min_enrollments: number | null
+}
+
+// What POST /classes/waitlist takes: a member puts a client in line for a full class
+export interface JoinWaitlistInput {
+  client_id: string
+  slot_id: string
+  plan_id: string | null // the plan they'd enroll in; none: that one day
+  day: string | null
+  seats: number
 }
 
 // What POST /classes/enrollments takes: a member enrolls a client
@@ -227,6 +290,12 @@ export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
   REFUNDED: 'Refunded',
 }
 
+export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
+  PRESENT: 'Came',
+  LATE: 'Late',
+  ABSENT: 'Missed',
+}
+
 export const WAITLIST_STATUS_LABELS: Record<WaitlistStatus, string> = {
   WAITING: 'Waiting',
   OFFERED: 'Seat offered',
@@ -249,6 +318,19 @@ export function slotTimeLabel(slot: Pick<Slot, 'start' | 'end'>) {
   return `${timeLabel(slot.start)}–${timeLabel(slot.end)}`
 }
 
+// What the toast says of the clients after a class changes: told by the business's template, or the ones the member tells
+// in their chat
+export function toldLabel({ clients, told }: Pick<ClassDayResult, 'clients' | 'told'>) {
+  if (clients === 0) return 'Nobody has a seat that day.'
+  if (told === clients) return clients === 1 ? 'The client was told.' : `All ${clients} clients were told.`
+  return `${told} of ${clients} clients were told: tell the others in their chat.`
+}
+
+// The time a class has on a day: the move's, or the slot's own
+export function dayTimeLabel(slot: Pick<Slot, 'start' | 'end'>, change: DayChange | null) {
+  return change?.start && change.end ? slotTimeLabel({ start: change.start, end: change.end }) : slotTimeLabel(slot)
+}
+
 export function weekdayLabel(weekday: number) {
   return WEEKDAYS.find((day) => day.value === weekday)?.label ?? ''
 }
@@ -269,6 +351,12 @@ export function seatsTone(taken: number, capacity: number): SeatsTone {
 // "14 / 20"
 export function seatsLabel(taken: number, capacity: number) {
   return `${taken} / ${capacity}`
+}
+
+// "3 of 6 needed": how a plan stands against its least enrollments; none when it has none
+export function enrollmentsLabel(plan: Pick<Plan, 'enrolled' | 'min_enrollments'>) {
+  if (plan.min_enrollments === null) return null
+  return `${plan.enrolled} of ${plan.min_enrollments} needed`
 }
 
 // What the plan lets the client do, in words

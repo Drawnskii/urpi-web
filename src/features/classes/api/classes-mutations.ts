@@ -1,6 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import type { ClassTypeChange, EnrollInput, PlanInput, SlotInput } from '../model/classes'
+import type {
+  AttendanceStatus,
+  ClassDayInput,
+  ClassesSettings,
+  ClassTypeChange,
+  EnrollInput,
+  JoinWaitlistInput,
+  PlanInput,
+  SlotInput,
+} from '../model/classes'
 import { classesApi } from './classes-api'
 import { classesKeys } from './classes-queries'
 
@@ -109,4 +118,44 @@ export function useDropClass() {
 export function useLeaveWaitlist() {
   const refresh = useRefreshClasses()
   return useMutation({ mutationFn: classesApi.leaveWaitlist, onSuccess: refresh, onError: refresh })
+}
+
+export function useChangeClassDay() {
+  const refresh = useRefreshClasses()
+  return useMutation({
+    mutationFn: ({ slotId, day, ...input }: ClassDayInput & { slotId: string; day: string }) =>
+      classesApi.changeClassDay(slotId, day, input),
+    onSuccess: refresh,
+  })
+}
+
+export function useRecordAttendance() {
+  const refresh = useRefreshClasses()
+  return useMutation({
+    mutationFn: (mark: { slotId: string; day: string; enrollmentId: string; status: AttendanceStatus | null }) =>
+      classesApi.recordAttendance(mark.slotId, mark.day, mark.enrollmentId, mark.status),
+    onSuccess: refresh,
+  })
+}
+
+export function useChangeClassesSettings() {
+  const refresh = useRefreshClasses()
+  return useMutation({ mutationFn: (input: ClassesSettings) => classesApi.changeSettings(input), onSuccess: refresh })
+}
+
+export function useCancelCourse() {
+  const refresh = useRefreshClasses()
+  return useMutation({
+    mutationFn: ({ planId, day }: { planId: string; day: string }) => classesApi.cancelCourse(planId, day),
+    onSuccess: refresh,
+  })
+}
+
+export function useJoinWaitlist() {
+  const refresh = useRefreshClasses()
+  return useMutation({
+    mutationFn: (input: JoinWaitlistInput) => classesApi.joinWaitlist(input),
+    onSuccess: refresh,
+    onError: refresh, // a seat freed meanwhile
+  })
 }

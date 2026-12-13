@@ -22,7 +22,8 @@ function slot(id: string, start: string, days: [string, number][], extra: Partia
     teacher: null,
     room: null,
     is_active: true,
-    days: days.map(([day, taken]) => ({ day, taken })),
+    on_date: null,
+    days: days.map(([day, taken]) => ({ day, taken, change: null })),
     waiting: 0,
     ...extra,
   }
@@ -36,6 +37,18 @@ const TIMETABLE: Timetable = {
   ],
   slots: [],
 }
+
+describe('the week with a class cancelled on one of its days', () => {
+  it('keeps the change in its cell, for the grid to show', () => {
+    const change = { kind: 'CANCELLED' as const, start: null, end: null, room: null, reason: 'feriado' }
+    const cancelled = slot('a', '19:00:00', [['2026-12-07', 0]])
+    cancelled.days[0].change = change
+
+    const cells = cellsByDay({ ...TIMETABLE, slots: [cancelled] }, ['2026-12-07', '2026-12-08'])
+
+    expect(cells.get('2026-12-07')?.map((cell) => cell.change)).toEqual([change])
+  })
+})
 
 describe('the address of the Classes page', () => {
   it('keeps a known tab and a real day', () => {

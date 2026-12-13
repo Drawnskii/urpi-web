@@ -1,6 +1,6 @@
 import { addDays, isRealDay, todayIn, visibleRange } from '@/features/bookings'
 
-import type { Timetable, TimetableSlot } from './classes'
+import type { DayChange, Timetable, TimetableSlot } from './classes'
 
 // What the Classes page keeps in its address: its tab, and the week the timetable shows
 export type ClassesTab = 'timetable' | 'plans' | 'enrollments'
@@ -36,6 +36,7 @@ export interface GridCell {
   slot: TimetableSlot
   day: string
   taken: number
+  change: DayChange | null // cancelled or moved that day
 }
 
 // The week's classes by day, earliest first: only the slots on the timetable, and only on the days they meet (a closed
@@ -44,7 +45,7 @@ export function cellsByDay(timetable: Timetable, days: string[]) {
   const cells = new Map<string, GridCell[]>(days.map((day) => [day, []]))
   for (const slot of timetable.slots) {
     if (!slot.is_active) continue
-    for (const { day, taken } of slot.days) cells.get(day)?.push({ slot, day, taken })
+    for (const { day, taken, change } of slot.days) cells.get(day)?.push({ slot, day, taken, change })
   }
   for (const list of cells.values()) list.sort((a, b) => a.slot.start.localeCompare(b.slot.start))
   return cells

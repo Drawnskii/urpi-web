@@ -12,6 +12,7 @@ export const classesKeys = {
   enrollments: () => [...classesKeys.all, 'enrollments'] as const,
   enrollmentList: (statuses: EnrollmentStatus[] | undefined) => [...classesKeys.enrollments(), statuses] as const,
   clientEnrollments: (clientId: string) => [...classesKeys.enrollments(), 'client', clientId] as const,
+  settings: () => [...classesKeys.all, 'settings'] as const,
   rosters: () => [...classesKeys.all, 'roster'] as const,
   roster: (slotId: string, day: string) => [...classesKeys.rosters(), slotId, day] as const,
 }
@@ -21,6 +22,7 @@ export const classesQueries = {
   timetable: (from: string, to: string) =>
     queryOptions({ queryKey: classesKeys.timetable(from, to), queryFn: () => classesApi.getTimetable(from, to) }),
   plans: () => queryOptions({ queryKey: classesKeys.plans(), queryFn: classesApi.listPlans }),
+  settings: () => queryOptions({ queryKey: classesKeys.settings(), queryFn: classesApi.getSettings }),
   enrollments: (statuses?: EnrollmentStatus[]) =>
     queryOptions({
       queryKey: classesKeys.enrollmentList(statuses),
