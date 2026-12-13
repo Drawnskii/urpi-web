@@ -1,7 +1,8 @@
 import { rangeLabel } from '@/features/bookings'
+import { Badge } from '@/shared/components/ui/badge'
 import { cn } from '@/shared/lib/utils'
 
-import { slotTimeLabel, seatsLabel, type Timetable } from '../model/classes'
+import { dayTimeLabel, seatsLabel, type Timetable } from '../model/classes'
 import { cellsByDay, classTypeColor, classTypeName, type GridCell } from '../model/timetable-week'
 import { SeatsMeter } from './seats-meter'
 
@@ -50,25 +51,32 @@ interface ClassCardProps {
   onOpen: () => void
 }
 
-function ClassCard({ cell: { slot, taken }, timetable, onOpen }: ClassCardProps) {
+function ClassCard({ cell: { slot, taken, change }, timetable, onOpen }: ClassCardProps) {
   const name = classTypeName(timetable, slot.class_type_id)
+  const isCancelled = change?.kind === 'CANCELLED'
   return (
     <button
       type="button"
       onClick={onOpen}
-      aria-label={`${name}, ${slotTimeLabel(slot)}, ${seatsLabel(taken, slot.capacity)} seats taken`}
+      aria-label={`${name}, ${dayTimeLabel(slot, change)}, ${isCancelled ? 'cancelled' : `${seatsLabel(taken, slot.capacity)} seats taken`}`}
       className="flex flex-col gap-1.5 rounded-lg border border-l-4 bg-card p-2 text-left text-card-foreground outline-hidden hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
       style={{ borderLeftColor: classTypeColor(timetable, slot.class_type_id) }}
     >
-      <span className="font-mono text-xs text-muted-foreground">{slotTimeLabel(slot)}</span>
-      <span className="text-sm leading-tight font-medium">
+      <span className="flex flex-wrap items-center gap-1">
+        <span className={cn('font-mono text-xs text-muted-foreground', isCancelled && 'line-through')}>
+          {dayTimeLabel(slot, change)}
+        </span>
+        {change && <Badge variant={isCancelled ? 'destructive' : 'secondary'}>{isCancelled ? 'Cancelled' : 'Moved'}</Badge>}
+        {slot.on_date && <Badge variant="outline">One-off</Badge>}
+      </span>
+      <span className={cn('text-sm leading-tight font-medium', isCancelled && 'line-through')}>
         {name}
         {slot.level && <span className="font-normal text-muted-foreground"> · {slot.level}</span>}
       </span>
       {(slot.teacher || slot.room) && (
         <span className="truncate text-xs text-muted-foreground">{[slot.teacher, slot.room].filter(Boolean).join(' · ')}</span>
       )}
-      <SeatsMeter taken={taken} capacity={slot.capacity} waiting={slot.waiting} />
+      {!isCancelled && <SeatsMeter taken={taken} capacity={slot.capacity} waiting={slot.waiting} />}
     </button>
   )
 }
