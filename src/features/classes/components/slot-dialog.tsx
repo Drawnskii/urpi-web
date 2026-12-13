@@ -21,7 +21,7 @@ import {
 } from '../model/classes'
 
 type Text = 'level' | 'requires' | 'teacher' | 'room'
-type FieldErrors = Partial<Record<'capacity' | 'start' | 'end', string>>
+type FieldErrors = Partial<Record<'capacity' | 'start' | 'end' | 'on_date', string>>
 
 const WEEKDAY_LABELS = Object.fromEntries(WEEKDAYS.map(({ value, label }) => [String(value), label]))
 const TEXTS: { field: Text; label: string; placeholder: string }[] = [
@@ -44,6 +44,8 @@ export function SlotDialog({ timetable, slot, onClose }: SlotDialogProps) {
   const types = timetable.class_types.filter((type) => type.is_active || type.id === slot?.class_type_id)
   const [classTypeId, setClassTypeId] = useState(slot?.class_type_id ?? types[0]?.id ?? '')
   const [weekday, setWeekday] = useState(String(slot?.weekday ?? 1))
+  const [isOneOff, setIsOneOff] = useState(Boolean(slot?.on_date)) // a workshop: it meets on one date only
+  const [onDate, setOnDate] = useState(slot?.on_date ?? '')
   const [start, setStart] = useState(slot ? timeLabel(slot.start) : '19:00')
   const [end, setEnd] = useState(slot ? timeLabel(slot.end) : '20:00')
   const [capacity, setCapacity] = useState(String(slot?.capacity ?? 20))
@@ -68,6 +70,7 @@ export function SlotDialog({ timetable, slot, onClose }: SlotDialogProps) {
     if (!end) found.end = 'Say when it ends'
     if (start && end && start >= end) found.end = 'It ends after it starts'
     if (!Number.isInteger(seats) || seats < 1 || seats > 500) found.capacity = 'From 1 to 500 seats'
+    if (isOneOff && !onDate) found.on_date = 'Say the date'
     setErrors(found)
     setFormError(undefined)
     if (!classTypeId) return setFormError('Add a class type first: what is taught')
@@ -75,7 +78,8 @@ export function SlotDialog({ timetable, slot, onClose }: SlotDialogProps) {
     const blankIsNone = (text: string) => text.trim() || null
     const input: SlotInput = {
       class_type_id: classTypeId,
-      weekday: Number(weekday),
+      weekday: isOneOff ? null : Number(weekday),
+      on_date: isOneOff ? onDate : null,
       start,
       end,
       capacity: seats,
@@ -104,7 +108,7 @@ export function SlotDialog({ timetable, slot, onClose }: SlotDialogProps) {
       <DialogContent>
         <DialogView
           title={slot ? 'Edit the class' : 'Add a class'}
-          description="A class that meets every week, at the same time."
+          description={isOneOff ? 'A class that meets once, on its date.' : 'A class that meets every week, at the same time.'}
           onCancel={onClose}
           error={formError}
           submit={{ label: 'Save', pendingLabel: 'Saving…', isPending, onSubmit: handleSubmit }}
@@ -117,14 +121,24 @@ export function SlotDialog({ timetable, slot, onClose }: SlotDialogProps) {
             onChange={setClassTypeId}
             className="w-full"
           />
-          <LabelledSelect
-            id={`${id}-weekday`}
-            label="Day"
-            value={weekday}
-            options={WEEKDAY_LABELS}
-            onChange={setWeekday}
-            className="w-full"
-          />
+          <div className="flex items-center justify-between gap-3">
+            <Label htmlFor={`${id}-once`}>Meets once (a workshop)</Label>
+            <Switch id={`${id}-once`} checked={isOneOff} onCheckedChange={setIsOneOff} />
+          </div>
+          {isOneOff ? (
+            <FormField id={`${id}-date`} label="Date" error={errors.on_date}>
+              <Input id={`${id}-date`} type="date" value={onDate} onChange={(event) => setOnDate(event.target.value)} />
+            </FormField>
+          ) : (
+            <LabelledSelect
+              id={`${id}-weekday`}
+              label="Day"
+              value={weekday}
+              options={WEEKDAY_LABELS}
+              onChange={setWeekday}
+              className="w-full"
+            />
+          )}
           <div className="grid grid-cols-2 gap-3">
             <FormField id={`${id}-start`} label="Starts" error={errors.start}>
               <Input id={`${id}-start`} type="time" value={start} onChange={(event) => setStart(event.target.value)} />

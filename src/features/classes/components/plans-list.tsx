@@ -1,21 +1,22 @@
-import { PencilIcon } from 'lucide-react'
+import { BanIcon, PencilIcon } from 'lucide-react'
 
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { formatMoney } from '@/shared/lib'
 
-import { periodLabel, planRules, type ClassType, type Plan } from '../model/classes'
+import { enrollmentsLabel, periodLabel, planRules, type ClassType, type Plan } from '../model/classes'
 
 interface PlansListProps {
   plans: Plan[]
   classTypes: ClassType[]
   canManage: boolean // may add and change plans
   onEdit: (plan: Plan) => void
+  onCancelCourse: (plan: Plan) => void
 }
 
 // What the business sells, as cards: the total for a period (price and materials), what the plan lets the client do,
 // and which classes it includes
-export function PlansList({ plans, classTypes, canManage, onEdit }: PlansListProps) {
+export function PlansList({ plans, classTypes, canManage, onEdit, onCancelCourse }: PlansListProps) {
   if (plans.length === 0) {
     return (
       <p className="text-body-sm text-muted-foreground">
@@ -27,6 +28,8 @@ export function PlansList({ plans, classTypes, canManage, onEdit }: PlansListPro
   return (
     <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
       {plans.map((plan) => {
+        const needed = enrollmentsLabel(plan)
+        const isShort = plan.min_enrollments !== null && plan.enrolled < plan.min_enrollments
         const includes = plan.class_type_ids
           .map((typeId) => classTypes.find((type) => type.id === typeId)?.name)
           .filter(Boolean)
@@ -52,14 +55,26 @@ export function PlansList({ plans, classTypes, canManage, onEdit }: PlansListPro
             )}
             <p className="text-body-sm">{planRules(plan)}</p>
             <p className="text-body-sm text-muted-foreground">
+              {plan.enrolled} enrolled from today on · {formatMoney(plan.collected, plan.currency)} paid
+              {needed && <Badge variant={isShort ? 'destructive' : 'secondary'} className="ml-2">{needed}</Badge>}
+            </p>
+            <p className="text-body-sm text-muted-foreground">
               {includes.length > 0 ? `Includes ${includes.join(', ')}` : 'Includes every class'}
             </p>
             {plan.description && <p className="text-body-sm whitespace-pre-wrap">{plan.description}</p>}
             {canManage && (
-              <Button variant="outline" size="sm" className="mt-auto self-start" onClick={() => onEdit(plan)}>
-                <PencilIcon aria-hidden="true" />
-                Edit
-              </Button>
+              <div className="mt-auto flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => onEdit(plan)}>
+                  <PencilIcon aria-hidden="true" />
+                  Edit
+                </Button>
+                {plan.enrolled > 0 && (
+                  <Button variant="ghost" size="sm" onClick={() => onCancelCourse(plan)}>
+                    <BanIcon aria-hidden="true" />
+                    Cancel a period…
+                  </Button>
+                )}
+              </div>
             )}
           </li>
         )

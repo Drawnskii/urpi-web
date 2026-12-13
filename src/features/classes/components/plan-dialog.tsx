@@ -27,7 +27,7 @@ import {
 } from '../model/classes'
 
 type Field = 'name' | 'price' | 'currency' | 'period_days' | 'slots_per_week' | 'classes_per_period' | 'hours_per_period'
-type FieldErrors = Partial<Record<Field | 'materials_fee' | 'deposit' | 'max_hours_per_day', string>>
+type FieldErrors = Partial<Record<Field | 'materials_fee' | 'deposit' | 'max_hours_per_day' | 'min_enrollments', string>>
 
 const MONEY = /^\d+(\.\d{1,2})?$/
 const HOURS = /^\d+(\.\d{1,2})?$/
@@ -58,6 +58,7 @@ export function PlanDialog({ classTypes, plan, onClose }: PlanDialogProps) {
   const [classesPerPeriod, setClassesPerPeriod] = useState(String(plan?.classes_per_period ?? ''))
   const [hoursPerPeriod, setHoursPerPeriod] = useState(plan?.hours_per_period ?? '')
   const [maxHoursPerDay, setMaxHoursPerDay] = useState(plan?.max_hours_per_day ?? '')
+  const [minEnrollments, setMinEnrollments] = useState(plan?.min_enrollments?.toString() ?? '')
   const [typeIds, setTypeIds] = useState(plan?.class_type_ids ?? [])
   const [isActive, setIsActive] = useState(plan?.is_active ?? true)
   const [errors, setErrors] = useState<FieldErrors>({})
@@ -84,6 +85,9 @@ export function PlanDialog({ classTypes, plan, onClose }: PlanDialogProps) {
     }
     if (hoursPerPeriod.trim() && !HOURS.test(amount(hoursPerPeriod))) found.hours_per_period = 'Hours, like 10 or 7.5'
     if (maxHoursPerDay.trim() && !HOURS.test(amount(maxHoursPerDay))) found.max_hours_per_day = 'Hours, like 2 or 1.5'
+    if (minEnrollments.trim() && !(Number.isInteger(Number(minEnrollments)) && Number(minEnrollments) >= 1)) {
+      found.min_enrollments = 'A whole number, 1 or more'
+    }
     if (!isFixed && !slotsPerWeek.trim() && !classesPerPeriod.trim() && !hoursPerPeriod.trim()) {
       found.slots_per_week = 'Limit the classes a week, the classes or the hours of the period'
     }
@@ -105,6 +109,7 @@ export function PlanDialog({ classTypes, plan, onClose }: PlanDialogProps) {
       hours_per_period: !isFixed && hoursPerPeriod.trim() ? amount(hoursPerPeriod) : null,
       max_hours_per_day: maxHoursPerDay.trim() ? amount(maxHoursPerDay) : null,
       class_type_ids: typeIds,
+      min_enrollments: minEnrollments.trim() ? Number(minEnrollments) : null,
     }
     const callbacks = {
       onSuccess: () => {
@@ -254,6 +259,20 @@ export function PlanDialog({ classTypes, plan, onClose }: PlanDialogProps) {
               inputMode="decimal"
               value={maxHoursPerDay}
               onChange={(event) => setMaxHoursPerDay(event.target.value)}
+            />
+          </FormField>
+          <FormField
+            id={`${id}-min`}
+            label="Least enrollments to run it (optional)"
+            error={errors.min_enrollments}
+          >
+            <Input
+              id={`${id}-min`}
+              type="number"
+              min={1}
+              max={500}
+              value={minEnrollments}
+              onChange={(event) => setMinEnrollments(event.target.value)}
             />
           </FormField>
           {classTypes.length > 0 && (
