@@ -13,6 +13,7 @@ export const Route = createFileRoute('/_app/classes')({
     return Promise.all([
       context.queryClient.ensureQueryData(classesQueries.timetable(from, to)),
       context.queryClient.ensureQueryData(classesQueries.plans()),
+      context.queryClient.ensureQueryData(classesQueries.settings()),
       context.queryClient.ensureQueryData(classesQueries.enrollments()),
     ])
   },

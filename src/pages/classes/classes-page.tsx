@@ -1,10 +1,12 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
-import { PlusIcon, TagsIcon } from 'lucide-react'
+import { PlusIcon, SettingsIcon, TagsIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { todayIn } from '@/features/bookings'
 import {
+  CancelCourseDialog,
+  ClassesSettingsDialog,
   ClassTypesDialog,
   classesQueries,
   CLASSES_TABS,
@@ -33,7 +35,12 @@ import { EnrollmentsTab } from './enrollments-tab'
 const route = getRouteApi('/_app/classes')
 
 // The dialog open over the page: the business's setup, which only who manages it may change
-type SetupDialog = { kind: 'types' } | { kind: 'slot'; slot?: TimetableSlot } | { kind: 'plan'; plan?: Plan }
+type SetupDialog =
+  | { kind: 'types' }
+  | { kind: 'settings' }
+  | { kind: 'slot'; slot?: TimetableSlot }
+  | { kind: 'plan'; plan?: Plan }
+  | { kind: 'cancel-course'; plan: Plan }
 
 // The school: its weekly timetable with the seats taken, the plans it sells, and the enrollments. Every member sees and
 // enrolls; who manages the business sets up the class types, the classes and the plans
@@ -43,6 +50,7 @@ export function ClassesPage() {
   const { tab, week, from, to, days } = resolveClasses(search)
   const { data: timetable } = useSuspenseQuery(classesQueries.timetable(from, to))
   const { data: plans } = useSuspenseQuery(classesQueries.plans())
+  const { data: settings } = useSuspenseQuery(classesQueries.settings())
   const canManage = can(useCurrentTenant(), 'MANAGE_BUSINESS')
   const today = todayIn(timetable.timezone)
   const [openCell, setOpenCell] = useState<GridCell>()
@@ -60,6 +68,12 @@ export function ClassesPage() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-h2">Classes</h1>
         <div className="flex flex-wrap items-center gap-2">
+          {canManage && (
+            <Button variant="outline" onClick={() => setSetup({ kind: 'settings' })}>
+              <SettingsIcon aria-hidden="true" />
+              Settings
+            </Button>
+          )}
           {tab === 'timetable' && canManage && (
             <>
               <Button variant="outline" onClick={() => setSetup({ kind: 'types' })}>
@@ -112,6 +126,7 @@ export function ClassesPage() {
           classTypes={timetable.class_types}
           canManage={canManage}
           onEdit={(plan) => setSetup({ kind: 'plan', plan })}
+          onCancelCourse={(plan) => setSetup({ kind: 'cancel-course', plan })}
         />
       )}
       {tab === 'enrollments' && <EnrollmentsTab onOpen={setOpenEnrollment} />}
@@ -120,6 +135,7 @@ export function ClassesPage() {
           slot={openSlot}
           day={openCell.day}
           timetable={timetable}
+          plans={plans}
           canManage={canManage}
           onOpenEnrollment={(enrollment) => {
             setOpenCell(undefined)
@@ -141,6 +157,10 @@ export function ClassesPage() {
           today={today}
           onClose={() => setOpenEnrollment(undefined)}
         />
+      )}
+      {setup?.kind === 'settings' && <ClassesSettingsDialog settings={settings} onClose={() => setSetup(undefined)} />}
+      {setup?.kind === 'cancel-course' && (
+        <CancelCourseDialog plan={setup.plan} today={today} onClose={() => setSetup(undefined)} />
       )}
       {setup?.kind === 'types' && (
         <ClassTypesDialog classTypes={timetable.class_types} onClose={() => setSetup(undefined)} />
