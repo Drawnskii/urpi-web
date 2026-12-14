@@ -13,6 +13,9 @@ export type NoticeType =
   | 'PAYMENT_METHOD_MISSING'
   | 'ALERT_NUMBER_REMOVED'
   | 'LEAD_LOST_BY_AGENT'
+  | 'ENROLLMENT_CREATED'
+  | 'WAITLIST_OFFER_MADE'
+  | 'RECEIPT_RECEIVED'
   | 'TEST'
   | 'DAILY_DIGEST' // only chosen: an email, never a notification
 
@@ -88,6 +91,9 @@ export const EVENT_INFO: Record<ChoosableNoticeType, { label: string; hint: stri
   ORDER_PLACED: { label: 'New order', hint: 'A client placed an order.' },
   APPOINTMENT_BOOKED: { label: 'New appointment', hint: 'A client booked an appointment.' },
   APPOINTMENT_CANCELLED: { label: 'Appointment cancelled', hint: 'By the client or a teammate.' },
+  ENROLLMENT_CREATED: { label: 'New enrollment', hint: 'A client enrolled in a plan and waits for its confirmation.' },
+  WAITLIST_OFFER_MADE: { label: 'A seat freed for a client in line', hint: 'A seat is held for the first in line.' },
+  RECEIPT_RECEIVED: { label: 'A client sent a payment receipt', hint: 'A receipt waits for you to confirm or reject it.' },
   TEMPLATE_REVIEWED: {
     label: 'Template approved or rejected',
     hint: 'WhatsApp finished reviewing a message template.',
@@ -165,6 +171,9 @@ const PAGES = {
   ORDER_PLACED: '/orders',
   APPOINTMENT_BOOKED: '/chats',
   APPOINTMENT_CANCELLED: '/chats',
+  ENROLLMENT_CREATED: '/classes',
+  WAITLIST_OFFER_MADE: '/classes',
+  RECEIPT_RECEIVED: '/payments',
   TEMPLATE_REVIEWED: '/templates',
   WHATSAPP_DISCONNECTED: '/whatsapp',
   PAYMENT_METHOD_MISSING: '/whatsapp',
@@ -185,6 +194,7 @@ const NEW_ORDER = { to: '/orders', search: { sort: 'CREATED', desc: true } } as 
 // chat, else its page. Appointments have a page, but the notification doesn't say which day: they open their chat
 export function notificationTarget({ type, chat_id }: Pick<Notification, 'type' | 'chat_id'>) {
   if (type === 'ORDER_PLACED') return NEW_ORDER
+  if (type === 'RECEIPT_RECEIVED') return { to: PAGES[type] }       // the receipt is on the payments page, not in the chat
   return chat_id ? ({ to: '/chats/$chatId', params: { chatId: chat_id } } as const) : { to: PAGES[type] }
 }
 

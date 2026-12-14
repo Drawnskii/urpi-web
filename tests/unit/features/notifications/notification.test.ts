@@ -128,7 +128,13 @@ describe('notificationTarget', () => {
     expect(notificationTarget({ type: 'ORDER_PLACED', chat_id: null })).toEqual(newest)
   })
 
+  it('RECEIPT_RECEIVED opens the payments, where the receipt is confirmed, even from a chat', () => {
+    expect(notificationTarget({ type: 'RECEIPT_RECEIVED', chat_id: 'c1' })).toEqual({ to: '/payments' })
+  })
+
   it.each([
+    ['ENROLLMENT_CREATED', '/classes'],
+    ['WAITLIST_OFFER_MADE', '/classes'],
     ['TEMPLATE_REVIEWED', '/templates'],
     ['WHATSAPP_DISCONNECTED', '/whatsapp'],
     ['PAYMENT_METHOD_MISSING', '/whatsapp'],
