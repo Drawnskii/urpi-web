@@ -1,3 +1,5 @@
+import type { BusinessModule, BusinessType } from '@/features/tenants'
+
 // Mirrors app/modules/knowledge/api/schemas.py. Money is a decimal string on the wire: never a float
 
 export type CatalogItemType = 'PRODUCT' | 'SERVICE'
@@ -140,11 +142,35 @@ export interface EntryChange {
 // The hours a change set sets: the whole week, times as "HH:MM"
 export type ProposedHours = { day: number; start: string; end: string }[]
 
+// What a change set says about the kind of business: the type (none: it stays) and the modules to turn on, with why. It
+// only turns modules on
+export interface BusinessProposal {
+  business_type: BusinessType | null
+  modules: BusinessModule[]
+  reasoning: string
+}
+
+export type ClassRecord = 'TYPE' | 'SLOT' | 'PLAN'
+
+// A class type, a weekly class or a plan a change set sets. `values` are the fields it sets, as the classes module
+// stores them (times "19:00", prices "45.00", a plan's class types by name); `before` is what they were when it was
+// proposed (an UPDATE). A DELETE switches the row off
+export interface ClassChange {
+  record: ClassRecord
+  op: ChangeOp
+  record_id?: string
+  label: string
+  values: Record<string, unknown>
+  before: Record<string, unknown>
+}
+
 export interface ProposedChanges {
   profile: Partial<Record<ProfileField, string | null>>
   weekly_hours: ProposedHours | null // none: the hours are left alone
   items: ItemChange[]
   entries: EntryChange[]
+  business: BusinessProposal | null
+  classes: ClassChange[]
 }
 
 // Mirrors KnowledgeChangeSetOut

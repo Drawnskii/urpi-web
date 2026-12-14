@@ -37,7 +37,10 @@ const document: KnowledgeDocument = {
 const usd = (amount: string) => formatMoney(amount, 'USD') // as the viewer's locale writes it
 
 function review(changes: Partial<ProposedChanges>) {
-  return reviewOf({ changes: { profile: {}, weekly_hours: null, items: [], entries: [], ...changes } }, document)
+  return reviewOf(
+    { changes: { profile: {}, weekly_hours: null, items: [], entries: [], business: null, classes: [], ...changes } },
+    document,
+  )
 }
 
 describe('reviewOf', () => {
@@ -142,6 +145,90 @@ describe('reviewOf', () => {
           { label: 'Answer', after: 'Within 7 days' },
         ],
       },
+    ])
+  })
+
+  it('shows the kind of business a document proposes: the type, the modules it turns on and why', () => {
+    const { business } = review({
+      business: { business_type: 'CLASSES', modules: ['ORDERS'], reasoning: 'Dan clases de baile y venden ropa' },
+    })
+
+    expect(business).toEqual([
+      {
+        op: 'CHANGE',
+        title: 'Kind of business',
+        details: [
+          { label: 'Type', after: 'Classes and courses' },
+          { label: 'Turns on', after: 'Orders' },
+          { label: 'Why', after: 'Dan clases de baile y venden ropa' },
+        ],
+      },
+    ])
+    expect(review({}).business).toEqual([])
+  })
+
+  it('shows the classes of a timetable and a plan, in the words of the people who run them', () => {
+    const { classes } = review({
+      classes: [
+        { record: 'TYPE', op: 'CREATE', label: 'Bachata', values: { name: 'Bachata', description: 'Social' }, before: {} },
+        {
+          record: 'SLOT',
+          op: 'CREATE',
+          label: 'Bachata · Monday 19:00',
+          values: { class_type: 'Bachata', weekday: 1, start: '19:00', end: '20:00', teacher: 'Ana' },
+          before: {},
+        },
+        {
+          record: 'PLAN',
+          op: 'CREATE',
+          label: '4 días',
+          values: { name: '4 días', kind: 'FIXED_SLOTS', period: 'MONTH', price: '45.00', slots_per_week: 4, class_types: ['Bachata'] },
+          before: {},
+        },
+      ],
+    })
+
+    expect(classes.map(({ op, title }) => [op, title])).toEqual([
+      ['NEW', 'Class type: Bachata'],
+      ['NEW', 'Class: Bachata · Monday 19:00'],
+      ['NEW', 'Plan: 4 días'],
+    ])
+    expect(classes[0].details).toEqual([{ label: 'Description', after: 'Social' }])
+    expect(classes[1].details).toEqual([
+      { label: 'Class type', after: 'Bachata' },
+      { label: 'Day', after: 'Monday' },
+      { label: 'Starts', after: '19:00' },
+      { label: 'Ends', after: '20:00' },
+      { label: 'Teacher', after: 'Ana' },
+      { label: 'Seats', after: 'Not in the document: 10 until you set them' },
+    ])
+    expect(classes[2].details).toEqual([
+      { label: 'Kind', after: 'Fixed classes' },
+      { label: 'Period', after: 'Month' },
+      { label: 'Price', after: usd('45.00') },
+      { label: 'Classes a week', after: '4' },
+      { label: 'Classes allowed', after: 'Bachata' },
+    ])
+  })
+
+  it('shows a class that changes against what it was, and one switched off by its name', () => {
+    const { classes } = review({
+      classes: [
+        {
+          record: 'PLAN',
+          op: 'UPDATE',
+          record_id: 'p1',
+          label: '4 días',
+          values: { price: '50.00' },
+          before: { price: '45.00' },
+        },
+        { record: 'SLOT', op: 'DELETE', record_id: 's1', label: 'Salsa · Friday 19:00', values: {}, before: {} },
+      ],
+    })
+
+    expect(classes).toEqual([
+      { op: 'CHANGE', title: 'Plan: 4 días', details: [{ label: 'Price', before: usd('45.00'), after: usd('50.00') }] },
+      { op: 'OFF', title: 'Class: Salsa · Friday 19:00', details: [] },
     ])
   })
 })

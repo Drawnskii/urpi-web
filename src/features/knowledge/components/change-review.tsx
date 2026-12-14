@@ -2,8 +2,8 @@ import { Badge } from '@/shared/components/ui/badge'
 
 import type { ChangeReview, ChangeRow } from '../model/change-set'
 
-const OP_LABELS = { NEW: 'New', CHANGE: 'Changes', REMOVE: 'Removes' } as const
-const OP_VARIANTS = { NEW: 'default', CHANGE: 'secondary', REMOVE: 'destructive' } as const
+const OP_LABELS = { NEW: 'New', CHANGE: 'Changes', REMOVE: 'Removes', OFF: 'Switches off' } as const
+const OP_VARIANTS = { NEW: 'default', CHANGE: 'secondary', REMOVE: 'destructive', OFF: 'destructive' } as const
 
 function Row({ row }: { row: ChangeRow }) {
   return (
@@ -36,8 +36,10 @@ function Row({ row }: { row: ChangeRow }) {
 }
 
 const GROUPS: { key: keyof ChangeReview; title: string }[] = [
+  { key: 'business', title: 'Kind of business' },
   { key: 'profile', title: 'The business' },
   { key: 'hours', title: 'Opening hours' },
+  { key: 'classes', title: 'Classes and plans' },
   { key: 'items', title: 'Products and services' },
   { key: 'entries', title: 'Questions, policies and story' },
 ]
