@@ -3,9 +3,9 @@ export const DEFINITIONS = {
   conversations: 'Chats where a client wrote at least once in these days.',
   newClients: 'Clients who wrote to you for the first time in these days. Those you add by hand are not counted.',
   answeredByAgent:
-    'Of the conversations, the share the agent replied to without a person on your team stepping in. Internal notes do not count as a reply.',
+    'Of the conversations, the share the agent replied to without a person on your team stepping in. These are not a reply: internal notes, failed sends, Urpi’s template messages and the agent’s fixed message when it hands the chat to you.',
   firstResponse:
-    'The middle value, over the conversations, of the time from the client’s first message in these days to the first reply, from the agent or from your team.',
+    'The middle value, over the conversations, of the time from the client’s first message in these days to the first reply, from the agent or from your team (what is not a reply for “Answered by Urpi” is not one here either).',
   leads:
     'Deals opened in these days. Won and lost count the deals that went into their final stage in these days. The rate is won out of those closed.',
   orders:

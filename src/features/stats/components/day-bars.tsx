@@ -14,7 +14,8 @@ interface DayBarsProps {
 }
 
 // One value a day as columns from a single baseline: thin, with a rounded cap, the height the only thing that varies.
-// Hover (or focus) says the day and its value; a table with every day is there for a screen reader
+// Hover says the day and its value; the busiest day is written out (a phone has no hover) and a table with every day is
+// there for a screen reader
 export function DayBars({ title, days, format }: DayBarsProps) {
   const max = Math.max(...days.map((each) => each.value), 0)
   const first = days.at(0)
@@ -22,7 +23,10 @@ export function DayBars({ title, days, format }: DayBarsProps) {
 
   return (
     <figure className="flex flex-col gap-2 rounded-xl border bg-card p-4">
-      <figcaption className="text-body font-medium">{title}</figcaption>
+      <figcaption className="flex items-baseline justify-between gap-2">
+        <span className="text-body font-medium">{title}</span>
+        {max > 0 && <span className="text-body-sm text-muted-foreground">Most in a day: {format(max)}</span>}
+      </figcaption>
       <div className="flex h-32 items-end gap-0.5 border-b" aria-hidden="true">
         {days.map(({ day, value }) => (
           <Tooltip key={day}>
