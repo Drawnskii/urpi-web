@@ -1,10 +1,11 @@
 import { Link } from '@tanstack/react-router'
 
+import { StatsDashboard } from '@/features/stats'
 import { canOpen, useCurrentTenant } from '@/features/tenants'
 import { PaymentMethodCard } from '@/features/whatsapp-connection'
 import { Button } from '@/shared/components/ui/button'
 
-// Where to start: those the member's role opens
+// Where to go next: those the member's role opens
 const SECTIONS = [
   {
     to: '/chats',
@@ -36,12 +37,13 @@ export function DashboardPage() {
   const tenant = useCurrentTenant()
 
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center gap-10 p-6">
+    <div className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 flex-col gap-10 overflow-y-auto p-6">
       <header className="flex flex-col gap-2">
         <h1 className="text-display">Welcome to Urpi</h1>
         <p className="text-body-lg text-muted-foreground">Your clients' WhatsApp conversations, in one place.</p>
       </header>
       <PaymentMethodCard />
+      <StatsDashboard />
       <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
         {SECTIONS.filter((section) => canOpen(tenant, section.to)).map((section) => (
           <section key={section.to} className="flex flex-col items-start gap-3">
