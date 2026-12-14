@@ -13,14 +13,14 @@ export interface Compared<T> {
   previous: T
 }
 
-export interface ChatNumbers {
+interface ChatNumbers {
   conversations: number
   answered_by_agent: number | null // a share, 0 to 1
   median_first_reply_seconds: number | null
   agent_messages: number
 }
 
-export interface LeadNumbers {
+interface LeadNumbers {
   new: number
   won: number
   lost: number
@@ -28,13 +28,13 @@ export interface LeadNumbers {
   won_value: Money[] // the biggest amount first
 }
 
-export interface OrderNumbers {
+interface OrderNumbers {
   placed: number
   by_status: Record<string, number>
   revenue: Money[]
 }
 
-export interface AppointmentNumbers {
+interface AppointmentNumbers {
   scheduled: number
   completed: number
   no_show: number
@@ -42,17 +42,17 @@ export interface AppointmentNumbers {
   cancelled: number
 }
 
-export interface ClassNumbers {
+interface ClassNumbers {
   enrollments: number
   revenue: Money[]
 }
 
-export interface DayCount {
+interface DayCount {
   day: string // "2026-10-09", the business's day
   count: number
 }
 
-export interface RevenueSeries {
+interface RevenueSeries {
   currency: string
   days: { day: string; amount: string }[]
 }
@@ -92,7 +92,7 @@ const DAY_MS = 86_400_000
 
 // The viewer's calendar day, "2026-10-09". The API counts these days in the business's own zone, which is the
 // browser's it was created in
-export function today(now = new Date()) {
+function today(now = new Date()) {
   return new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
 }
 
