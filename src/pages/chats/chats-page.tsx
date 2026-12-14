@@ -3,6 +3,7 @@ import { Outlet, useChildMatches } from '@tanstack/react-router'
 import { AgentOffNotice } from '@/features/agent'
 import { ChatList } from '@/features/chats'
 import { ClientDeals } from '@/features/deals'
+import { ClientPayments } from '@/features/payments'
 import { useLiveEventsStatus, type LiveEventsStatus } from '@/shared/api'
 import { cn } from '@/shared/lib/utils'
 
@@ -33,7 +34,13 @@ export function ChatsPage() {
           <ChatList
             renderClientDetails={(chat) =>
               chat.client_phone_number && (
-                <ClientDeals clientId={chat.client_id} phoneNumber={chat.client_phone_number} />
+                <>
+                  <ClientDeals clientId={chat.client_id} phoneNumber={chat.client_phone_number} />
+                  <section aria-label="Payments" className="flex flex-col gap-1">
+                    <h4 className="text-body-sm font-medium">Payments</h4>
+                    <ClientPayments clientId={chat.client_id} />
+                  </section>
+                </>
               )
             }
           />

@@ -26,6 +26,7 @@ import {
   type Plan,
   type TimetableSlot,
 } from '@/features/classes'
+import { SubjectPayments } from '@/features/payments'
 import { can, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
@@ -156,6 +157,9 @@ export function ClassesPage() {
           timetable={timetable}
           today={today}
           onClose={() => setOpenEnrollment(undefined)}
+          renderPayments={(enrollment) => (
+            <SubjectPayments subject={{ kind: 'ENROLLMENT', id: enrollment.id, currency: enrollment.currency }} />
+          )}
         />
       )}
       {setup?.kind === 'settings' && <ClassesSettingsDialog settings={settings} onClose={() => setSetup(undefined)} />}

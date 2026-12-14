@@ -8,6 +8,7 @@ import { ClientChats } from '@/features/chats'
 import { ClientEnrollments } from '@/features/classes'
 import { ClientHeader, ClientProfileEditor, clientQueries } from '@/features/clients'
 import { ClientDeals } from '@/features/deals'
+import { ClientPayments } from '@/features/payments'
 import { useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
@@ -62,6 +63,9 @@ export function ClientPage() {
               <ClientAppointments clientId={client.id} />
             </Section>
           )}
+          <Section title="Payments">
+            <ClientPayments clientId={client.id} />
+          </Section>
           {modules.includes('CLASSES') && (
             <Section title="Classes">
               <ClientEnrollments clientId={client.id} />

@@ -15,6 +15,7 @@ import {
   type OrderFilters,
   type OrdersSearch,
 } from '@/features/bookings'
+import { SubjectPayments } from '@/features/payments'
 import { Pager } from '@/shared/components/pager'
 import { useIsMobile } from '@/shared/hooks'
 
@@ -71,6 +72,9 @@ export function OrdersPage() {
           order={open}
           onMoved={(moved) => setOpened({ ...open, ...moved })}
           onClose={() => setOpened(undefined)}
+          renderPayments={(order) => (
+            <SubjectPayments subject={{ kind: 'ORDER', id: order.id, currency: order.currency ?? 'USD' }} />
+          )}
         />
       )}
     </div>

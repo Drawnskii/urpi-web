@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { MessageSquareIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/shared/components/ui/button'
@@ -29,6 +29,7 @@ interface EnrollmentDrawerProps {
   timetable: Timetable // to say what each class is
   today: string // in the business's zone
   onClose: () => void
+  renderPayments?: (enrollment: Enrollment) => ReactNode // what the page puts in the drawer: payments is another feature
 }
 
 type DrawerDialog = 'payment' | 'book' | 'cancel'
@@ -36,7 +37,7 @@ type DrawerDialog = 'payment' | 'book' | 'cancel'
 // One enrollment beside the lists: who and for what period, the classes it holds, what is paid, and what a member does
 // with it: confirm it once it's paid, record the payment, book or drop the classes of a flexible plan, refund, cancel.
 // It shows what the last answer said, so a change shows at once
-export function EnrollmentDrawer({ enrollment: initial, timetable, today, onClose }: EnrollmentDrawerProps) {
+export function EnrollmentDrawer({ enrollment: initial, timetable, today, onClose, renderPayments }: EnrollmentDrawerProps) {
   const [enrollment, setEnrollment] = useState(initial)
   const [dialog, setDialog] = useState<DrawerDialog>()
   const confirm = useConfirmEnrollment()
@@ -102,9 +103,11 @@ export function EnrollmentDrawer({ enrollment: initial, timetable, today, onClos
           </div>
           {enrollment.status === 'RESERVED' && (
             <p className="text-body-sm text-muted-foreground">
-              Its seats are held. Confirm it once the client has paid; the assistant never confirms a payment.
+              Its seats are held until the time to pay ends. Confirm the payment once it is there; the assistant never
+              confirms a payment.
             </p>
           )}
+          {renderPayments?.(enrollment)}
         </div>
         {dialog === 'payment' && (
           <RecordPaymentDialog

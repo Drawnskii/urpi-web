@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { MessageSquareIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { Badge } from '@/shared/components/ui/badge'
@@ -27,13 +27,14 @@ interface OrderDrawerProps {
   order: ListedOrder
   onMoved: (moved: Order) => void // the order as it is now: the list may no longer hold it (a filter by status)
   onClose: () => void
+  renderPayments?: (order: ListedOrder) => ReactNode // what the page puts in the drawer: payments is another feature
 }
 
 const isReasoned = (status: OrderStatus): status is ReasonedMove => MOVES_NEEDING_A_REASON.includes(status)
 
 // One order beside the list: who and what and when, its lines and notes, the chat, and what a member does with it:
 // accept or reject it, move it along, or cancel it (rejecting and cancelling say why)
-export function OrderDrawer({ order, onMoved, onClose }: OrderDrawerProps) {
+export function OrderDrawer({ order, onMoved, onClose, renderPayments }: OrderDrawerProps) {
   const [asking, setAsking] = useState<ReasonedMove>()
   const move = useMoveOrder()
   const label = clientLabel(order)
@@ -129,6 +130,7 @@ export function OrderDrawer({ order, onMoved, onClose }: OrderDrawerProps) {
               </li>
             </ul>
           </section>
+          {renderPayments?.(order)}
           <Button asChild variant="outline" className="self-start">
             <Link to="/chats/$chatId" params={{ chatId: order.chat_id }}>
               <MessageSquareIcon aria-hidden="true" />
