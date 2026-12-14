@@ -1,5 +1,6 @@
 import { Link, useMatchRoute, useNavigate, type LinkProps } from '@tanstack/react-router'
 import {
+  BanknoteIcon,
   BellIcon,
   BookOpenIcon,
   BotIcon,
@@ -17,6 +18,7 @@ import {
 } from 'lucide-react'
 
 import { UserMenu } from '@/features/auth'
+import { usePaymentsToConfirm } from '@/features/payments'
 import { canOpen, TenantSwitcher, useCurrentTenant } from '@/features/tenants'
 import { CombinationMark } from '@/shared/components/brand/combination-mark'
 import {
@@ -27,6 +29,7 @@ import {
   SidebarGroupContent,
   SidebarHeader,
   SidebarMenu,
+  SidebarMenuBadge,
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarRail,
@@ -51,6 +54,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/appointments', label: 'Appointments', icon: CalendarDaysIcon },
   { to: '/classes', label: 'Classes', icon: GraduationCapIcon },
   { to: '/orders', label: 'Orders', icon: ShoppingBagIcon },
+  { to: '/payments', label: 'Payments', icon: BanknoteIcon },
   { to: '/deals', label: 'Deals', icon: HandshakeIcon },
   { to: '/knowledge', label: 'Knowledge', icon: BookOpenIcon },
   { to: '/agent', label: 'Agent', icon: BotIcon },
@@ -65,6 +69,12 @@ const NAV_ITEMS: NavItem[] = [
 // starts clean. Switching is rare, so the reload is fine
 function handleTenantChange() {
   window.location.assign('/chats')
+}
+
+// The receipts that wait for a member, on the menu entry of the payments
+function ToConfirmBadge() {
+  const waiting = usePaymentsToConfirm()
+  return waiting > 0 ? <SidebarMenuBadge aria-label={`${waiting} to confirm`}>{waiting}</SidebarMenuBadge> : null
 }
 
 export function AppSidebar() {
@@ -122,6 +132,7 @@ export function AppSidebar() {
                       <span>{item.label}</span>
                     </Link>
                   </SidebarMenuButton>
+                  {item.to === '/payments' && <ToConfirmBadge />}
                 </SidebarMenuItem>
               ))}
             </SidebarMenu>

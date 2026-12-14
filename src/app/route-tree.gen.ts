@@ -24,6 +24,7 @@ import { Route as AppNotificationsRouteImport } from './routes/_app.notification
 import { Route as AppOnboardingRouteImport } from './routes/_app.onboarding'
 import { Route as AppOpenNotificationRouteImport } from './routes/_app.open-notification'
 import { Route as AppOrdersRouteImport } from './routes/_app.orders'
+import { Route as AppPaymentsRouteImport } from './routes/_app.payments'
 import { Route as AppSavedRepliesRouteImport } from './routes/_app.saved-replies'
 import { Route as AppTemplatesRouteImport } from './routes/_app.templates'
 import { Route as AppWhatsappRouteImport } from './routes/_app.whatsapp'
@@ -105,6 +106,11 @@ const AppOrdersRoute = AppOrdersRouteImport.update({
   path: '/orders',
   getParentRoute: () => AppRoute,
 } as any)
+const AppPaymentsRoute = AppPaymentsRouteImport.update({
+  id: '/payments',
+  path: '/payments',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppSavedRepliesRoute = AppSavedRepliesRouteImport.update({
   id: '/saved-replies',
   path: '/saved-replies',
@@ -156,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/onboarding': typeof AppOnboardingRoute
   '/open-notification': typeof AppOpenNotificationRoute
   '/orders': typeof AppOrdersRoute
+  '/payments': typeof AppPaymentsRoute
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof AppOnboardingRoute
   '/open-notification': typeof AppOpenNotificationRoute
   '/orders': typeof AppOrdersRoute
+  '/payments': typeof AppPaymentsRoute
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
@@ -202,6 +210,7 @@ export interface FileRoutesById {
   '/_app/onboarding': typeof AppOnboardingRoute
   '/_app/open-notification': typeof AppOpenNotificationRoute
   '/_app/orders': typeof AppOrdersRoute
+  '/_app/payments': typeof AppPaymentsRoute
   '/_app/saved-replies': typeof AppSavedRepliesRoute
   '/_app/templates': typeof AppTemplatesRoute
   '/_app/whatsapp': typeof AppWhatsappRoute
@@ -227,6 +236,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/open-notification'
     | '/orders'
+    | '/payments'
     | '/saved-replies'
     | '/templates'
     | '/whatsapp'
@@ -249,6 +259,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/open-notification'
     | '/orders'
+    | '/payments'
     | '/saved-replies'
     | '/templates'
     | '/whatsapp'
@@ -272,6 +283,7 @@ export interface FileRouteTypes {
     | '/_app/onboarding'
     | '/_app/open-notification'
     | '/_app/orders'
+    | '/_app/payments'
     | '/_app/saved-replies'
     | '/_app/templates'
     | '/_app/whatsapp'
@@ -394,6 +406,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrdersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/payments': {
+      id: '/_app/payments'
+      path: '/payments'
+      fullPath: '/payments'
+      preLoaderRoute: typeof AppPaymentsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/saved-replies': {
       id: '/_app/saved-replies'
       path: '/saved-replies'
@@ -471,6 +490,7 @@ interface AppRouteChildren {
   AppOnboardingRoute: typeof AppOnboardingRoute
   AppOpenNotificationRoute: typeof AppOpenNotificationRoute
   AppOrdersRoute: typeof AppOrdersRoute
+  AppPaymentsRoute: typeof AppPaymentsRoute
   AppSavedRepliesRoute: typeof AppSavedRepliesRoute
   AppTemplatesRoute: typeof AppTemplatesRoute
   AppWhatsappRoute: typeof AppWhatsappRoute
@@ -491,6 +511,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppOnboardingRoute: AppOnboardingRoute,
   AppOpenNotificationRoute: AppOpenNotificationRoute,
   AppOrdersRoute: AppOrdersRoute,
+  AppPaymentsRoute: AppPaymentsRoute,
   AppSavedRepliesRoute: AppSavedRepliesRoute,
   AppTemplatesRoute: AppTemplatesRoute,
   AppWhatsappRoute: AppWhatsappRoute,
