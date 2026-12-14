@@ -1,5 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
+import { classesKeys } from '@/features/classes'
+import { tenantKeys } from '@/features/tenants'
+
 import type { CatalogItem, KnowledgeDocument } from '../model/knowledge'
 import { knowledgeApi } from './knowledge-api'
 import { knowledgeKeys } from './knowledge-queries'
@@ -44,12 +47,20 @@ export function useAddText() {
 }
 
 // Applying writes into the document; both leave the list of proposals. Someone else deciding it first (409) leaves it
-// too: the lists are read again either way
+// too: the lists are read again either way. One that set up the business (its type, modules or classes) also changes
+// what the menu offers and what the classes page shows
 export function useDecideChangeSet() {
+  const queryClient = useQueryClient()
   const refresh = useRefreshKnowledge()
   return useMutation({
-    mutationFn: ({ changeSetId, decision }: { changeSetId: string; decision: 'apply' | 'discard' }) =>
+    mutationFn: ({ changeSetId, decision }: { changeSetId: string; decision: 'apply' | 'discard'; setsUpBusiness: boolean }) =>
       decision === 'apply' ? knowledgeApi.applyChangeSet(changeSetId) : knowledgeApi.discardChangeSet(changeSetId),
+    onSuccess: (_changeSet, { decision, setsUpBusiness }) => {
+      if (decision === 'apply' && setsUpBusiness) {
+        void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
+        void queryClient.invalidateQueries({ queryKey: classesKeys.all })
+      }
+    },
     onSettled: refresh,
   })
 }

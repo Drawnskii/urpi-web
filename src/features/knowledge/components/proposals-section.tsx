@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
+import { can, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { formatDateTime } from '@/shared/lib'
 
@@ -56,10 +57,14 @@ function Proposal({
   canManage: boolean
 }) {
   const decide = useDecideChangeSet()
+  const tenant = useCurrentTenant()
+  // The kind of business and its classes are set up by whoever manages the business, not only whoever manages the agent
+  const setsUpBusiness = proposal.changes.business !== null || proposal.changes.classes.length > 0
+  const mayApply = !setsUpBusiness || can(tenant, 'MANAGE_BUSINESS')
 
   function handleDecide(decision: 'apply' | 'discard') {
     decide.mutate(
-      { changeSetId: proposal.id, decision },
+      { changeSetId: proposal.id, decision, setsUpBusiness },
       {
         onSuccess: () => toast.success(decision === 'apply' ? 'Changes applied' : 'Changes discarded'),
         // Someone decided it first (409): it leaves the list on its own, and the document has what they chose
@@ -75,12 +80,17 @@ function Proposal({
         <time dateTime={proposal.created_at}>{formatDateTime(proposal.created_at)}</time>
       </p>
       <ChangeReviewList review={reviewOf(proposal, document)} />
+      {canManage && !mayApply && (
+        <p className="text-body-sm text-muted-foreground">
+          This sets up the kind of business and its classes: whoever manages the business applies it.
+        </p>
+      )}
       {canManage && (
         <div className="flex justify-end gap-2">
           <Button type="button" variant="outline" disabled={decide.isPending} onClick={() => handleDecide('discard')}>
             Discard
           </Button>
-          <Button type="button" disabled={decide.isPending} onClick={() => handleDecide('apply')}>
+          <Button type="button" disabled={decide.isPending || !mayApply} onClick={() => handleDecide('apply')}>
             {decide.isPending ? 'Working…' : 'Apply'}
           </Button>
         </div>
