@@ -1,0 +1,17 @@
+// What each card counts, once: the backend's docstrings (app/stats.py and each module's stats) say the same
+export const DEFINITIONS = {
+  conversations: 'Chats where a client wrote at least once in these days.',
+  newClients: 'Clients who wrote to you for the first time in these days. Those you add by hand are not counted.',
+  answeredByAgent:
+    'Of the conversations, the share the agent replied to without a person on your team stepping in. Internal notes do not count as a reply.',
+  firstResponse:
+    'The middle value, over the conversations, of the time from the client’s first message in these days to the first reply, from the agent or from your team.',
+  leads:
+    'Deals opened in these days. Won and lost count the deals that went into their final stage in these days. The rate is won out of those closed.',
+  orders:
+    'Orders the client placed in these days, in any status. The amount adds up the priced lines of the ones you accepted, including those on their way or done.',
+  appointments:
+    'Appointments scheduled for these days, whenever they were booked. Cancelled ones are apart. The no-show rate is out of those that were due: done or missed.',
+  classes: 'Enrollments made in these days, cancelled ones left out. The amount adds up the confirmed ones.',
+  messagesUsed: 'Messages the agent sent in these days, whatever the chat. Your team’s replies do not count.',
+} as const
