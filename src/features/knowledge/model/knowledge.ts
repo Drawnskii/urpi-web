@@ -164,6 +164,23 @@ export interface ClassChange {
   before: Record<string, unknown>
 }
 
+// A way the business is paid a change set sets (a bank account, DeUna, cash): `values` are the fields it sets as the payments
+// module stores them, `before` what they were when it was proposed. A DELETE switches it off. A client is told to pay to
+// it: the owner always reviews it
+export interface PaymentMethodChange {
+  op: ChangeOp
+  method_id?: string
+  label: string
+  values: Record<string, unknown>
+  before: Record<string, unknown>
+}
+
+// The hours a client has to pay (`enrollment_hold_hours`, `order_hold_hours`) and what they were
+export interface PaymentHoursChange {
+  values: Record<string, number>
+  before: Record<string, number>
+}
+
 export interface ProposedChanges {
   profile: Partial<Record<ProfileField, string | null>>
   weekly_hours: ProposedHours | null // none: the hours are left alone
@@ -171,6 +188,8 @@ export interface ProposedChanges {
   entries: EntryChange[]
   business: BusinessProposal | null
   classes: ClassChange[]
+  payment_methods: PaymentMethodChange[]
+  payment_hours: PaymentHoursChange | null
 }
 
 // Mirrors KnowledgeChangeSetOut

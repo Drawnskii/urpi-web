@@ -38,7 +38,7 @@ const usd = (amount: string) => formatMoney(amount, 'USD') // as the viewer's lo
 
 function review(changes: Partial<ProposedChanges>) {
   return reviewOf(
-    { changes: { profile: {}, weekly_hours: null, items: [], entries: [], business: null, classes: [], ...changes } },
+    { changes: { profile: {}, weekly_hours: null, items: [], entries: [], business: null, classes: [], payment_methods: [], payment_hours: null, ...changes } },
     document,
   )
 }
@@ -230,5 +230,41 @@ describe('reviewOf', () => {
       { op: 'CHANGE', title: 'Plan: 4 días', details: [{ label: 'Price', before: usd('45.00'), after: usd('50.00') }] },
       { op: 'OFF', title: 'Class: Salsa · Friday 19:00', details: [] },
     ])
+  })
+
+  it('shows how the business would be paid, field by field, and the time to pay against what it is', () => {
+    const { payments } = review({
+      payment_methods: [
+        {
+          op: 'CREATE',
+          label: 'Banco Pichincha',
+          values: { kind: 'BANK_ACCOUNT', label: 'Banco Pichincha', bank: 'Banco Pichincha', account_number: '2200123456' },
+          before: {},
+        },
+        { op: 'UPDATE', method_id: 'm1', label: 'DeUna', values: { link: 'https://deuna.app/y' }, before: { link: 'https://deuna.app/x' } },
+        { op: 'DELETE', method_id: 'm2', label: 'Vieja', values: {}, before: {} },
+      ],
+      payment_hours: { values: { enrollment_hold_hours: 12 }, before: { enrollment_hold_hours: 24 } },
+    })
+
+    expect(payments).toEqual([
+      {
+        op: 'NEW',
+        title: 'Payment method: Banco Pichincha',
+        details: [
+          { label: 'Kind', after: 'Bank account' },
+          { label: 'Bank', after: 'Banco Pichincha' },
+          { label: 'Number', after: '2200123456' },
+        ],
+      },
+      {
+        op: 'CHANGE',
+        title: 'Payment method: DeUna',
+        details: [{ label: 'Link', before: 'https://deuna.app/x', after: 'https://deuna.app/y' }],
+      },
+      { op: 'OFF', title: 'Payment method: Vieja', details: [] },
+      { op: 'CHANGE', title: 'Time to pay', details: [{ label: 'Hours to pay to keep seats', before: '24', after: '12' }] },
+    ])
+    expect(review({}).payments).toEqual([])
   })
 })

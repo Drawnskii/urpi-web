@@ -11,6 +11,8 @@ import {
   type BusinessProposal,
   type CatalogItem,
   type ClassChange,
+  type PaymentHoursChange,
+  type PaymentMethodChange,
   type EntryChange,
   type ItemChange,
   type KnowledgeChangeSet,
@@ -38,6 +40,7 @@ export interface ChangeReview {
   profile: ChangeRow[]
   hours: ChangeRow[]
   classes: ChangeRow[]
+  payments: ChangeRow[]
   items: ChangeRow[]
   entries: ChangeRow[]
 }
@@ -204,6 +207,60 @@ function classRows(changes: ClassChange[]): ChangeRow[] {
   }))
 }
 
+const METHOD_KINDS: Record<string, string> = { BANK_ACCOUNT: 'Bank account', DEUNA: 'DeUna', CASH: 'Cash', OTHER: 'Other' }
+
+const METHOD_FIELD_LABELS: Record<string, string> = {
+  kind: 'Kind',
+  label: 'Name',
+  bank: 'Bank',
+  account_type: 'Account type',
+  account_number: 'Number',
+  holder_name: 'Holder',
+  holder_id: 'Holder’s ID',
+  link: 'Link',
+  notes: 'Notes',
+}
+
+const HOURS_LABELS: Record<string, string> = {
+  enrollment_hold_hours: 'Hours to pay to keep seats',
+  order_hold_hours: 'Hours to pay an order',
+}
+
+function methodValue(field: string, value: unknown): string {
+  if (value === null || value === undefined || value === '') return NONE
+  return field === 'kind' ? (METHOD_KINDS[String(value)] ?? String(value)) : String(value)
+}
+
+// The ways to pay a proposal sets, and the hours to pay: what a client is told to pay to, so each field is shown
+function paymentRows(methods: PaymentMethodChange[], hours: PaymentHoursChange | null): ChangeRow[] {
+  const rows: ChangeRow[] = methods.map((change) => ({
+    op: change.op === 'CREATE' ? 'NEW' : change.op === 'UPDATE' ? 'CHANGE' : 'OFF',
+    title: `Payment method: ${change.label}`,
+    details:
+      change.op === 'DELETE'
+        ? []
+        : Object.keys(change.values)
+            .filter((field) => field in METHOD_FIELD_LABELS && !(change.op === 'CREATE' && field === 'label'))
+            .map((field) => ({
+              label: METHOD_FIELD_LABELS[field],
+              before: change.op === 'UPDATE' && field in change.before ? methodValue(field, change.before[field]) : undefined,
+              after: methodValue(field, change.values[field]),
+            })),
+  }))
+  if (hours) {
+    rows.push({
+      op: 'CHANGE',
+      title: 'Time to pay',
+      details: Object.keys(hours.values).map((field) => ({
+        label: HOURS_LABELS[field] ?? field,
+        before: field in hours.before ? String(hours.before[field]) : undefined,
+        after: String(hours.values[field]),
+      })),
+    })
+  }
+  return rows
+}
+
 // What a proposal would do, against the document as it is now, for the owner to review. The proposal names an item or
 // an entry by its id: the document gives its name and what it holds
 export function reviewOf(changeSet: Pick<KnowledgeChangeSet, 'changes'>, document: KnowledgeDocument): ChangeReview {
@@ -217,6 +274,7 @@ export function reviewOf(changeSet: Pick<KnowledgeChangeSet, 'changes'>, documen
     })),
     hours: hoursRows(changes.weekly_hours, document),
     classes: classRows(changes.classes),
+    payments: paymentRows(changes.payment_methods, changes.payment_hours),
     items: changes.items.map((change) => itemRow(change, document)),
     entries: changes.entries.map((change) => entryRow(change, document.entries)),
   }

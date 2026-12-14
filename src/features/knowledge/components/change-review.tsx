@@ -40,6 +40,7 @@ const GROUPS: { key: keyof ChangeReview; title: string }[] = [
   { key: 'profile', title: 'The business' },
   { key: 'hours', title: 'Opening hours' },
   { key: 'classes', title: 'Classes and plans' },
+  { key: 'payments', title: 'How you get paid' },
   { key: 'items', title: 'Products and services' },
   { key: 'entries', title: 'Questions, policies and story' },
 ]

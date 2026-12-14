@@ -59,7 +59,9 @@ function Proposal({
   const decide = useDecideChangeSet()
   const tenant = useCurrentTenant()
   // The kind of business and its classes are set up by whoever manages the business, not only whoever manages the agent
-  const setsUpBusiness = proposal.changes.business !== null || proposal.changes.classes.length > 0
+  const { changes } = proposal
+  const setsUpBusiness =
+    changes.business !== null || changes.classes.length > 0 || changes.payment_methods.length > 0 || changes.payment_hours !== null
   const mayApply = !setsUpBusiness || can(tenant, 'MANAGE_BUSINESS')
 
   function handleDecide(decision: 'apply' | 'discard') {
@@ -82,7 +84,7 @@ function Proposal({
       <ChangeReviewList review={reviewOf(proposal, document)} />
       {canManage && !mayApply && (
         <p className="text-body-sm text-muted-foreground">
-          This sets up the kind of business and its classes: whoever manages the business applies it.
+          This sets up the kind of business, its classes or how it is paid: whoever manages the business applies it.
         </p>
       )}
       {canManage && (
