@@ -1,6 +1,6 @@
 import { lazy } from 'react'
 
-export { bookingQueries } from './api/booking-queries'
+export { bookingKeys, bookingQueries } from './api/booking-queries'
 export { orderLiveEvents } from './api/order-events'
 export { AppointmentDrawer } from './components/appointment-drawer'
 export { AppointmentsToolbar } from './components/appointments-toolbar'
