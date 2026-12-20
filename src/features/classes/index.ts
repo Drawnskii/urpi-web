@@ -11,7 +11,8 @@ export { MoveClassDialog } from './components/move-class-dialog'
 export { PlanDialog } from './components/plan-dialog'
 export { PlansList } from './components/plans-list'
 export { RosterDrawer } from './components/roster-drawer'
-export { SlotDialog, SlotView } from './components/slot-dialog'
+export { SlotDialog } from './components/slot-dialog'
+export { SlotView } from './components/slot-view'
 export { classTypeColor, classTypeName } from './model/class-type'
 export {
   ENROLLMENT_STATUS_LABELS,

@@ -236,6 +236,14 @@ export interface PlanInput {
   min_enrollments: number | null
 }
 
+// The change that adds a class type to what a plan includes. None for a plan of every class: naming this one would leave
+// the others out
+export function planWithClassType(plan: Plan, classTypeId: string) {
+  if (plan.class_type_ids.length === 0) return undefined
+  const { id, total: _total, enrolled: _enrolled, collected: _collected, ...sold } = plan
+  return { ...sold, planId: id, class_type_ids: [...plan.class_type_ids, classTypeId] }
+}
+
 // What POST /classes/waitlist takes: a member puts a client in line for a full class
 export interface JoinWaitlistInput {
   client_id: string

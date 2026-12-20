@@ -191,6 +191,7 @@ export function CalendarPage() {
       {open?.kind === 'new' && (
         <NewDialog
           kinds={kinds}
+          plans={plans}
           kind={open.start}
           span={open.span}
           today={today}
@@ -205,9 +206,11 @@ export function CalendarPage() {
         <ClassesSettingsDialog settings={classesSettings} onClose={close} />
       )}
       {open?.kind === 'types' && timetable && (
-        <ClassTypesDialog classTypes={timetable.class_types} onClose={close} />
+        <ClassTypesDialog classTypes={timetable.class_types} plans={plans} onClose={close} />
       )}
-      {open?.kind === 'slot' && timetable && <SlotDialog timetable={timetable} slot={open.slot} onClose={close} />}
+      {open?.kind === 'slot' && timetable && (
+        <SlotDialog timetable={timetable} plans={plans} slot={open.slot} onClose={close} />
+      )}
       {open?.kind === 'plan' && timetable && (
         <PlanDialog classTypes={timetable.class_types} plan={open.plan} onClose={close} />
       )}

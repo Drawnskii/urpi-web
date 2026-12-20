@@ -1,73 +1,48 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { DialogView } from '@/shared/components/dialog-view'
-import { Button } from '@/shared/components/ui/button'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
 import { Switch } from '@/shared/components/ui/switch'
 
-import { useAddClassType, useChangeClassType } from '../api/classes-mutations'
-import { CLASS_NAME_MAX_LENGTH, type ClassType } from '../model/classes'
+import { useChangeClassType } from '../api/classes-mutations'
+import { CLASS_NAME_MAX_LENGTH, type ClassType, type Plan } from '../model/classes'
+import { ClassTypeForm } from './class-type-form'
 
 interface ClassTypesDialogProps {
   classTypes: ClassType[]
+  plans: Plan[]
   onClose: () => void
 }
 
 // What the business teaches (bachata, yoga, English): the timetable's classes are of a class type. A type switched off
 // takes no new classes; the ones it has stay
-export function ClassTypesDialog({ classTypes, onClose }: ClassTypesDialogProps) {
-  const id = useId()
-  const [name, setName] = useState('')
-  const [formError, setFormError] = useState<string>()
-  const add = useAddClassType()
-
-  function handleAdd() {
-    if (!name.trim()) return setFormError('Write what is taught')
-    setFormError(undefined)
-    add.mutate(
-      { name: name.trim(), description: null },
-      { onSuccess: () => setName(''), onError: (error) => setFormError(error.message) },
-    )
-  }
+export function ClassTypesDialog({ classTypes, plans, onClose }: ClassTypesDialogProps) {
+  const [isAdding, setIsAdding] = useState(false)
+  const back = () => setIsAdding(false)
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        <DialogView
-          title="Class types"
-          description="What is taught. Add one before adding classes to the timetable."
-          onCancel={onClose}
-          cancelLabel="Close"
-          error={formError}
-        >
-          <ul className="flex flex-col gap-2">
-            {classTypes.map((type) => (
-              <ClassTypeRow key={type.id} classType={type} />
-            ))}
-            {classTypes.length === 0 && <li className="text-body-sm text-muted-foreground">None yet.</li>}
-          </ul>
-          <div className="flex gap-2">
-            <Input
-              id={`${id}-name`}
-              aria-label="A new class type"
-              placeholder="Bachata"
-              value={name}
-              maxLength={CLASS_NAME_MAX_LENGTH}
-              onChange={(event) => setName(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  event.preventDefault()
-                  handleAdd()
-                }
-              }}
-            />
-            <Button type="button" disabled={add.isPending} onClick={handleAdd}>
-              Add
-            </Button>
-          </div>
-        </DialogView>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        {isAdding ? (
+          <ClassTypeForm classTypes={classTypes} plans={plans} onBack={back} onCancel={back} onAdded={back} />
+        ) : (
+          <DialogView
+            title="Class types"
+            description="What is taught. Add one before adding classes to the timetable."
+            onCancel={onClose}
+            cancelLabel="Close"
+            submit={{ label: 'Add a class type', onSubmit: () => setIsAdding(true) }}
+          >
+            <ul className="flex flex-col gap-2">
+              {classTypes.map((type) => (
+                <ClassTypeRow key={type.id} classType={type} />
+              ))}
+              {classTypes.length === 0 && <li className="text-body-sm text-muted-foreground">None yet.</li>}
+            </ul>
+          </DialogView>
+        )}
       </DialogContent>
     </Dialog>
   )
@@ -97,6 +72,11 @@ function ClassTypeRow({ classType }: { classType: ClassType }) {
         value={name}
         maxLength={CLASS_NAME_MAX_LENGTH}
         onChange={(event) => setName(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter') return
+          event.preventDefault() // it would press the dialog's action
+          event.currentTarget.blur()
+        }}
         onBlur={() => name.trim() && name.trim() !== classType.name && save({ name: name.trim(), is_active: classType.is_active })}
       />
       <Switch

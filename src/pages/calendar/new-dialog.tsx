@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 
 import { BookAppointmentView, type OpeningHours } from '@/features/bookings'
 import type { CalendarSpan } from '@/features/calendar'
-import { SlotView, type Timetable } from '@/features/classes'
+import { SlotView, type Plan, type Timetable } from '@/features/classes'
 import { ScheduleOverrideView } from '@/features/tenants'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
@@ -25,6 +25,7 @@ interface NewDialogProps {
   today: string // in the business's zone
   modules: { appointments: boolean; classes: boolean }
   timetable: Timetable | undefined
+  plans: Plan[]
   hours: OpeningHours | undefined
   onBooked: (day: string) => void
   onClose: () => void
@@ -39,6 +40,7 @@ export function NewDialog({
   today,
   modules,
   timetable,
+  plans,
   hours,
   onBooked,
   onClose,
@@ -49,8 +51,13 @@ export function NewDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
+        {/* The tabs give way while a view opened over one of them has its back arrow */}
         {kinds.length > 1 && (
-          <Tabs value={kind} onValueChange={(next) => setKind(next as NewKind)} className="pr-8">
+          <Tabs
+            value={kind}
+            onValueChange={(next) => setKind(next as NewKind)}
+            className="pr-8 in-[[data-slot=dialog-content]:has([data-back])]:hidden"
+          >
             <TabsList aria-label="What to add">
               {kinds.map((each) => (
                 <TabsTrigger key={each} value={each}>
@@ -76,6 +83,7 @@ export function NewDialog({
         {kind === 'class' && timetable && (
           <SlotView
             timetable={timetable}
+            plans={plans}
             initial={span && { day: span.day, ...timeOfDay }}
             onClose={onClose}
           />

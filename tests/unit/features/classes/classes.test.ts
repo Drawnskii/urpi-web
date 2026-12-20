@@ -7,6 +7,7 @@ import {
   enrollmentsLabel,
   periodLabel,
   planRules,
+  planWithClassType,
   seatsBreakdown,
   seatsLabel,
   seatsTone,
@@ -99,6 +100,20 @@ describe('what a plan allows', () => {
     ]
 
     expect(labels).toEqual(['a month', 'a week', '30 days'])
+  })
+})
+
+describe('a plan with one class type more', () => {
+  it('adds it to the ones the plan names, keeping what it sells', () => {
+    const change = planWithClassType(plan({ class_type_ids: ['t1'] }), 't2')
+
+    expect(change).toMatchObject({ planId: 'p1', name: '2 días', price: '45.00', is_active: true })
+    expect(change?.class_type_ids).toEqual(['t1', 't2'])
+    for (const readOnly of ['id', 'total', 'enrolled', 'collected']) expect(change).not.toHaveProperty(readOnly)
+  })
+
+  it('leaves a plan of every class as it is', () => {
+    expect(planWithClassType(plan({ class_type_ids: [] }), 't2')).toBeUndefined()
   })
 })
 
