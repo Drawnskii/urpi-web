@@ -1,6 +1,12 @@
 import { Suspense, useMemo, useState } from 'react'
 
-import { AppointmentDrawer, MoveAppointmentDialog, type AgendaAppointment, type OpeningHours } from '@/features/bookings'
+import {
+  AppointmentDrawer,
+  AttendanceSummary,
+  MoveAppointmentDialog,
+  type AgendaAppointment,
+  type OpeningHours,
+} from '@/features/bookings'
 import {
   appointmentEvent,
   BusinessCalendar,
@@ -83,21 +89,18 @@ export function CalendarView({
   const cells = useMemo(() => (timetable ? classCells(timetable) : []), [timetable])
   const options = showOptions(modules, cells)
   // A choice that is no longer offered (its teacher left) shows everything
-  const shown = useMemo(
-    () => filterShown(show && show in options ? show : undefined, appointments, cells),
-    // The options follow the cells and the modules, listed already
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-    [show, appointments, cells],
-  )
-  const events = useMemo(() => {
-    const now = new Date()
-    return [
+  const offered = show && show in options ? show : undefined
+  const shown = useMemo(() => filterShown(offered, appointments, cells), [offered, appointments, cells])
+  const [now] = useState(() => new Date()) // what has started can't be dragged: the backend refuses it too
+  const events = useMemo(
+    () => [
       ...shown.appointments.map((appointment) => appointmentEvent(appointment, timezone, now)),
       ...(timetable ? shown.cells.map((cell) => classEvent(cell, timetable, today)) : []),
       ...(hours ? closedEvents(hours) : []),
       ...closureEvents(overrides),
-    ]
-  }, [shown, timetable, hours, overrides, timezone, today])
+    ],
+    [shown, timetable, hours, overrides, timezone, today, now],
+  )
   const scrollTime = useMemo(
     () => openingTime(hours, overrides, [...shown.appointments, ...shown.cells.map(cellTimes)]),
     [hours, overrides, shown],
@@ -122,8 +125,13 @@ export function CalendarView({
       <CalendarToolbar view={view} date={date} today={today} show={show} showOptions={options} onChange={onChange} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <CalendarLegend appointments={modules.appointments} classes={modules.classes} />
+        {modules.appointments && (
+          <p className="text-body-sm text-muted-foreground">
+            <AttendanceSummary appointments={shown.appointments} />
+          </p>
+        )}
         {timezone !== BROWSER_ZONE && (
-          <p className="text-xs text-muted-foreground">Times are in {timezone.replaceAll('_', ' ')}.</p>
+          <p className="text-body-sm text-muted-foreground">Times are in {timezone.replaceAll('_', ' ')}.</p>
         )}
       </div>
       <div className="min-h-96 flex-1">

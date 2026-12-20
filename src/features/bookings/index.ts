@@ -1,6 +1,7 @@
 export { bookingKeys, bookingQueries } from './api/booking-queries'
 export { orderLiveEvents } from './api/order-events'
 export { AppointmentDrawer } from './components/appointment-drawer'
+export { AttendanceSummary } from './components/attendance-summary'
 export { BookAppointmentView } from './components/book-appointment-view'
 export { BookingSettingsList } from './components/booking-settings-list'
 export { ClientAppointments } from './components/client-appointments'

@@ -46,3 +46,11 @@ export function hasStarted(appointment: Pick<AgendaAppointment, 'day' | 'start'>
   const nowLocal = `${part('year')}-${part('month')}-${part('day')}T${part('hour')}:${part('minute')}:${part('second')}`
   return `${appointment.day}T${appointment.start}` <= nowLocal
 }
+
+// What the closed appointments of a range say about the people who didn't come
+export function attendanceOf(appointments: Pick<AgendaAppointment, 'status'>[]) {
+  const completed = appointments.filter((appointment) => appointment.status === 'COMPLETED').length
+  const noShows = appointments.filter((appointment) => appointment.status === 'NO_SHOW').length
+  const closed = completed + noShows
+  return { completed, noShows, noShowPercent: closed === 0 ? null : Math.round((noShows / closed) * 100) }
+}

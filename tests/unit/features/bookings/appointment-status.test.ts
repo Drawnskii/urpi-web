@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { appointmentTone, clientLabel, hasStarted } from '@/features/bookings/model/appointment-status'
+import { appointmentTone, attendanceOf, clientLabel, hasStarted } from '@/features/bookings/model/appointment-status'
 
 describe('how an appointment is told', () => {
   it('is colored by its status, and a booked one by whether the client is coming', () => {
@@ -16,6 +16,18 @@ describe('how an appointment is told', () => {
     expect(clientLabel({ client_name: 'Marta', client_phone_number: '+593971111111' })).toBe('Marta')
     expect(clientLabel({ client_name: null, client_phone_number: '+593971111111' })).toBe('+593971111111')
     expect(clientLabel({ client_name: null, client_phone_number: null })).toBe('Unknown client')
+  })
+})
+
+describe('the no-show rate', () => {
+  it('counts the closed ones only', () => {
+    const rows = [{ status: 'COMPLETED' }, { status: 'COMPLETED' }, { status: 'COMPLETED' }, { status: 'NO_SHOW' }, { status: 'BOOKED' }, { status: 'CANCELLED' }] as const
+
+    expect(attendanceOf([...rows])).toEqual({ completed: 3, noShows: 1, noShowPercent: 25 })
+  })
+
+  it('has none while nothing is closed', () => {
+    expect(attendanceOf([{ status: 'BOOKED' }]).noShowPercent).toBeNull()
   })
 })
 
