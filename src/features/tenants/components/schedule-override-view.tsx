@@ -10,12 +10,12 @@ import { TimeSelect } from '@/shared/components/time-select'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
+import { windowsError } from '@/shared/lib'
 
 import { useSetScheduleOverrides } from '../api/tenant-mutations'
 import {
   OVERRIDE_REASON_MAX_LENGTH,
   windowsAfterPick,
-  windowsError,
   type DayWindow,
 } from '../model/schedule-override'
 

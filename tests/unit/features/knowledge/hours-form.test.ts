@@ -5,7 +5,6 @@ import {
   checkHours,
   hoursDraftOf,
   hoursInput,
-  windowsLabel,
 } from '@/features/knowledge/model/hours-form'
 
 describe('the hours form', () => {
@@ -41,10 +40,5 @@ describe('the hours form', () => {
 
     expect(checkHours(draft)).toEqual({ 2: 'A window must end after it starts', 3: 'Windows overlap' })
     expect(checkHours(hoursDraftOf(windows))).toEqual({})
-  })
-
-  it('says a day’s hours, or that it is closed', () => {
-    expect(windowsLabel([{ start: '09:00', end: '13:00' }, { start: '15:00', end: '18:00' }])).toBe('09:00–13:00, 15:00–18:00')
-    expect(windowsLabel([])).toBe('Closed')
   })
 })

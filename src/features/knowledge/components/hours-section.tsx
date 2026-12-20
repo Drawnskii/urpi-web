@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 
 import { TimeSelect } from '@/shared/components/time-select'
 import { Button } from '@/shared/components/ui/button'
+import { windowsLabel, type TimeWindow } from '@/shared/lib'
 
 import { useReplaceHours } from '../api/knowledge-mutations'
 import {
@@ -11,9 +12,7 @@ import {
   checkHours,
   hoursDraftOf,
   hoursInput,
-  windowsLabel,
   type HoursDraft,
-  type HoursWindow,
 } from '../model/hours-form'
 import type { OpeningWindow } from '../model/knowledge'
 import { DocumentSection } from './document-section'
@@ -40,7 +39,7 @@ export function HoursSection({ hours, canManage, flat }: HoursSectionProps) {
     })
   }
 
-  function setDay(day: number, windows: HoursWindow[]) {
+  function setDay(day: number, windows: TimeWindow[]) {
     if (draft) setDraft({ ...draft, [day]: windows })
   }
 
@@ -137,7 +136,7 @@ export function HoursSection({ hours, canManage, flat }: HoursSectionProps) {
 }
 
 // A new window starts where the day's last one ends, or at nine
-function nextWindow(windows: HoursWindow[]): HoursWindow {
+function nextWindow(windows: TimeWindow[]): TimeWindow {
   const last = windows.at(-1)
   if (!last) return { start: '09:00', end: '17:00' }
   return last.end < '18:00' ? { start: last.end, end: '18:00' } : { start: '19:00', end: '23:59' }

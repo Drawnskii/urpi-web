@@ -1,7 +1,7 @@
 import { BUSINESS_MODULES, BUSINESS_TYPES } from '@/features/tenants'
-import { formatMoney } from '@/shared/lib'
+import { formatMoney, timeLabel, windowsLabel } from '@/shared/lib'
 
-import { clock, DAYS, hoursDraftOf, windowsLabel } from './hours-form'
+import { DAYS, hoursDraftOf } from './hours-form'
 import {
   DEFAULT_CURRENCY,
   ENTRY_KIND_LABELS,
@@ -115,7 +115,7 @@ function entryRow(change: EntryChange, entries: KnowledgeEntry[]): ChangeRow {
 function hoursRows(proposed: ProposedHours | null, document: KnowledgeDocument): ChangeRow[] {
   if (proposed === null) return []
   const now = hoursDraftOf(document.weekly_hours)
-  const next = hoursDraftOf(proposed.map((window) => ({ ...window, start: clock(window.start), end: clock(window.end) })))
+  const next = hoursDraftOf(proposed.map((window) => ({ ...window, start: timeLabel(window.start), end: timeLabel(window.end) })))
   const details = DAYS.flatMap(({ day, name }) =>
     windowsLabel(now[day]) === windowsLabel(next[day])
       ? []

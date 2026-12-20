@@ -3,11 +3,10 @@ import { XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/shared/components/ui/button'
-import { addDays, rangeLabel } from '@/shared/lib'
+import { addDays, rangeLabel, windowsLabel } from '@/shared/lib'
 
 import { useRemoveScheduleOverrides } from '../api/tenant-mutations'
 import { tenantQueries } from '../api/tenant-queries'
-import { overrideHoursLabel } from '../model/schedule-override'
 
 // How far ahead the list looks: what the backend answers at once
 const AHEAD_DAYS = 61
@@ -33,7 +32,7 @@ export function ScheduleOverrideList({ today, canManage }: ScheduleOverrideListP
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="font-medium">{rangeLabel('day', day)}</span>
             <span className="text-muted-foreground">
-              {overrideHoursLabel(windows)}
+              {windowsLabel(windows)}
               {reason && ` · ${reason}`}
             </span>
           </div>
