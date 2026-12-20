@@ -18,6 +18,7 @@ import { clientLabel } from '../model/appointment-status'
 import {
   ORDER_STATUS_LABELS,
   orderItemsLabel,
+  orderPaymentLabel,
   orderStatusVariant,
   orderTotalLabel,
   type ListedOrder,
@@ -80,7 +81,12 @@ const columns = helper.columns([
     header: 'Status',
     enableSorting: false,
     cell: ({ row }) => (
-      <Badge variant={orderStatusVariant(row.original.status)}>{ORDER_STATUS_LABELS[row.original.status]}</Badge>
+      <>
+        <Badge variant={orderStatusVariant(row.original.status)}>{ORDER_STATUS_LABELS[row.original.status]}</Badge>
+        {row.original.payment_status !== 'UNPAID' && (
+          <p className="text-body-sm text-muted-foreground">{orderPaymentLabel(row.original)}</p>
+        )}
+      </>
     ),
   }),
   helper.accessor('created_at', {

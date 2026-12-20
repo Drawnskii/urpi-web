@@ -5,6 +5,7 @@ import { clientLabel } from '../model/appointment-status'
 import {
   ORDER_STATUS_LABELS,
   orderItemsLabel,
+  orderPaymentLabel,
   orderStatusVariant,
   orderTotalLabel,
   type ListedOrder,
@@ -37,7 +38,10 @@ export function OrderCards({ orders, onOpen, isFetching }: OrderCardsProps) {
             <span className="line-clamp-2 text-body-sm text-muted-foreground">{orderItemsLabel(order)}</span>
             <span className="flex items-center justify-between gap-2 text-body-sm">
               <time dateTime={order.due_at}>Due {formatDateTime(order.due_at)}</time>
-              <span className="font-medium tabular-nums">{orderTotalLabel(order)}</span>
+              <span className="font-medium tabular-nums">
+                {orderTotalLabel(order)}
+                {order.payment_status !== 'UNPAID' && ` · ${orderPaymentLabel(order)}`}
+              </span>
             </span>
           </button>
         </li>

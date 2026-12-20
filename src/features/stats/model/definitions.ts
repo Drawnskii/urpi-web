@@ -10,7 +10,7 @@ export const DEFINITIONS = {
   leads:
     'Deals opened in these days. Won and lost count the deals that went into their final stage in these days. The rate is won out of those closed.',
   orders:
-    'Orders the client placed in these days, in any status. The amount adds up the priced lines of the ones you accepted, including those on their way or done.',
+    'Orders the client placed in these days, in any status. The amount adds up the totals of the ones you accepted, including those on their way or done; one with a price still to be confirmed adds nothing.',
   appointments:
     'Appointments scheduled for these days, whenever they were booked. Cancelled ones are apart. The no-show rate is out of those that were due: done or missed.',
   classes: 'Enrollments made in these days, cancelled ones left out. The amount adds up the confirmed ones.',

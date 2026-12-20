@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { normalizeAmount } from '@/shared/lib'
 
-import { ORDER_STATUS_LABELS, type OrderStatus } from '../model/booking'
+import { ORDER_PAYMENT_LABELS, ORDER_STATUS_LABELS, type OrderPaymentStatus, type OrderStatus } from '../model/booking'
 import { hasFilters, type OrderFilters } from '../model/order-filters'
 
 interface OrdersFiltersProps {
@@ -20,9 +20,10 @@ interface OrdersFiltersProps {
 }
 
 const ANY_STATUS = 'any-status'
+const ANY_PAYMENT = 'any-payment'
 
-// The ways to narrow the orders, in the address: a search, a status, a client, a range of totals and the days they are
-// due
+// The ways to narrow the orders, in the address: a search, a status, a payment status, a client, a range of totals and
+// the days they are due
 export function OrdersFilters({ filters, onChange }: OrdersFiltersProps) {
   // The address holds the client's id: the picker shows their name once it's read
   const { data: client } = useQuery({ ...clientQueries.detail(filters.client ?? ''), enabled: Boolean(filters.client) })
@@ -51,6 +52,22 @@ export function OrdersFilters({ filters, onChange }: OrdersFiltersProps) {
           <SelectItem value={ANY_STATUS}>Any status</SelectItem>
           {Object.entries(ORDER_STATUS_LABELS).map(([status, label]) => (
             <SelectItem key={status} value={status}>
+              {label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select
+        value={filters.payment ?? ANY_PAYMENT}
+        onValueChange={(payment) => set({ payment: payment === ANY_PAYMENT ? undefined : (payment as OrderPaymentStatus) })}
+      >
+        <SelectTrigger aria-label="Payment" className="w-40">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ANY_PAYMENT}>Any payment</SelectItem>
+          {Object.entries(ORDER_PAYMENT_LABELS).map(([payment, label]) => (
+            <SelectItem key={payment} value={payment}>
               {label}
             </SelectItem>
           ))}

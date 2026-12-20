@@ -5,7 +5,13 @@ import { Badge } from '@/shared/components/ui/badge'
 import { formatDateTime } from '@/shared/lib'
 
 import { bookingQueries } from '../api/booking-queries'
-import { ORDER_STATUS_LABELS, orderItemsLabel, orderStatusVariant, orderTotalLabel } from '../model/booking'
+import {
+  ORDER_STATUS_LABELS,
+  orderItemsLabel,
+  orderPaymentLabel,
+  orderStatusVariant,
+  orderTotalLabel,
+} from '../model/booking'
 
 interface ClientOrdersProps {
   clientId: string
@@ -41,6 +47,7 @@ export function ClientOrders({ clientId }: ClientOrdersProps) {
             <span className="text-body-sm text-muted-foreground">
               <span className="font-mono">{order.order_number}</span> · Due{' '}
               <time dateTime={order.due_at}>{formatDateTime(order.due_at)}</time> · {orderTotalLabel(order)}
+              {order.payment_status !== 'UNPAID' && ` · ${orderPaymentLabel(order)}`}
             </span>
           </Link>
         </li>
