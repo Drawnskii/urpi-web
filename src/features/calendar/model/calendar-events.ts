@@ -106,11 +106,27 @@ export function classEvent(cell: ClassCell, timetable: Timetable, today: string)
   }
 }
 
-// The day and clock times of a span as the calendar says it ("2026-12-01T09:30:00-05:00", or a whole day's date)
-export function spanOf({ startStr, endStr, allDay }: { startStr: string; endStr: string; allDay: boolean }): CalendarSpan {
+// A span as the calendar says it: "2026-12-01T09:30:00-05:00" both ends, or whole days' dates, the end just past it
+interface LibrarySpan {
+  startStr: string
+  endStr: string
+  allDay: boolean
+}
+
+// Its day and clock times. One that ends at midnight ends that day, at its last minute
+export function spanOf({ startStr, endStr, allDay }: LibrarySpan): CalendarSpan {
   const day = startStr.slice(0, 10)
   if (allDay) return { day }
-  return { day, start: startStr.slice(11, 19), end: endStr.slice(11, 19) || undefined }
+  const end = endStr.slice(11, 19) || undefined
+  return { day, start: startStr.slice(11, 19), end: end === '00:00:00' ? '23:59:00' : end }
+}
+
+// Whether it stays on one day: what a dialog can start from
+export function isOneDay({ startStr, endStr, allDay }: LibrarySpan) {
+  const day = startStr.slice(0, 10)
+  const next = addDays(day, 1)
+  if (allDay) return endStr.slice(0, 10) === next
+  return endStr.slice(0, 10) === day || endStr.slice(0, 19) === `${next}T00:00:00`
 }
 
 const MINUTES_IN_DAY = 24 * 60

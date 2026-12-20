@@ -10,7 +10,7 @@ import { useEffect, type ComponentProps } from 'react'
 
 import type { CalendarView } from '@/shared/lib'
 
-import { spanOf, type CalendarItem, type CalendarSpan } from '../model/calendar-events'
+import { isOneDay, spanOf, type CalendarItem, type CalendarSpan } from '../model/calendar-events'
 import { renderClosure, renderEvent } from './event-content'
 import './business-calendar.css'
 
@@ -87,7 +87,7 @@ export default function BusinessCalendar({
       editable={interactive}
       selectable={interactive}
       snapDuration={{ minutes: snapMinutes }}
-      selectAllow={(span) => span.startStr.slice(0, 10) >= today}
+      selectAllow={(span) => span.startStr.slice(0, 10) >= today && isOneDay(span)}
       eventAllow={(span) => span.startStr.slice(0, 10) >= today}
       select={(info) => {
         onPick(spanOf(info))

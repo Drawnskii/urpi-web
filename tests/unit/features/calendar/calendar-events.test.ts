@@ -7,6 +7,7 @@ import {
   classEvent,
   closedEvents,
   closureEvents,
+  isOneDay,
   openingTime,
   spanOf,
 } from '@/features/calendar/model/calendar-events'
@@ -153,6 +154,15 @@ describe('where something was picked or dropped', () => {
 
     expect(spanOf(picked)).toEqual({ day: '2026-12-01', start: '09:30:00', end: '10:00:00' })
     expect(spanOf({ startStr: '2026-12-01', endStr: '2026-12-02', allDay: true })).toEqual({ day: '2026-12-01' })
+  })
+
+  it('ends a span that reaches midnight on its own day, and knows one that goes into another', () => {
+    const late = { startStr: '2026-12-01T23:00:00-05:00', endStr: '2026-12-02T00:00:00-05:00', allDay: false }
+
+    expect(spanOf(late).end).toBe('23:59:00')
+    expect([late, { ...late, endStr: '2026-12-02T10:00:00-05:00' }].map(isOneDay)).toEqual([true, false])
+    expect(isOneDay({ startStr: '2026-12-01', endStr: '2026-12-02', allDay: true })).toBe(true)
+    expect(isOneDay({ startStr: '2026-12-01', endStr: '2026-12-04', allDay: true })).toBe(false)
   })
 })
 
