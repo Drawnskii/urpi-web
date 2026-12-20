@@ -60,9 +60,6 @@ interface CalendarViewProps {
   onOpenEnrollment: (enrollment: Enrollment) => void
 }
 
-const clock = (minutes: number) =>
-  `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}:00`
-
 // The calendar itself: appointments and classes on one grid, what opens on a click and what a drag asks
 export function CalendarView({
   view,
@@ -143,7 +140,7 @@ export function CalendarView({
             today={today}
             events={events}
             scrollTime={scrollTime}
-            snap={clock(snapMinutes)}
+            snapMinutes={snapMinutes}
             interactive={view !== 'list' && !isMobileScreen()}
             onOpen={handleOpen}
             onPick={onPick}

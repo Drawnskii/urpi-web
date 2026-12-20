@@ -9,7 +9,7 @@ import {
 } from '@/features/bookings'
 import { classTypeColor, classTypeName, type DayChange, type Timetable, type TimetableSlot } from '@/features/classes'
 import type { ScheduleOverrideDay } from '@/features/tenants'
-import { addDays } from '@/shared/lib'
+import { addDays, timeOfMinutes } from '@/shared/lib'
 
 // What is on the calendar, as FullCalendar takes it. Every time is a day and a clock time in the business's zone, which
 // the calendar is set to, so the browser's zone changes nothing
@@ -120,11 +120,6 @@ function minutesOf(time: string) {
   return hours * 60 + minutes
 }
 
-function clock(minutes: number) {
-  const hours = Math.floor(minutes / 60)
-  return `${String(hours).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}:00`
-}
-
 // The hours closed for appointments, as background events that shade the calendar: what each day's open windows leave
 export function closedEvents(hours: OpeningHours) {
   return hours.days.flatMap(({ day, windows }) => {
@@ -136,8 +131,8 @@ export function closedEvents(hours: OpeningHours) {
     }
     if (cursor < MINUTES_IN_DAY) spans.push([cursor, MINUTES_IN_DAY])
     return spans.map(([from, to]) => ({
-      start: `${day}T${clock(from)}`,
-      end: to === MINUTES_IN_DAY ? `${addDays(day, 1)}T00:00:00` : `${day}T${clock(to)}`,
+      start: `${day}T${timeOfMinutes(from)}:00`,
+      end: to === MINUTES_IN_DAY ? `${addDays(day, 1)}T00:00:00` : `${day}T${timeOfMinutes(to)}:00`,
       display: 'background' as const,
     }))
   })
@@ -165,6 +160,6 @@ export function openingTime(
   const weekly = hours?.days.flatMap((day) => day.windows) ?? []
   const spans = [...weekly, ...overrides.flatMap((each) => each.windows), ...taken]
   if (spans.length === 0) return '08:00:00'
-  const first = Math.floor(Math.min(...spans.map((span) => minutesOf(span.start))) / 60)
-  return `${String(first).padStart(2, '0')}:00:00`
+  const first = Math.min(...spans.map((span) => minutesOf(span.start)))
+  return `${timeOfMinutes(first - (first % 60))}:00`
 }

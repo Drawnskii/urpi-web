@@ -1,4 +1,4 @@
-import FullCalendar, { useCalendarController } from '@fullcalendar/react'
+import FullCalendar, { useCalendarController, type EventChangeInfo } from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/react/daygrid'
 import interactionPlugin from '@fullcalendar/react/interaction'
 import listPlugin from '@fullcalendar/react/list'
@@ -27,14 +27,14 @@ const VIEWS: Record<CalendarView, string> = {
 // 24-hour clock everywhere, like the rest of the app
 const CLOCK = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' } as const
 
-export interface BusinessCalendarProps {
+interface BusinessCalendarProps {
   view: CalendarView
   date: string // a day of what is shown, YYYY-MM-DD
   timezone: string // the business's: the days and the times are in it
   today: string // in that zone: nothing before it is picked or dropped on
   events: ComponentProps<typeof FullCalendar>['events']
   scrollTime: string // where the day views open: they draw the whole day
-  snap: string // HH:MM:SS a drag moves by
+  snapMinutes: number // what a drag moves by
   interactive: boolean // time can be picked and events dragged: not on a phone, where a finger scrolls
   onOpen: (item: CalendarItem) => void
   onPick: (span: CalendarSpan) => void
@@ -51,7 +51,7 @@ export default function BusinessCalendar({
   today,
   events,
   scrollTime,
-  snap,
+  snapMinutes,
   interactive,
   onOpen,
   onPick,
@@ -64,7 +64,7 @@ export default function BusinessCalendar({
     controller.gotoDate(date)
   }, [controller, view, date])
 
-  function handleMove({ event, revert }: { event: { startStr: string; endStr: string; allDay: boolean; extendedProps: Record<string, unknown> }; revert: () => void }) {
+  function handleMove({ event, revert }: EventChangeInfo) {
     onMove(event.extendedProps.item as CalendarItem, spanOf(event), revert)
   }
 
@@ -86,7 +86,7 @@ export default function BusinessCalendar({
       backgroundEventContent={renderClosure}
       editable={interactive}
       selectable={interactive}
-      snapDuration={snap}
+      snapDuration={{ minutes: snapMinutes }}
       selectAllow={(span) => span.startStr.slice(0, 10) >= today}
       eventAllow={(span) => span.startStr.slice(0, 10) >= today}
       select={(info) => {
