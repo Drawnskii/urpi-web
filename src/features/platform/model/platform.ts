@@ -36,6 +36,9 @@ export type AdminAction =
   | 'AGENT_TURNED_OFF'
   | 'SUPPORT_STARTED'
   | 'SUPPORT_ENDED'
+  | 'ANNOUNCEMENT_PUBLISHED'
+  | 'ANNOUNCEMENT_ENDED'
+  | 'FEATURE_SET'
 
 export const ACTION_LABELS: Record<AdminAction, string> = {
   STAFF_GRANTED: 'Given access',
@@ -53,6 +56,9 @@ export const ACTION_LABELS: Record<AdminAction, string> = {
   AGENT_TURNED_OFF: 'Turned the agent off',
   SUPPORT_STARTED: 'Started a support session',
   SUPPORT_ENDED: 'Ended a support session',
+  ANNOUNCEMENT_PUBLISHED: 'Published a notice',
+  ANNOUNCEMENT_ENDED: 'Took a notice down',
+  FEATURE_SET: 'Switched a feature',
 }
 
 // Mirrors AuditEntryOut

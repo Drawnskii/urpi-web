@@ -24,6 +24,10 @@ export const platformQueries = {
     }),
   tenants: () => queryOptions({ queryKey: [...platformQueries.all(), 'tenants'], queryFn: platformApi.tenants }),
   // The numbers move all day but are read, not watched: a minute of staleness is fine
+  announcements: () => queryOptions({ queryKey: [...platformQueries.all(), 'announcements'], queryFn: platformApi.announcements }),
+  // Settings and seed data: they change with a deploy
+  modelPrices: () => queryOptions({ queryKey: [...platformQueries.all(), 'config', 'model-prices'], queryFn: platformApi.modelPrices, staleTime: 5 * 60_000 }),
+  agentCatalog: () => queryOptions({ queryKey: [...platformQueries.all(), 'config', 'agent-catalog'], queryFn: platformApi.agentCatalog, staleTime: 5 * 60_000 }),
   businessStats: (range: PlatformRange) =>
     queryOptions({
       queryKey: [...platformQueries.all(), 'stats', 'business', range],

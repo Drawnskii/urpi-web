@@ -40,6 +40,7 @@ export interface TenantPage extends TenantRow {
   cost_per_reply_usd: string | null
   usage_by_purpose: { purpose: UsagePurpose; calls: number; failed: number; cost_usd: string }[]
   recent_failed_sends: { failed_at: string; reason: string }[]
+  features: { flag: string; enabled: boolean; switched: boolean }[] // switched: staff set it, else the default
   support_access_allowed: boolean // false: a support session waits for the owner's approval
   support_sessions: SupportSession[] // those waiting or running
 }
@@ -62,6 +63,7 @@ export type TenantAction =
   | { kind: 'sync-templates' }
   | { kind: 'retry-connection' }
   | { kind: 'agent-off' }
+  | { kind: 'feature'; flag: string; enabled: boolean | null } // null: follow the default again
 
 export const SUSPENSION_REASON_MAX_LENGTH = 500
 

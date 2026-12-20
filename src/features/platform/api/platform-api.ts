@@ -3,6 +3,7 @@ import type { SupportSession } from '@/features/support'
 import { http } from '@/shared/api'
 
 import type { AuditEntry, Enrollment, Staff } from '../model/platform'
+import type { Announcement, AgentCatalog, ModelPrice, PublishAnnouncementInput } from '../model/config'
 import type { BusinessStats, Costs, Operations, PlatformRange } from '../model/platform-stats'
 import type { TenantAction, TenantPage, TenantRow } from '../model/tenants'
 
@@ -21,6 +22,8 @@ function actionRequest(action: TenantAction): [path: string, method: string, bod
       return ['connection/retry', 'POST']
     case 'agent-off':
       return ['agent/off', 'POST']
+    case 'feature':
+      return [`features/${action.flag}`, 'PUT', { enabled: action.enabled }]
   }
 }
 
@@ -42,6 +45,11 @@ export const platformApi = {
     http<{ url: string }>(`/admin/tenants/${tenantId}/support/${sessionId}/ticket`, { method: 'POST' }),
   endSupport: (tenantId: string, sessionId: string) =>
     http<void>(`/admin/tenants/${tenantId}/support/${sessionId}`, { method: 'DELETE' }),
+  announcements: () => http<Announcement[]>('/admin/announcements'),
+  publishAnnouncement: (input: PublishAnnouncementInput) => http<Announcement>('/admin/announcements', { method: 'POST', body: input }),
+  endAnnouncement: (announcementId: string) => http<void>(`/admin/announcements/${announcementId}`, { method: 'DELETE' }),
+  modelPrices: () => http<ModelPrice[]>('/admin/config/model-prices'),
+  agentCatalog: () => http<AgentCatalog>('/admin/config/agent-catalog'),
   businessStats: ({ from, to }: PlatformRange) => http<BusinessStats>('/admin/stats/business', { params: { from, to } }),
   costs: () => http<Costs>('/admin/stats/costs'),
   operations: ({ from, to }: PlatformRange) => http<Operations>('/admin/stats/operations', { params: { from, to } }),

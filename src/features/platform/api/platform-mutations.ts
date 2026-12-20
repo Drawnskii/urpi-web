@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { leavePage } from '@/shared/api'
 
+import type { PublishAnnouncementInput } from '../model/config'
 import type { TenantAction } from '../model/tenants'
 import { platformApi } from './platform-api'
 import { platformQueries } from './platform-queries'
@@ -48,6 +49,23 @@ export const useSupportLink = (tenantId: string) =>
   useSupportChange((sessionId: string) => platformApi.supportLink(tenantId, sessionId))
 export const useEndSupportSession = (tenantId: string) =>
   useSupportChange((sessionId: string) => platformApi.endSupport(tenantId, sessionId))
+
+// However it went, the notices and the audit log are read again
+export function usePublishAnnouncement() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (input: PublishAnnouncementInput) => platformApi.publishAnnouncement(input),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: platformQueries.all() }),
+  })
+}
+
+export function useEndAnnouncement() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (announcementId: string) => platformApi.endAnnouncement(announcementId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: platformQueries.all() }),
+  })
+}
 
 export function useAdminSignOut() {
   return useMutation({
