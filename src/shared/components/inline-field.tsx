@@ -1,6 +1,7 @@
 import { useState, type ComponentProps } from 'react'
 
 import { Input } from '@/shared/components/ui/input'
+import { useWriteLock } from '@/shared/hooks'
 
 interface InlineFieldProps extends Pick<ComponentProps<typeof Input>, 'inputMode' | 'placeholder' | 'className'> {
   label: string // the field's accessible name: there is no visible label in a table's row
@@ -13,6 +14,7 @@ interface InlineFieldProps extends Pick<ComponentProps<typeof Input>, 'inputMode
 // be saved says why and is not sent. The row remounts it (by key) when the server's value changes
 export function InlineField({ label, value, check, save, ...props }: InlineFieldProps) {
   const [text, setText] = useState(value)
+  const lock = useWriteLock()
   const error = check(text)
 
   async function commit() {
@@ -29,6 +31,8 @@ export function InlineField({ label, value, check, save, ...props }: InlineField
       <Input
         {...props}
         aria-label={label}
+        readOnly={lock !== null}
+        title={lock ?? undefined}
         value={text}
         aria-invalid={Boolean(error)}
         onChange={(event) => setText(event.target.value)}
