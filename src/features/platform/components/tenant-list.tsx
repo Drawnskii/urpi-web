@@ -1,6 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { BUSINESS_TYPES, type BusinessType } from '@/features/tenants'
 import { LabelledSelect } from '@/shared/components/labelled-select'
 import { SearchInput } from '@/shared/components/search-input'
 import { Badge } from '@/shared/components/ui/badge'
@@ -13,6 +12,7 @@ import { useAdminLocation } from '../hooks/use-admin-location'
 import { navigate } from '../model/location'
 import {
   CONNECTION_LABELS,
+  TYPE_LABELS,
   filtersToSearch,
   filterTenants,
   healthFlags,
@@ -22,7 +22,6 @@ import {
 import { AdminLink } from './admin-link'
 
 const ALL = 'ALL' // a select's "no filter"
-const TYPE_LABELS = Object.fromEntries(BUSINESS_TYPES.map(({ value, label }) => [value, label])) as Record<BusinessType, string>
 const SHOW_LABELS = { [ALL]: 'All', attention: 'Need attention', suspended: 'Suspended' }
 
 // Every business with how it is doing: search and filters (kept in the address), and a link to each one's page

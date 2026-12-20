@@ -65,6 +65,8 @@ export type TenantAction =
 
 export const SUSPENSION_REASON_MAX_LENGTH = 500
 
+export const TYPE_LABELS = Object.fromEntries(BUSINESS_TYPES.map(({ value, label }) => [value, label])) as Record<BusinessType, string>
+
 export const CONNECTION_LABELS: Record<ConnectionStatus | 'NONE', string> = {
   ACTIVE: 'Connected',
   CONNECTING: 'Connecting',
