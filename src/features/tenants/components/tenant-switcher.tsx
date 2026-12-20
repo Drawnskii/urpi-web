@@ -14,7 +14,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/s
 import { tenantQueries } from '../api/tenant-queries'
 import { useCurrentTenant } from '../hooks/use-current-tenant'
 import { setCurrentTenant } from '../model/current-tenant-store'
-import { roleLabel, tenantInitial, type UserTenant } from '../model/tenant'
+import { isSupport, roleLabel, tenantInitial, type UserTenant } from '../model/tenant'
 
 interface TenantSwitcherProps {
   // The new business is remembered already. Every cached chat and template is the old business's,
@@ -90,13 +90,17 @@ export function TenantSwitcher({ onTenantChange, onNewBusiness }: TenantSwitcher
                 {tenant.tenant_id === current?.tenant_id && <CheckIcon aria-label="Current" className="ml-auto" />}
               </DropdownMenuItem>
             ))}
-            {tenants.length > 0 && <DropdownMenuSeparator />}
-            <DropdownMenuItem onSelect={onNewBusiness} className="gap-2 p-2">
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-md border bg-transparent">
-                <PlusIcon aria-hidden="true" className="size-4" />
-              </span>
-              <span className="font-medium text-muted-foreground">Add business</span>
-            </DropdownMenuItem>
+            {!isSupport(current) && (
+              <>
+                {tenants.length > 0 && <DropdownMenuSeparator />}
+                <DropdownMenuItem onSelect={onNewBusiness} className="gap-2 p-2">
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-md border bg-transparent">
+                    <PlusIcon aria-hidden="true" className="size-4" />
+                  </span>
+                  <span className="font-medium text-muted-foreground">Add business</span>
+                </DropdownMenuItem>
+              </>
+            )}
           </DropdownMenuContent>
         </DropdownMenu>
       </SidebarMenuItem>

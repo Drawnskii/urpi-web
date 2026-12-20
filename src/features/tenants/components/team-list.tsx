@@ -10,17 +10,21 @@ import { tenantQueries } from '../api/tenant-queries'
 import { useCurrentTenant } from '../hooks/use-current-tenant'
 import {
   describeRoleChange,
+  isSupport,
   memberFullName,
   otherRole,
   roleLabel,
+  teamOf,
   UNNAMED_MEMBER,
   type TenantMember,
 } from '../model/tenant'
 
 // The business's people and their roles. An owner makes another one an owner, or a member again
 export function TeamList() {
-  const { data: members } = useSuspenseQuery(tenantQueries.members())
-  const myMemberId = useCurrentTenant()?.member_id
+  const { data: everyone } = useSuspenseQuery(tenantQueries.members())
+  const members = teamOf(everyone)
+  const tenant = useCurrentTenant()
+  const myMemberId = tenant?.member_id
   const hasOneOwner = members.filter((member) => member.role === 'OWNER').length === 1
 
   return (
@@ -31,6 +35,7 @@ export function TeamList() {
           member={member}
           isMe={member.member_id === myMemberId}
           isOnlyOwner={hasOneOwner && member.role === 'OWNER'}
+          canChange={!isSupport(tenant)} // roles stay the owners'
         />
       ))}
     </ul>
@@ -41,9 +46,10 @@ interface MemberRowProps {
   member: TenantMember
   isMe: boolean
   isOnlyOwner: boolean // they can't stop being one
+  canChange: boolean
 }
 
-function MemberRow({ member, isMe, isOnlyOwner }: MemberRowProps) {
+function MemberRow({ member, isMe, isOnlyOwner, canChange }: MemberRowProps) {
   const name = memberFullName(member) ?? UNNAMED_MEMBER
 
   return (
@@ -58,7 +64,7 @@ function MemberRow({ member, isMe, isOnlyOwner }: MemberRowProps) {
           {isOnlyOwner && '. A business keeps at least one owner.'}
         </p>
       </div>
-      {!isOnlyOwner && <ChangeRoleButton member={member} name={name} isMe={isMe} />}
+      {canChange && !isOnlyOwner && <ChangeRoleButton member={member} name={name} isMe={isMe} />}
     </li>
   )
 }

@@ -14,8 +14,11 @@ export { getCurrentTenantId, resetCurrentTenant, setCurrentTenant, useCurrentTen
 export {
   can,
   canOpen,
+  isSupport,
   memberFullName,
   memberShortName,
+  signalsClient,
+  teamOf,
   UNNAMED_MEMBER,
   type TenantMember,
   type UserTenant,

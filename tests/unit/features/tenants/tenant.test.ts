@@ -4,10 +4,13 @@ import {
   can,
   canOpen,
   describeRoleChange,
+  isSupport,
   memberFullName,
   memberShortName,
   otherRole,
   roleLabel,
+  signalsClient,
+  teamOf,
   tenantInitial,
   type UserTenant,
 } from '@/features/tenants/model/tenant'
@@ -92,5 +95,38 @@ describe('member names', () => {
     expect(memberShortName({ ...ana, first_name: null })).toBe('García')
     expect(memberFullName({ ...ana, first_name: null, last_name: null })).toBeNull()
     expect(memberShortName({ ...ana, first_name: null, last_name: null })).toBeNull()
+  })
+})
+
+describe('a support visit', () => {
+  const visit: UserTenant = { ...pizza, role: 'SUPPORT' }
+
+  it('is named so, and has no alerts of its own to open', () => {
+    expect([roleLabel('SUPPORT'), isSupport(visit), isSupport(pizza), isSupport(null)]).toEqual([
+      'Urpi Support',
+      true,
+      false,
+      false,
+    ])
+    expect([canOpen(visit, '/notifications'), canOpen(pizza, '/notifications'), canOpen(visit, '/chats')]).toEqual([
+      false,
+      true,
+      true,
+    ])
+  })
+
+  it('tells no client it read or is typing, and neither does a suspended business', () => {
+    expect([signalsClient(pizza), signalsClient(visit), signalsClient({ ...pizza, suspended: true })]).toEqual([
+      true,
+      false,
+      false,
+    ])
+  })
+
+  it('is not one of the team', () => {
+    const member = { member_id: 'm1', role: 'MEMBER', first_name: 'Ana', last_name: null } as const
+    const support = { member_id: 's1', role: 'SUPPORT', first_name: 'Urpi Support', last_name: null } as const
+
+    expect(teamOf([member, support])).toEqual([member])
   })
 })

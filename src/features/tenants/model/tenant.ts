@@ -1,7 +1,8 @@
 // Mirrors app/modules/tenant/api/schemas.py. The user's word for a tenant is "business": say that in the UI
 import type { Business, BusinessModule, BusinessType } from './business'
 
-export type TenantMemberRole = 'OWNER' | 'MEMBER'
+// SUPPORT: Urpi's staff inside the business, only through a support session. Never one of the team
+export type TenantMemberRole = 'OWNER' | 'MEMBER' | 'SUPPORT'
 
 // What a role may do beyond the daily work. Which role may do which is the backend's (ROLE_PERMISSIONS):
 // it answers each business's list, and 403 MissingPermissionError to whoever lacks one
@@ -67,12 +68,29 @@ const PAGE_MODULES: Partial<Record<string, BusinessModule[]>> = {
 }
 
 export function canOpen(tenant: UserTenant | null, path: string) {
+  // A member's own alerts: a support session has none
+  if (path === '/notifications' && isSupport(tenant)) return false
   const needed = PAGE_PERMISSIONS[path]
   const modules = PAGE_MODULES[path]
   return (!needed || can(tenant, needed)) && (!modules || modules.some((module) => tenant?.modules.includes(module)))
 }
 
-const ROLE_LABELS: Record<TenantMemberRole, string> = { OWNER: 'Owner', MEMBER: 'Member' }
+export function isSupport(tenant: UserTenant | null) {
+  return tenant?.role === 'SUPPORT'
+}
+
+// Whether opening a chat or typing in it may tell its client (blue ticks, "typing…"): not from a suspended business,
+// and never from a support visit
+export function signalsClient(tenant: UserTenant | null) {
+  return !tenant?.suspended && !isSupport(tenant)
+}
+
+// The people of the business: Urpi's support rows name what staff wrote, and are not listed or picked
+export function teamOf(members: TenantMember[]) {
+  return members.filter((member) => member.role !== 'SUPPORT')
+}
+
+const ROLE_LABELS: Record<TenantMemberRole, string> = { OWNER: 'Owner', MEMBER: 'Member', SUPPORT: 'Urpi Support' }
 
 export function roleLabel(role: TenantMemberRole) {
   return ROLE_LABELS[role]

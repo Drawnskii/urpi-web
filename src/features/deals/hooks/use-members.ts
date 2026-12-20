@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { memberFullName, memberShortName, tenantQueries, UNNAMED_MEMBER, type TenantMember } from '@/features/tenants'
+import { memberFullName, memberShortName, teamOf, tenantQueries, UNNAMED_MEMBER } from '@/features/tenants'
 
 // The business's members by id, for who owns a deal and who left a line. Not suspense: a card shows at once, and
 // its owner's name when the team arrives
@@ -9,7 +9,7 @@ export function useMembers() {
   const byId = new Map((members ?? []).map((member) => [member.member_id, member]))
 
   return {
-    members: members ?? ([] as TenantMember[]),
+    members: teamOf(members ?? []), // who can own a deal
     // "Ana": for a card; null for no owner
     shortName: (memberId: string | null) => {
       if (memberId === null) return null
