@@ -66,6 +66,7 @@ export function DialogView({
               size="icon-sm"
               className="-my-1 -ml-2"
               aria-label="Back"
+              data-back
               disabled={isPending}
               onClick={onBack}
             >
@@ -115,10 +116,10 @@ export function DialogView({
   )
 
   return submit ? (
-    <form onSubmit={handleSubmit} noValidate className="grid min-w-0 gap-4">
+    <form onSubmit={handleSubmit} noValidate className="grid min-w-0 grid-cols-1 gap-4">
       {view}
     </form>
   ) : (
-    <div className="grid min-w-0 gap-4">{view}</div>
+    <div className="grid min-w-0 grid-cols-1 gap-4">{view}</div>
   )
 }
