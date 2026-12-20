@@ -1,4 +1,5 @@
-// What each card counts, once: the backend's docstrings (app/stats.py and each module's stats) say the same
+// What each card counts, once: the backend's docstrings (app/stats.py, each module's stats and
+// usage/domain/value_objects.py) say the same
 export const DEFINITIONS = {
   conversations: 'Chats where a client wrote at least once in these days.',
   newClients: 'Clients who wrote to you for the first time in these days. Those you add by hand are not counted.',
@@ -14,4 +15,10 @@ export const DEFINITIONS = {
     'Appointments scheduled for these days, whenever they were booked. Cancelled ones are apart. The no-show rate is out of those that were due: done or missed.',
   classes: 'Enrollments made in these days, cancelled ones left out. The amount adds up the confirmed ones.',
   messagesUsed: 'Messages the agent sent in these days, whatever the chat. Your team’s replies do not count.',
+  aiCost:
+    'What the AI behind Urpi cost in these days, for anything: replying, reading messages and your files, searches, voice notes, receipts and your test chat.',
+  repliesWritten:
+    'Client messages, or a burst of them, that Urpi wrote a reply for. One the client overtook before it was sent counts too: it was paid for.',
+  costPerReply:
+    'The average of everything one of those replies took: reading the message, searching what you told Urpi and writing.',
 } as const
