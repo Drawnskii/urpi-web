@@ -1,0 +1,138 @@
+import { useState, type ReactNode } from 'react'
+
+import { DialogView } from '@/shared/components/dialog-view'
+import { FormField } from '@/shared/components/form-field'
+import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from '@/shared/components/ui/alert-dialog'
+import { Button } from '@/shared/components/ui/button'
+import { Textarea } from '@/shared/components/ui/textarea'
+
+import { useTenantAction } from '../api/platform-mutations'
+import { SUSPENSION_REASON_MAX_LENGTH, type TenantAction, type TenantPage } from '../model/tenants'
+
+interface ActionButtonProps {
+  tenantId: string
+  label: string // the button's, and the confirmation's
+  title: string
+  description: ReactNode
+  destructive?: boolean
+  action: () => TenantAction | string // or why it can't be done yet
+  children?: ReactNode // the dialog's fields
+  onClose?: () => void
+}
+
+// One action on a business: a button that asks first. The dialog stays open until the server confirms, or
+// shows why not
+function ActionButton({ tenantId, label, title, description, destructive, action, children, onClose }: ActionButtonProps) {
+  const [isOpen, setIsOpen] = useState(false)
+  const [problem, setProblem] = useState<string>()
+  const act = useTenantAction(tenantId)
+
+  function handleOpenChange(open: boolean) {
+    setIsOpen(open)
+    if (open) return
+    act.reset()
+    setProblem(undefined)
+    onClose?.()
+  }
+
+  function submit() {
+    const wanted = action()
+    if (typeof wanted === 'string') return setProblem(wanted)
+    setProblem(undefined)
+    act.mutate(wanted, { onSuccess: () => handleOpenChange(false) })
+  }
+
+  return (
+    <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
+      <AlertDialogTrigger asChild>
+        <Button type="button" variant={destructive ? 'destructive' : 'outline'} size="sm">
+          {label}
+        </Button>
+      </AlertDialogTrigger>
+      <AlertDialogContent>
+        <DialogView
+          alert
+          title={title}
+          description={description}
+          onCancel={() => handleOpenChange(false)}
+          error={problem ?? act.error?.message}
+          submit={{ label, pendingLabel: 'Working…', isPending: act.isPending, destructive, onSubmit: submit }}
+        >
+          {children}
+        </DialogView>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}
+
+function SuspendButton({ tenantId, name }: { tenantId: string; name: string }) {
+  const [reason, setReason] = useState('')
+
+  return (
+    <ActionButton
+      tenantId={tenantId}
+      label="Suspend"
+      title={`Suspend ${name}?`}
+      description="For abuse. Its people can still sign in and read, but nothing is saved or sent, and Urpi stops answering. Client messages are still received."
+      destructive
+      action={() => (reason.trim() ? { kind: 'suspend', reason: reason.trim() } : 'Say why.')}
+      onClose={() => setReason('')}
+    >
+      <FormField id="suspension-reason" label="Reason" hint="Kept in the audit log">
+        <Textarea
+          id="suspension-reason"
+          aria-describedby="suspension-reason-note"
+          maxLength={SUSPENSION_REASON_MAX_LENGTH}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+        />
+      </FormField>
+    </ActionButton>
+  )
+}
+
+// Template sending: the other two of on, off and following Meta
+const TEMPLATE_CHOICES = [
+  { enabled: true, label: 'Force templates on', text: 'Templates send even if Meta shows no payment method.' },
+  { enabled: false, label: 'Force templates off', text: 'No template can be sent until this is changed.' },
+  { enabled: null, label: 'Templates follow Meta', text: 'They send while there is a payment method at Meta.' },
+]
+
+// What staff can do to this business now: only what applies to it
+export function TenantActions({ tenant }: { tenant: TenantPage }) {
+  const { tenant_id: tenantId, name, connection } = tenant
+
+  return (
+    <ul className="flex-row flex-wrap gap-2" aria-label="Actions">
+      <li>
+        {tenant.suspended_at ? (
+          <ActionButton tenantId={tenantId} label="Reactivate" title={`Reactivate ${name}?`} description="Its people can write and send again. What was skipped or refused stays so." action={() => ({ kind: 'reactivate' })} />
+        ) : (
+          <SuspendButton tenantId={tenantId} name={name} />
+        )}
+      </li>
+      {tenant.agent_mode !== 'OFF' && (
+        <li>
+          <ActionButton tenantId={tenantId} label="Turn agent off" title={`Turn off ${name}'s agent?`} description="Urpi stops answering its chats. The owner can turn it on again." action={() => ({ kind: 'agent-off' })} />
+        </li>
+      )}
+      {connection &&
+        connection.status !== 'DISCONNECTED' &&
+        TEMPLATE_CHOICES.filter(({ enabled }) => enabled !== connection.templates_override).map(({ enabled, label, text }) => (
+          <li key={label}>
+            <ActionButton tenantId={tenantId} label={label} title={`${label}?`} description={text} action={() => ({ kind: 'templates', enabled })} />
+          </li>
+        ))}
+      {connection?.status === 'ACTIVE' && (
+        <li>
+          <ActionButton tenantId={tenantId} label="Re-sync templates" title="Read the templates from Meta?" description="Their status is brought up to what Meta says now." action={() => ({ kind: 'sync-templates' })} />
+        </li>
+      )}
+      {connection?.status === 'CONNECTING' && (
+        <li>
+          <ActionButton tenantId={tenantId} label="Retry connection" title="Retry the connection?" description="Subscribes and registers the number again with Meta." action={() => ({ kind: 'retry-connection' })} />
+        </li>
+      )}
+    </ul>
+  )
+}
