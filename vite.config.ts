@@ -29,6 +29,8 @@ export default defineConfig(({ mode }) => {
       react(),
       tailwindcss(),
     ],
+    // Its own cache: two dev servers sharing one re-optimize over each other and serve 504s (a white page)
+    ...(isAdmin && { cacheDir: 'node_modules/.vite-admin' }),
     ...(isAdmin && { build: { outDir: 'dist-admin', rolldownOptions: { input: 'admin.html' } } }),
     resolve: {
       alias: {
