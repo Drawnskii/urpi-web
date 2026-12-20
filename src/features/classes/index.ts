@@ -1,4 +1,5 @@
 export { classesKeys, classesQueries } from './api/classes-queries'
+export { CancelClassDays } from './components/cancel-class-days'
 export { CancelCourseDialog } from './components/cancel-course-dialog'
 export { ClassesSettingsDialog } from './components/classes-settings-dialog'
 export { ClassTypesDialog } from './components/class-types-dialog'
