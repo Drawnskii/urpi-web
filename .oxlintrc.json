@@ -60,6 +60,7 @@
                 "group": [
                   "@/app",
                   "@/app/*",
+                  "@/admin/*",
                   "@/pages",
                   "@/pages/*",
                   "@/features",
@@ -96,6 +97,7 @@
                 "group": [
                   "@/app",
                   "@/app/*",
+                  "@/admin/*",
                   "@/pages",
                   "@/pages/*"
                 ],
@@ -124,9 +126,10 @@
               {
                 "group": [
                   "@/app",
-                  "@/app/*"
+                  "@/app/*",
+                  "@/admin/*"
                 ],
-                "message": "pages/ must not import from app/."
+                "message": "pages/ must not import from app/ or admin/."
               },
               {
                 "group": [
@@ -142,6 +145,32 @@
     {
       "files": [
         "src/app/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/features/*/**"
+                ],
+                "message": "Import features through their public API (@/features/<name>)."
+              },
+              {
+                "group": [
+                  "@/admin/*"
+                ],
+                "message": "app/ must not import from admin/: nothing of the admin app ships to businesses."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "src/admin/**"
       ],
       "rules": {
         "no-restricted-imports": [

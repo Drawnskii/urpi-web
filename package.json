@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:admin": "vite --mode admin",
     "build": "tsr generate && tsc -b && vite build",
+    "build:admin": "tsr generate && tsc -b && vite build --mode admin",
     "typecheck": "tsr generate && tsc -b",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",

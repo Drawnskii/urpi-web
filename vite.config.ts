@@ -2,25 +2,42 @@ import { fileURLToPath } from 'node:url'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { defineConfig, loadEnv } from 'vite'
+import { defineConfig, loadEnv, type Plugin } from 'vite'
+
+// The admin app's page is admin.html: the dev server answers its pages with it, as its web server does
+const adminPage: Plugin = {
+  name: 'admin-page',
+  configureServer(server) {
+    server.middlewares.use((request, _response, next) => {
+      // Not /api: signing in is a page navigation to the backend
+      if (request.headers.accept?.includes('text/html') && !request.url?.startsWith('/api/')) request.url = '/admin.html'
+      next()
+    })
+  },
+}
 
 // https://vite.dev/config/
+// Two apps from one source: the businesses' (the default) and Urpi staff's (--mode admin)
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
+  const isAdmin = mode === 'admin'
 
   return {
     plugins: [
-      // Reads tsr.config.json. Must run before the React plugin.
-      tanstackRouter(),
+      // Reads tsr.config.json. Must run before the React plugin. The admin app has no router
+      isAdmin ? adminPage : tanstackRouter(),
       react(),
       tailwindcss(),
     ],
+    ...(isAdmin && { build: { outDir: 'dist-admin', rolldownOptions: { input: 'admin.html' } } }),
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
     server: {
+      // The admin app's own port: the one the backend's AUTH_ADMIN_URL names
+      ...(isAdmin && { port: 5174, strictPort: true }),
       proxy: {
         // The backend has no /api prefix and no CORS: the dev server forwards /api/* to it.
         '/api': {
