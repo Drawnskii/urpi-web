@@ -29,7 +29,7 @@ export function BookAppointmentView({ today, initialDay, initialTime, onClose, o
   const [isAddingClient, setIsAddingClient] = useState(false) // the dialog shows the prospect's form in its place
   const [serviceId, setServiceId] = useState<string>()
   const [day, setDay] = useState(initialDay ?? today)
-  const [picking, setTime] = useState(initialTime)
+  const [chosenTime, setTime] = useState(initialTime)
   const [notes, setNotes] = useState('')
   const [formError, setFormError] = useState<string>()
   const { data: services, isError: servicesFailed } = useQuery(bookingQueries.services())
@@ -41,7 +41,7 @@ export function BookAppointmentView({ today, initialDay, initialTime, onClose, o
     ...bookingQueries.availability(day, service ?? ''),
     enabled: Boolean(day && service),
   })
-  const time = picking && free?.times.includes(picking) ? picking : undefined
+  const time = chosenTime && free?.times.includes(chosenTime) ? chosenTime : undefined
 
   function handleSubmit() {
     if (!picked) return setFormError('Choose who the appointment is for')

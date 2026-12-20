@@ -18,7 +18,7 @@ export const classesKeys = {
 }
 
 export const classesQueries = {
-  // The timetable's slots with the seats taken on each day they meet in the range: what the weekly grid shows
+  // The timetable's slots with the seats taken on each day they meet in the range: what the calendar shows
   timetable: (from: string, to: string) =>
     queryOptions({ queryKey: classesKeys.timetable(from, to), queryFn: () => classesApi.getTimetable(from, to) }),
   plans: () => queryOptions({ queryKey: classesKeys.plans(), queryFn: classesApi.listPlans }),

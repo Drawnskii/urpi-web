@@ -37,7 +37,10 @@ export function MoveClassDialog({ slot, name, from, to, canManage, onClose }: Mo
     ...(sameDay && { DAY: 'Only this date' }),
     ...(canManage && { WEEKLY: weekly }),
   } as Record<Scope, string>
+  const canMove = Object.keys(options).length > 0
   const onError = (error: Error) => setFormError(error.message)
+  const was = `${rangeLabel('day', from.day)}, ${dayTimeLabel(slot, from.change)}`
+  const becomes = `${rangeLabel('day', to.day)}, ${timeLabel(to.start)}–${timeLabel(to.end)}`
 
   function handleSubmit() {
     setFormError(undefined)
@@ -93,11 +96,11 @@ export function MoveClassDialog({ slot, name, from, to, canManage, onClose }: Mo
       <DialogContent>
         <DialogView
           title="Move the class?"
-          description={`${name}: ${rangeLabel('day', from.day)}, ${dayTimeLabel(slot, from.change)}, to ${rangeLabel('day', to.day)}, ${timeLabel(to.start)}–${timeLabel(to.end)}.`}
+          description={`${name}: ${was}, to ${becomes}.`}
           onCancel={() => onClose(false)}
           error={formError}
           submit={
-            Object.keys(options).length > 0
+            canMove
               ? {
                   label: 'Move',
                   pendingLabel: 'Moving…',
@@ -107,9 +110,7 @@ export function MoveClassDialog({ slot, name, from, to, canManage, onClose }: Mo
               : undefined
           }
         >
-          {Object.keys(options).length === 0 ? (
-            <p className="text-body-sm">Only whoever manages the business can change the day a class meets.</p>
-          ) : (
+          {canMove ? (
             <LabelledSelect
               id={`${id}-scope`}
               label="What changes"
@@ -118,6 +119,8 @@ export function MoveClassDialog({ slot, name, from, to, canManage, onClose }: Mo
               onChange={setScope}
               className="w-full"
             />
+          ) : (
+            <p className="text-body-sm">Only whoever manages the business can change the day a class meets.</p>
           )}
           {scope === 'DAY' && sameDay ? (
             <div className="flex items-center justify-between gap-3">
