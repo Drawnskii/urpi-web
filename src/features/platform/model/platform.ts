@@ -34,6 +34,8 @@ export type AdminAction =
   | 'TEMPLATES_SYNCED'
   | 'CONNECTION_RETRIED'
   | 'AGENT_TURNED_OFF'
+  | 'SUPPORT_STARTED'
+  | 'SUPPORT_ENDED'
 
 export const ACTION_LABELS: Record<AdminAction, string> = {
   STAFF_GRANTED: 'Given access',
@@ -49,6 +51,8 @@ export const ACTION_LABELS: Record<AdminAction, string> = {
   TEMPLATES_SYNCED: 'Re-synced templates',
   CONNECTION_RETRIED: 'Retried the connection',
   AGENT_TURNED_OFF: 'Turned the agent off',
+  SUPPORT_STARTED: 'Started a support session',
+  SUPPORT_ENDED: 'Ended a support session',
 }
 
 // Mirrors AuditEntryOut

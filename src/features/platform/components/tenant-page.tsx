@@ -10,6 +10,7 @@ import { formatCost, formatCount, formatDateTime } from '@/shared/lib'
 import { platformQueries } from '../api/platform-queries'
 import { AGENT_MODE_LABELS, CONNECTION_LABELS, healthFlags, type TenantPage as Tenant } from '../model/tenants'
 import { AdminLink } from './admin-link'
+import { SupportPanel } from './support-panel'
 import { TenantActions } from './tenant-actions'
 
 // One business: how it is, who works there, what it used and what failed, with what staff can do about it
@@ -93,6 +94,9 @@ function Details({ tenant }: { tenant: Tenant }) {
               note: `${formatCount(calls)} calls · ${formatCost(cost_usd)}`,
             }))}
           />
+        </Section>
+        <Section title="Support">
+          <SupportPanel tenant={tenant} />
         </Section>
         <Section title="Members">
           <Items

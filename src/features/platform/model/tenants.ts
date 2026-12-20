@@ -1,6 +1,7 @@
 // The businesses as Urpi's staff see them (GET /admin/tenants). Money is a decimal string of US dollars; the
 // month is UTC's, the same on the list and on a business's page
 import type { UsagePurpose } from '@/features/stats'
+import type { SupportSession } from '@/features/support'
 import { BUSINESS_TYPES, type BusinessModule, type BusinessType } from '@/features/tenants'
 
 export type ConnectionStatus = 'CONNECTING' | 'ACTIVE' | 'DISCONNECTED'
@@ -39,6 +40,18 @@ export interface TenantPage extends TenantRow {
   cost_per_reply_usd: string | null
   usage_by_purpose: { purpose: UsagePurpose; calls: number; failed: number; cost_usd: string }[]
   recent_failed_sends: { failed_at: string; reason: string }[]
+  support_access_allowed: boolean // false: a support session waits for the owner's approval
+  support_sessions: SupportSession[] // those waiting or running
+}
+
+// How long a support session may be started for, by its minutes; 30 unless picked
+export type SupportMinutes = '30' | '60' | '120' | '240'
+
+export const SUPPORT_MINUTES: Record<SupportMinutes, string> = {
+  30: '30 minutes',
+  60: '1 hour',
+  120: '2 hours',
+  240: '4 hours',
 }
 
 // What staff can do to a business

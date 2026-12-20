@@ -1,4 +1,5 @@
 import type { LogoutResult } from '@/features/auth'
+import type { SupportSession } from '@/features/support'
 import { http } from '@/shared/api'
 
 import type { AuditEntry, Enrollment, Staff } from '../model/platform'
@@ -32,6 +33,14 @@ export const platformApi = {
   auditLog: (params: { limit: number; offset: number }) => http<AuditEntry[]>('/admin/audit-log', { params }),
   tenants: () => http<TenantRow[]>('/admin/tenants'),
   tenant: (tenantId: string) => http<TenantPage>(`/admin/tenants/${tenantId}`),
+  // 201: it waits for the owner when the business asks for that
+  startSupport: (tenantId: string, input: { reason: string; minutes: number }) =>
+    http<SupportSession>(`/admin/tenants/${tenantId}/support`, { method: 'POST', body: input }),
+  // A link that opens the session in the business's app, once, for two minutes
+  supportLink: (tenantId: string, sessionId: string) =>
+    http<{ url: string }>(`/admin/tenants/${tenantId}/support/${sessionId}/ticket`, { method: 'POST' }),
+  endSupport: (tenantId: string, sessionId: string) =>
+    http<void>(`/admin/tenants/${tenantId}/support/${sessionId}`, { method: 'DELETE' }),
   act: (tenantId: string, action: TenantAction) => {
     const [path, method, body] = actionRequest(action)
     return http<void>(`/admin/tenants/${tenantId}/${path}`, { method, body })

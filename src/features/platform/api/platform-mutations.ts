@@ -33,6 +33,22 @@ export function useTenantAction(tenantId: string) {
   })
 }
 
+// However each one went, the business and the audit log are read again
+function useSupportChange<Input, Answer>(change: (input: Input) => Promise<Answer>) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: change,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: platformQueries.all() }),
+  })
+}
+
+export const useStartSupport = (tenantId: string) =>
+  useSupportChange((input: { reason: string; minutes: number }) => platformApi.startSupport(tenantId, input))
+export const useSupportLink = (tenantId: string) =>
+  useSupportChange((sessionId: string) => platformApi.supportLink(tenantId, sessionId))
+export const useEndSupportSession = (tenantId: string) =>
+  useSupportChange((sessionId: string) => platformApi.endSupport(tenantId, sessionId))
+
 export function useAdminSignOut() {
   return useMutation({
     mutationFn: async () => {
