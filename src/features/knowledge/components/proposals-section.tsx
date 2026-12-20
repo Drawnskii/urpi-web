@@ -1,7 +1,8 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from '@tanstack/react-router'
 import { toast } from 'sonner'
 
-import { can, useCurrentTenant } from '@/features/tenants'
+import { can, canOpen, chooseTenant, getCurrentTenantId, tenantQueries, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { formatDateTime } from '@/shared/lib'
 
@@ -57,6 +58,8 @@ function Proposal({
   canManage: boolean
 }) {
   const decide = useDecideChangeSet()
+  const queryClient = useQueryClient()
+  const navigate = useNavigate()
   const tenant = useCurrentTenant()
   // The kind of business and its classes are set up by whoever manages the business, not only whoever manages the agent
   const { changes } = proposal
@@ -64,15 +67,20 @@ function Proposal({
     changes.business !== null || changes.classes.length > 0 || changes.payment_methods.length > 0 || changes.payment_hours !== null
   const mayApply = !setsUpBusiness || can(tenant, 'MANAGE_BUSINESS')
 
-  function handleDecide(decision: 'apply' | 'discard') {
-    decide.mutate(
-      { changeSetId: proposal.id, decision, setsUpBusiness },
-      {
-        onSuccess: () => toast.success(decision === 'apply' ? 'Changes applied' : 'Changes discarded'),
-        // Someone decided it first (409): it leaves the list on its own, and the document has what they chose
-        onError: (error) => toast.error(error.message),
-      },
-    )
+  async function handleDecide(decision: 'apply' | 'discard') {
+    try {
+      // Not mutate's callbacks: the proposal is gone from the list, and this with it, before they would run
+      await decide.mutateAsync({ changeSetId: proposal.id, decision })
+    } catch (error) {
+      // Someone decided it first (409): it leaves the list on its own, and the document has what they chose
+      toast.error((error as Error).message)
+      return
+    }
+    toast.success(decision === 'apply' ? 'Changes applied' : 'Changes discarded')
+    // Hours, classes and plans are checked and adjusted on the calendar: there, once it is one the business has
+    if (decision !== 'apply' || (changes.classes.length === 0 && !changes.weekly_hours)) return
+    const tenants = queryClient.getQueryData(tenantQueries.list().queryKey) ?? []
+    if (canOpen(chooseTenant(tenants, getCurrentTenantId()), '/calendar')) void navigate({ to: '/calendar' })
   }
 
   return (

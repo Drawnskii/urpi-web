@@ -48,19 +48,19 @@ export function useAddText() {
 }
 
 // Applying writes into the document; both leave the list of proposals. Someone else deciding it first (409) leaves it
-// too: the lists are read again either way. One that set up the business (its type, modules or classes) also changes
-// what the menu offers and what the classes page shows
+// too: the lists are read again either way. What was applied may set up the business (its type, modules, classes or
+// hours), which changes the menu and the calendar: read again before the mutation resolves
 export function useDecideChangeSet() {
   const queryClient = useQueryClient()
   const refresh = useRefreshKnowledge()
   return useMutation({
-    mutationFn: ({ changeSetId, decision }: { changeSetId: string; decision: 'apply' | 'discard'; setsUpBusiness: boolean }) =>
+    mutationFn: ({ changeSetId, decision }: { changeSetId: string; decision: 'apply' | 'discard' }) =>
       decision === 'apply' ? knowledgeApi.applyChangeSet(changeSetId) : knowledgeApi.discardChangeSet(changeSetId),
-    onSuccess: (_changeSet, { decision, setsUpBusiness }) => {
-      if (decision === 'apply' && setsUpBusiness) {
-        void queryClient.invalidateQueries({ queryKey: tenantKeys.all })
-        void queryClient.invalidateQueries({ queryKey: classesKeys.all })
-      }
+    onSuccess: async (_changeSet, { decision }) => {
+      if (decision !== 'apply') return
+      await Promise.all(
+        [tenantKeys.all, classesKeys.all, bookingKeys.all].map((queryKey) => queryClient.invalidateQueries({ queryKey })),
+      )
     },
     onSettled: refresh,
   })
