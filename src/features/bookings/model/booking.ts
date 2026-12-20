@@ -14,13 +14,20 @@ export type OrderStatus =
 export type AppointmentStatus = 'BOOKED' | 'COMPLETED' | 'NO_SHOW' | 'CANCELLED'
 export type AttendanceConfirmation = 'WAITING' | 'CONFIRMED' | 'NO_REPLY'
 
+// Mirrors OrderPaymentStatus: recorded as money arrives (the drawer's payments)
+export type OrderPaymentStatus = 'UNPAID' | 'DEPOSIT' | 'PAID'
+
 // Mirrors OrderLineOut
 export interface OrderLine {
   item_id: string | null
   name: string
   unit_price: string | null
   currency: string | null
-  quantity: number
+  quantity: string // a decimal: 0.5 of "por kilo" is half a kilo
+  unit: string | null // how the product is sold; null: by the piece
+  notes: string | null
+  options: string[] // the choices made (a size, a flavor); unit_price has theirs
+  subtotal: string | null
 }
 
 // Mirrors OrderOut
@@ -36,8 +43,13 @@ export interface Order {
   delivery_address: string | null
   notes: string | null
   lines: OrderLine[]
-  total: string | null // null: a price is still to be confirmed
+  subtotal: string | null // of the lines; null: a price is still to be confirmed
+  delivery_fee: string
+  discount: string
+  total: string | null // what is owed; null with the subtotal
   currency: string | null
+  payment_status: OrderPaymentStatus
+  amount_paid: string
   placed_at: string | null
   created_at: string
 }
@@ -46,6 +58,12 @@ export interface Order {
 export interface ListedOrder extends Order {
   client_name: string | null // none: no name, not even on WhatsApp, or the client is gone
   client_phone_number: string | null // none: the client is gone
+}
+
+// Mirrors OrderChargesIn: decimals
+export interface OrderCharges {
+  delivery_fee: string
+  discount: string
 }
 
 // Mirrors OrderSort: what the list is ordered by
@@ -168,9 +186,29 @@ export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
   CANCELLED: 'Cancelled',
 }
 
-// "2 × Pan, 1 × Torta": what an order holds
+export const ORDER_PAYMENT_LABELS: Record<OrderPaymentStatus, string> = {
+  UNPAID: 'Not paid',
+  DEPOSIT: 'Deposit',
+  PAID: 'Paid',
+}
+
+// "Not paid", "Deposit $5.00", "Paid"
+export function orderPaymentLabel(order: Pick<Order, 'payment_status' | 'amount_paid' | 'currency'>) {
+  const label = ORDER_PAYMENT_LABELS[order.payment_status]
+  // Without a total there is no currency yet: the amount is in the business's usual one
+  return order.payment_status === 'DEPOSIT' ? `${label} ${formatMoney(order.amount_paid, order.currency ?? 'USD')}` : label
+}
+
+// "2 × Pan", "0.5 × Queso (por kilo)", "1 × Torta (Grande, Chocolate)": one line, without what was asked for it
+export function orderLineLabel(line: Pick<OrderLine, 'quantity' | 'name' | 'unit' | 'options'>) {
+  const quantity = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(Number(line.quantity))
+  const details = [...line.options, ...(line.unit ? [line.unit] : [])]
+  return `${quantity} × ${line.name}${details.length ? ` (${details.join(', ')})` : ''}`
+}
+
+// "2 × Pan, 1 × Torta: Feliz cumpleaños": what an order holds
 export function orderItemsLabel(order: Pick<Order, 'lines'>) {
-  return order.lines.map((line) => `${line.quantity} × ${line.name}`).join(', ')
+  return order.lines.map((line) => orderLineLabel(line) + (line.notes ? `: ${line.notes}` : '')).join(', ')
 }
 
 // "$12.50", or "To confirm" while a price is still to be

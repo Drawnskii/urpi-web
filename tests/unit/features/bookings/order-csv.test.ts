@@ -15,8 +15,25 @@ function order(more: Partial<ListedOrder> = {}): ListedOrder {
     due_at: '2026-12-10T15:00:00Z',
     delivery_address: null,
     notes: null,
-    lines: [{ item_id: null, name: 'Pan', unit_price: '1.50', currency: 'USD', quantity: 2 }],
+    lines: [
+      {
+        item_id: null,
+        name: 'Pan',
+        unit_price: '1.50',
+        currency: 'USD',
+        quantity: '2.000',
+        unit: null,
+        notes: null,
+        options: [],
+        subtotal: '3.00',
+      },
+    ],
+    subtotal: '3.00',
+    delivery_fee: '0.00',
+    discount: '0.00',
     total: '3.00',
+    payment_status: 'UNPAID',
+    amount_paid: '0.00',
     currency: 'USD',
     placed_at: '2026-12-09T10:00:00Z',
     created_at: '2026-12-09T09:00:00Z',
@@ -32,13 +49,17 @@ describe('ordersCsv', () => {
   it('starts with the byte mark Excel needs, a header, and a row per order', () => {
     const csv = ordersCsv([order(), order({ order_number: 'ORD-0002' })])
 
-    expect(csv.startsWith('﻿Order,Client,Phone,Status,Fulfillment,Address,Items,Total,Currency,Due,Created,Notes')).toBe(true)
+    expect(csv.startsWith(
+      '﻿Order,Client,Phone,Status,Fulfillment,Address,Items,Subtotal,Delivery fee,Discount,Total,Currency,Payment,Amount paid,Due,Created,Notes',
+    )).toBe(true)
     expect(rows(csv)).toHaveLength(3)
-    expect(rows(csv)[1]).toMatch(/^ORD-0001,Marta Gómez,\+593971111111,Placed,Pickup,,2 × Pan,3\.00,USD,\d{4}-\d{2}-\d{2} \d{2}:\d{2},\d{4}-\d{2}-\d{2} \d{2}:\d{2},$/)
+    expect(rows(csv)[1]).toMatch(/^ORD-0001,Marta Gómez,\+593971111111,Placed,Pickup,,2 × Pan,3\.00,0\.00,0\.00,3\.00,USD,Not paid,0\.00,\d{4}-\d{2}-\d{2} \d{2}:\d{2},\d{4}-\d{2}-\d{2} \d{2}:\d{2},$/)
   })
 
   it('leaves the total empty while a price is to be confirmed', () => {
-    expect(rows(ordersCsv([order({ total: null, currency: null })]))[1]).toContain(',2 × Pan,,,')
+    const csv = ordersCsv([order({ subtotal: null, total: null, currency: null })])
+
+    expect(rows(csv)[1]).toContain(',2 × Pan,,0.00,0.00,,,')
   })
 
   it('quotes what holds a comma, a quote or a line break, and doubles the quotes', () => {

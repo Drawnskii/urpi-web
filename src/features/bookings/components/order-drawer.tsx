@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router'
-import { MessageSquareIcon } from 'lucide-react'
+import { MessageSquareIcon, PrinterIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
-import { formatDateTime, formatMoney } from '@/shared/lib'
+import { formatDateTime } from '@/shared/lib'
 
 import { useMoveOrder } from '../api/booking-mutations'
 import { clientLabel } from '../model/appointment-status'
@@ -15,27 +15,30 @@ import {
   ORDER_MOVES,
   ORDER_STATUS_LABELS,
   orderMoveLabel,
+  orderPaymentLabel,
   orderStatusVariant,
-  orderTotalLabel,
   type ListedOrder,
-  type Order,
   type OrderStatus,
 } from '../model/booking'
+import { OrderChargesDialog } from './order-charges-dialog'
+import { OrderLines } from './order-lines'
 import { OrderReasonDialog, type ReasonedMove } from './order-reason-dialog'
+import { OrderTicket } from './order-ticket'
 
 interface OrderDrawerProps {
   order: ListedOrder
-  onMoved: (moved: Order) => void // the order as it is now: the list may no longer hold it (a filter by status)
   onClose: () => void
   renderPayments?: (order: ListedOrder) => ReactNode // what the page puts in the drawer: payments is another feature
 }
 
 const isReasoned = (status: OrderStatus): status is ReasonedMove => MOVES_NEEDING_A_REASON.includes(status)
 
-// One order beside the list: who and what and when, its lines and notes, the chat, and what a member does with it:
-// accept or reject it, move it along, or cancel it (rejecting and cancelling say why)
-export function OrderDrawer({ order, onMoved, onClose, renderPayments }: OrderDrawerProps) {
+// One order beside the list: who and what and when, its lines, notes and amounts, the chat, its ticket to print, and
+// what a member does with it: change its charges, record what was paid, accept or reject it, move it along, or cancel
+// it (rejecting and cancelling say why)
+export function OrderDrawer({ order, onClose, renderPayments }: OrderDrawerProps) {
   const [asking, setAsking] = useState<ReasonedMove>()
+  const [isChanging, setChanging] = useState(false)
   const move = useMoveOrder()
   const label = clientLabel(order)
   const moves = ORDER_MOVES[order.status]
@@ -44,10 +47,9 @@ export function OrderDrawer({ order, onMoved, onClose, renderPayments }: OrderDr
     move.mutate(
       { orderId: order.id, status, reason },
       {
-        onSuccess: (moved) => {
+        onSuccess: () => {
           toast.success(`Order ${ORDER_STATUS_LABELS[status].toLowerCase()}`)
           setAsking(undefined)
-          onMoved(moved)
         },
         // The reason's dialog shows its own error
         onError: (error) => !asking && toast.error(error.message),
@@ -104,6 +106,8 @@ export function OrderDrawer({ order, onMoved, onClose, renderPayments }: OrderDr
                 <dd className="whitespace-pre-wrap">{order.notes}</dd>
               </>
             )}
+            <dt className="text-muted-foreground">Payment</dt>
+            <dd>{orderPaymentLabel(order)}</dd>
             <dt className="text-muted-foreground">Created</dt>
             <dd>
               <time dateTime={order.created_at}>{formatDateTime(order.created_at)}</time>
@@ -111,32 +115,26 @@ export function OrderDrawer({ order, onMoved, onClose, renderPayments }: OrderDr
           </dl>
           <section aria-label="Lines" className="flex flex-col gap-2">
             <h3 className="text-body-sm font-medium">Items</h3>
-            <ul className="flex flex-col divide-y rounded-lg border text-body-sm">
-              {order.lines.map((line, index) => (
-                <li key={`${line.item_id ?? line.name}-${index}`} className="flex items-baseline justify-between gap-3 p-2">
-                  <span>
-                    {line.quantity} × {line.name}
-                  </span>
-                  <span className="shrink-0 tabular-nums text-muted-foreground">
-                    {line.unit_price && line.currency
-                      ? formatMoney(String((Math.round(Number(line.unit_price) * 100) * line.quantity) / 100), line.currency)
-                      : 'Price on request'}
-                  </span>
-                </li>
-              ))}
-              <li className="flex items-baseline justify-between gap-3 p-2 font-medium">
-                <span>Total</span>
-                <span className="tabular-nums">{orderTotalLabel(order)}</span>
-              </li>
-            </ul>
+            <OrderLines order={order} />
+            {order.status === 'PLACED' && (
+              <Button type="button" size="sm" variant="outline" className="self-start" onClick={() => setChanging(true)}>
+                Delivery fee and discount
+              </Button>
+            )}
           </section>
           {renderPayments?.(order)}
-          <Button asChild variant="outline" className="self-start">
-            <Link to="/chats/$chatId" params={{ chatId: order.chat_id }}>
-              <MessageSquareIcon aria-hidden="true" />
-              Open the chat
-            </Link>
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button asChild variant="outline">
+              <Link to="/chats/$chatId" params={{ chatId: order.chat_id }}>
+                <MessageSquareIcon aria-hidden="true" />
+                Open the chat
+              </Link>
+            </Button>
+            <Button type="button" variant="outline" onClick={() => window.print()}>
+              <PrinterIcon aria-hidden="true" />
+              Print
+            </Button>
+          </div>
           {moves.length > 0 && (
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap gap-2">
@@ -166,6 +164,8 @@ export function OrderDrawer({ order, onMoved, onClose, renderPayments }: OrderDr
             onClose={handleCloseAsking}
           />
         )}
+        {isChanging && <OrderChargesDialog order={order} onClose={() => setChanging(false)} />}
+        <OrderTicket order={order} />
       </SheetContent>
     </Sheet>
   )

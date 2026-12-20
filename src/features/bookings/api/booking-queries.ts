@@ -28,6 +28,13 @@ export const bookingQueries = {
       queryKey: bookingKeys.clientOrders(clientId),
       queryFn: () => bookingApi.listClientOrders(clientId),
     }),
+  // The order open beside the list, as it is now (a filter may no longer hold it). Its key is under orders(), so a
+  // change to any order reads it again
+  order: (orderId: string) =>
+    queryOptions({
+      queryKey: [...bookingKeys.orders(), 'one', orderId] as const,
+      queryFn: () => bookingApi.getOrder(orderId),
+    }),
   // A page of the orders list, and one more to know whether there is a next page: the backend gives no total
   orderList: (search: OrdersSearch) =>
     queryOptions({

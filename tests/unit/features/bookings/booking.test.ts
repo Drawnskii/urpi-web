@@ -1,17 +1,39 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { bookingApi } from '@/features/bookings/api/booking-api'
-import { appointmentTimeLabel, orderItemsLabel, orderTotalLabel } from '@/features/bookings/model/booking'
+import {
+  appointmentTimeLabel,
+  orderItemsLabel,
+  orderPaymentLabel,
+  orderTotalLabel,
+  type OrderLine,
+} from '@/features/bookings/model/booking'
 import { configureHttp } from '@/shared/api/http-client'
 
 describe('booking labels', () => {
-  it('lists what an order holds', () => {
-    const lines = [
-      { item_id: null, name: 'Pan', unit_price: '1.00', currency: 'USD', quantity: 2 },
-      { item_id: 'i', name: 'Torta', unit_price: null, currency: null, quantity: 1 },
-    ]
+  it('lists what an order holds, with its unit and what was asked for it', () => {
+    const plain: OrderLine = {
+      item_id: null,
+      name: 'Pan',
+      unit_price: '1.00',
+      currency: 'USD',
+      quantity: '2.000',
+      unit: null,
+      notes: null,
+      options: [],
+      subtotal: '2.00',
+    }
+    const lines = [plain, { ...plain, name: 'Queso', quantity: '0.500', unit: 'por kilo', notes: 'sin sal' }]
 
-    expect(orderItemsLabel({ lines })).toBe('2 × Pan, 1 × Torta')
+    expect(orderItemsLabel({ lines })).toMatch(/^2 × Pan, 0[.,]5 × Queso \(por kilo\): sin sal$/)
+  })
+
+  it('says what was paid', () => {
+    const order = { amount_paid: '5.00', currency: 'USD' }
+
+    expect(orderPaymentLabel({ ...order, payment_status: 'UNPAID' })).toBe('Not paid')
+    expect(orderPaymentLabel({ ...order, payment_status: 'DEPOSIT' })).toMatch(/^Deposit .*5[.,]00$/)
+    expect(orderPaymentLabel({ ...order, payment_status: 'PAID' })).toBe('Paid')
   })
 
   it('shows an order’s total with its currency, and that it is to confirm while a price is', () => {

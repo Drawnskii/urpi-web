@@ -9,6 +9,7 @@ import type {
   ListedOrder,
   OpeningHours,
   Order,
+  OrderCharges,
   OrderSort,
   OrderStatus,
   RescheduleAppointmentInput,
@@ -50,6 +51,14 @@ export const bookingApi = {
         offset: params.offset,
       },
     }),
+
+  // One placed order as it is now. 404 OrderNotFoundError
+  getOrder: (orderId: string) => http<Order>(`/bookings/orders/${orderId}`),
+
+  // The delivery fee and the discount, while it waits to be accepted; the total follows and the client isn't messaged.
+  // 400 InvalidOrderTransitionError (accepted meanwhile); 422 InvalidOrderError (the message says why)
+  changeCharges: (orderId: string, charges: OrderCharges) =>
+    http<Order>(`/bookings/orders/${orderId}/charges`, { method: 'PUT', body: charges }),
 
   // Accept, reject or move it along (the backend says which moves a status allows). A reason is required to reject or
   // cancel; the client isn't messaged. 404 OrderNotFoundError; 400 InvalidOrderTransitionError (read it again: it

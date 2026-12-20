@@ -1,5 +1,5 @@
 import { clientLabel } from './appointment-status'
-import { ORDER_STATUS_LABELS, orderItemsLabel, type ListedOrder } from './booking'
+import { ORDER_PAYMENT_LABELS, ORDER_STATUS_LABELS, orderItemsLabel, type ListedOrder } from './booking'
 
 const HEADER = [
   'Order',
@@ -9,8 +9,13 @@ const HEADER = [
   'Fulfillment',
   'Address',
   'Items',
+  'Subtotal',
+  'Delivery fee',
+  'Discount',
   'Total',
   'Currency',
+  'Payment',
+  'Amount paid',
   'Due',
   'Created',
   'Notes',
@@ -44,8 +49,13 @@ export function ordersCsv(orders: readonly ListedOrder[]) {
     order.fulfillment === 'DELIVERY' ? 'Delivery' : 'Pickup',
     order.delivery_address ?? '',
     orderItemsLabel(order),
+    order.subtotal ?? '',
+    order.delivery_fee,
+    order.discount,
     order.total ?? '',
     order.currency ?? '',
+    ORDER_PAYMENT_LABELS[order.payment_status],
+    order.amount_paid,
     localDateTime(order.due_at),
     localDateTime(order.created_at),
     order.notes ?? '',

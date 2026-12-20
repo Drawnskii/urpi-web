@@ -324,6 +324,18 @@
   }
 }
 
+/* A page with something to print (an order's ticket) prints that alone, black on white whatever the theme */
+@media print {
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none;
+  }
+  .print-sheet,
+  .print-sheet * {
+    color: black;
+    border-color: black;
+  }
+}
+
 @keyframes ray-drift {
   0% {
     opacity: 0;

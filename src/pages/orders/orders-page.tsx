@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 import { useState } from 'react'
 
@@ -28,10 +28,11 @@ export function OrdersPage() {
   const { data: found, isFetching } = useSuspenseQuery(bookingQueries.orderList(search))
   // The list asks for one more than a page, to know whether there's a next one
   const orders = found.slice(0, ORDERS_PAGE_SIZE)
-  // The order open in the drawer: as the list has it now (a live change shows), else as it was when opened or moved
-  // (a filter by status no longer holds it once it moves)
+  // The order open in the drawer, read by itself: a filter may no longer hold it once it moves or is paid. Until that
+  // answers, it is as the list had it when opened (which also says who it is from)
   const [opened, setOpened] = useState<ListedOrder>()
-  const open = (opened && orders.find((order) => order.id === opened.id)) ?? opened
+  const { data: current } = useQuery({ ...bookingQueries.order(opened?.id ?? ''), enabled: Boolean(opened) })
+  const open = opened && { ...opened, ...current }
 
   function handleSearchChange(next: Partial<OrdersSearch>) {
     void navigate({ search: (previous) => ({ ...previous, ...next }), replace: true })
@@ -70,7 +71,6 @@ export function OrdersPage() {
       {open && (
         <OrderDrawer
           order={open}
-          onMoved={(moved) => setOpened({ ...open, ...moved })}
           onClose={() => setOpened(undefined)}
           renderPayments={(order) => (
             <SubjectPayments subject={{ kind: 'ORDER', id: order.id, currency: order.currency ?? 'USD' }} />

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { isApiError } from '@/shared/api'
 
-import type { OrderStatus, RescheduleAppointmentInput } from '../model/booking'
+import type { OrderCharges, OrderStatus, RescheduleAppointmentInput } from '../model/booking'
 import { bookingApi } from './booking-api'
 import { bookingKeys } from './booking-queries'
 
@@ -57,6 +57,17 @@ export function useCloseAppointment() {
     mutationFn: ({ appointmentId, outcome }: { appointmentId: string; outcome: 'COMPLETED' | 'NO_SHOW' }) =>
       bookingApi.close(appointmentId, outcome),
     onSuccess: refresh,
+  })
+}
+
+export function useChangeOrderCharges() {
+  const { refresh } = useRefreshBookings()
+  return useMutation({
+    mutationFn: ({ orderId, charges }: { orderId: string; charges: OrderCharges }) =>
+      bookingApi.changeCharges(orderId, charges),
+    onSuccess: refresh,
+    // Accepted meanwhile: the drawer shows where it is now
+    onError: refresh,
   })
 }
 
