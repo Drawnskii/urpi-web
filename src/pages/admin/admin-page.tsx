@@ -1,6 +1,19 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { ADMIN_LOGIN_URL, adminScreen, AuditLogTable, CodeForm, CodeSetup, platformQueries, useAdminSignOut } from '@/features/platform'
+import {
+  ADMIN_LOGIN_URL,
+  AdminLink,
+  adminRoute,
+  adminScreen,
+  AuditLogTable,
+  CodeForm,
+  CodeSetup,
+  platformQueries,
+  TenantList,
+  TenantPage,
+  useAdminLocation,
+  useAdminSignOut,
+} from '@/features/platform'
 import { CenteredScreen } from '@/shared/components/centered-screen'
 import { CombinationMark } from '@/shared/components/brand/combination-mark'
 import { Button } from '@/shared/components/ui/button'
@@ -9,6 +22,43 @@ import { Button } from '@/shared/components/ui/button'
 function signInText() {
   const error = new URLSearchParams(window.location.search).get('error')
   return error ? 'Signing in didn’t work. Try again.' : 'For Urpi’s own team.'
+}
+
+const NAVIGATION = [
+  { href: '/', label: 'Businesses', pages: ['tenants', 'tenant'] },
+  { href: '/audit', label: 'Audit log', pages: ['audit'] },
+]
+
+// The page the address names, for staff who are in
+function Content() {
+  const route = adminRoute(useAdminLocation().pathname)
+
+  return (
+    <>
+      <nav aria-label="Admin" className="flex gap-4 border-b px-6 py-2">
+        {NAVIGATION.map(({ href, label, pages }) => (
+          <AdminLink key={href} href={href} aria-current={pages.includes(route.page) ? 'page' : undefined} className="text-body-sm text-muted-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground">
+            {label}
+          </AdminLink>
+        ))}
+      </nav>
+      <main className="flex flex-col gap-4 p-6">
+        {route.page === 'tenant' && <TenantPage tenantId={route.tenantId} />}
+        {route.page === 'tenants' && (
+          <>
+            <h1>Businesses</h1>
+            <TenantList />
+          </>
+        )}
+        {route.page === 'audit' && (
+          <>
+            <h1>Audit log</h1>
+            <AuditLogTable />
+          </>
+        )}
+      </main>
+    </>
+  )
 }
 
 // The admin app: one screen at a time, by what the backend says of who is signed in
@@ -75,10 +125,7 @@ export function AdminPage() {
               {signOutButton}
             </div>
           </header>
-          <main className="flex flex-col gap-4 p-6">
-            <h1>Audit log</h1>
-            <AuditLogTable />
-          </main>
+          <Content />
         </div>
       )
   }
