@@ -92,6 +92,7 @@ describe('adminRoute', () => {
     expect(adminRoute('/')).toEqual({ page: 'tenants' })
     expect(adminRoute('/signed-out')).toEqual({ page: 'tenants' })
     expect(adminRoute('/tenants/abc')).toEqual({ page: 'tenant', tenantId: 'abc' })
+    expect(adminRoute('/stats')).toEqual({ page: 'stats' })
     expect(adminRoute('/audit')).toEqual({ page: 'audit' })
   })
 })

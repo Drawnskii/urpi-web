@@ -8,6 +8,7 @@ import '@/app/styles/index.css'
 import { platformQueries } from '@/features/platform'
 import { AdminPage } from '@/pages/admin/admin-page'
 import { configureHttp, isApiError, queryDefaults } from '@/shared/api'
+import { TooltipProvider } from '@/shared/components/ui/tooltip'
 
 // The admin session ran out, or the whole sign-in: reading the staff member again shows the screen it needs
 function readStaffAgain() {
@@ -30,7 +31,9 @@ configureHttp({ getHeaders: () => ({}), onUnauthorized: readStaffAgain })
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <AdminPage />
+      <TooltipProvider>
+        <AdminPage />
+      </TooltipProvider>
     </QueryClientProvider>
   </StrictMode>,
 )
