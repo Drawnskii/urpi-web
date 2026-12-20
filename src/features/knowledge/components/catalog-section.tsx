@@ -2,6 +2,7 @@ import { PencilIcon, PlusIcon } from 'lucide-react'
 import { Fragment, useState } from 'react'
 import { toast } from 'sonner'
 
+import { InlineField } from '@/shared/components/inline-field'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Switch } from '@/shared/components/ui/switch'
@@ -12,7 +13,6 @@ import { useAddItem, useChangeItem, useRemoveItem } from '../api/knowledge-mutat
 import { addItemInput, checkPrice, checkStock, itemChanges, priceInput, stockInput } from '../model/item-form'
 import type { CatalogItem, CatalogItemType, ChangeItemInput } from '../model/knowledge'
 import { DocumentSection } from './document-section'
-import { InlineField } from './inline-field'
 import { ItemDialog } from './item-dialog'
 import { RemoveButton } from './remove-button'
 
