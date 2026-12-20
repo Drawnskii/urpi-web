@@ -12,5 +12,14 @@ export function AppLayout() {
   const tenant = useCurrentTenant()
   const pathname = useLocation({ select: (location) => location.pathname })
 
-  return <AppShell>{canOpen(tenant, pathname) ? <Outlet /> : <Navigate to="/chats" replace />}</AppShell>
+  return (
+    <AppShell>
+      {tenant?.suspended && (
+        <p role="alert" className="border-b bg-destructive/10 px-4 py-2 text-body-sm text-destructive">
+          Urpi suspended this business: you can read, but nothing is saved or sent. Contact Urpi.
+        </p>
+      )}
+      {canOpen(tenant, pathname) ? <Outlet /> : <Navigate to="/chats" replace />}
+    </AppShell>
+  )
 }

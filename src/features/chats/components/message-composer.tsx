@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { ArrowUpIcon, ChevronDownIcon, ClockIcon, LoaderCircleIcon, StickyNoteIcon, Undo2Icon } from 'lucide-react'
 import type { ChangeEvent, ClipboardEvent, ReactNode } from 'react'
 
+import { useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { formatDateTime } from '@/shared/lib'
 
@@ -38,12 +39,16 @@ interface MessageComposerProps extends ComposerProps {
 
 // A text box for a reply only while free text can go: a closed chat can't be answered, and outside
 // the client's service window only a template reaches them. The card says which instead. A note
-// reaches nobody, so any chat takes one.
+// reaches nobody, so any chat takes one. A suspended business writes nothing at all, notes included.
 // Its drafts and errors belong to one client: the conversation around it is keyed by chat.id
 export function MessageComposer({ chat, minutesLeft, attachment, isNote, onNoteChange }: MessageComposerProps) {
   const reply = useDraft(chat.id, 'TEXT')
   const note = useDraft(chat.id, 'NOTE')
+  const isSuspended = useCurrentTenant()?.suspended
 
+  if (isSuspended) {
+    return <ReadOnlyComposer chat={chat}>Your business is suspended, so nothing can be sent.</ReadOnlyComposer>
+  }
   if (isNote) return <NoteComposer draft={note} onClose={() => onNoteChange(false)} />
 
   const noteButton = <NoteButton onClick={() => onNoteChange(true)} />
@@ -179,14 +184,15 @@ function OpenChatComposer({ chat, minutesLeft, attachment, draft, noteButton }: 
   )
 }
 
-interface ReadOnlyComposerProps extends ReplyComposerProps {
-  action: ReactNode
+interface ReadOnlyComposerProps extends ComposerProps {
+  noteButton?: ReactNode // none when nothing can be changed (a suspended business): the switch goes with it
+  action?: ReactNode
   size?: 'sm' // the row's controls, beside a small action
   children: ReactNode // why there's no text box
 }
 
 // The composer's card without a text box: why, then the chats picker, the agent's switch, a note
-// and what can be done instead. On phones the action is its icon alone, and the picker gets the
+// and what can be done instead (for a suspended business, the chats picker alone). On phones the action is its icon alone, and the picker gets the
 // row's room
 function ReadOnlyComposer({ chat, noteButton, action, size, children }: ReadOnlyComposerProps) {
   return (
@@ -195,8 +201,12 @@ function ReadOnlyComposer({ chat, noteButton, action, size, children }: ReadOnly
         <p className="px-2 py-1 text-body-sm text-muted-foreground">{children}</p>
         <div className="flex items-center gap-2">
           <ClientChatsPicker chat={chat} size={size} />
-          <AgentSwitch chat={chat} size={size} />
-          {noteButton}
+          {noteButton && (
+            <>
+              <AgentSwitch chat={chat} size={size} />
+              {noteButton}
+            </>
+          )}
           {action}
         </div>
       </ComposerCard>

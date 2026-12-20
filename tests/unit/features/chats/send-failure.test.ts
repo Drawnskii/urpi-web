@@ -11,6 +11,7 @@ const ACTIONS: Record<SendFailure, FailureAction | undefined> = {
   MARKETING_STOPPED: undefined,
   MARKETING_LIMITED: undefined,
   SPAM_LIMITED: undefined,
+  SUSPENDED: undefined,
   TEMPLATE: 'templates',
   NOT_CONNECTED: 'number',
   NO_RECIPIENT: undefined,

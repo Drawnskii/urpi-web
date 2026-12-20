@@ -62,6 +62,7 @@ export type SendFailure =
   | 'UNAVAILABLE'
   | 'OUTCOME_UNKNOWN'
   | 'REJECTED'
+  | 'SUSPENDED'
 
 // What a message holds. content is always readable, so a type this list doesn't name yet (a newer
 // backend) still shows: the body falls back to content

@@ -12,6 +12,7 @@ function tenant(id: string): UserTenant {
     permissions: [],
     business_type: 'MIXED',
     modules: [],
+    suspended: false,
   }
 }
 

@@ -20,6 +20,7 @@ export interface UserTenant extends Business {
   member_id: string
   role: TenantMemberRole
   permissions: Permission[]
+  suspended: boolean // by Urpi's staff: the member reads, and writes are refused
 }
 
 // Mirrors TenantMemberOut (GET /members): a teammate, named for who wrote a reply or is writing one,

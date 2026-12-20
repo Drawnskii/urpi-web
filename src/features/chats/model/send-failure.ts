@@ -25,6 +25,7 @@ const NOTICES: Record<Exclude<SendFailure, 'REJECTED'>, FailureNotice> = {
   MARKETING_LIMITED: {
     reason: 'Not delivered: WhatsApp limits how many marketing messages a person gets. Try another day.',
   },
+  SUSPENDED: { reason: 'Not sent: Urpi suspended your business. Contact Urpi.' },
   SPAM_LIMITED: {
     reason:
       'Not delivered: WhatsApp is limiting your number because messages were blocked or reported. Check its quality in WhatsApp Manager.',

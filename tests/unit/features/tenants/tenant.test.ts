@@ -20,6 +20,7 @@ const pizza: UserTenant = {
   permissions: [],
   business_type: 'ORDERS',
   modules: ['ORDERS'],
+  suspended: false,
 }
 
 describe('tenant labels', () => {
