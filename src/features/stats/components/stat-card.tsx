@@ -9,13 +9,13 @@ interface StatCardProps {
   label: string
   help: string
   value: ReactNode
-  // How the number moved from the days before: null with nothing to compare to
-  change: number | null
+  // How the number moved from the days before: null with nothing to compare to, none for a card that doesn't compare
+  change?: number | null
   detail?: ReactNode
 }
 
 export function StatCard({ label, help, value, change, detail }: StatCardProps) {
-  const Trend = change === null || change === 0 ? MinusIcon : change > 0 ? TrendingUpIcon : TrendingDownIcon
+  const Trend = !change ? MinusIcon : change > 0 ? TrendingUpIcon : TrendingDownIcon
 
   return (
     <section className="flex flex-col gap-1 rounded-xl border bg-card p-4">
@@ -31,10 +31,12 @@ export function StatCard({ label, help, value, change, detail }: StatCardProps) 
         </Tooltip>
       </h3>
       <p className="text-h2 tabular-nums">{value}</p>
-      <p className="flex items-center gap-1 text-body-sm text-muted-foreground">
-        <Trend aria-hidden="true" className="size-4" />
-        {change === null ? 'Nothing to compare to' : `${formatChange(change)} vs previous days`}
-      </p>
+      {change !== undefined && (
+        <p className="flex items-center gap-1 text-body-sm text-muted-foreground">
+          <Trend aria-hidden="true" className="size-4" />
+          {change === null ? 'Nothing to compare to' : `${formatChange(change)} vs previous days`}
+        </p>
+      )}
       {detail && <p className="text-body-sm text-muted-foreground">{detail}</p>}
     </section>
   )

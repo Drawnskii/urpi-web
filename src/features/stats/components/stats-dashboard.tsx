@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { Skeleton } from '@/shared/components/ui/skeleton'
-import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 import { formatMoney } from '@/shared/lib'
 
 import { statsQueries } from '../api/stats-queries'
@@ -14,13 +13,13 @@ import {
   formatMoneyList,
   formatPercent,
   hasActivity,
-  PERIODS,
   periodRange,
   type Compared,
   type Period,
   type StatsSummary,
 } from '../model/stats'
 import { DayBars } from './day-bars'
+import { PeriodTabs } from './period-tabs'
 import { StatCard } from './stat-card'
 
 // The change of a number between the two periods
@@ -41,15 +40,7 @@ export function StatsDashboard() {
         <h2 id="stats-title" className="text-h3">
           How your business is doing
         </h2>
-        <Tabs value={period} onValueChange={(value) => setPeriod(value as Period)}>
-          <TabsList>
-            {PERIODS.map(({ value, label }) => (
-              <TabsTrigger key={value} value={value}>
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <PeriodTabs period={period} onChange={setPeriod} />
       </div>
       {isPending && <StatsSkeleton />}
       {isError && <p className="text-body-sm text-destructive">The numbers could not be loaded. Try again.</p>}
