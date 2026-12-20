@@ -10,6 +10,7 @@ import { Label } from '@/shared/components/ui/label'
 import { ScrollArea } from '@/shared/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
+import { useWriteLock } from '@/shared/hooks'
 
 import { useChangeDeal } from '../api/deal-mutations'
 import { useDealMove } from '../hooks/use-deal-move'
@@ -31,6 +32,7 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
   const [draft, setDraft] = useState<DealDraft>(() => draftOf(deal))
   const [errors, setErrors] = useState<DealDraftErrors>({})
   const [formError, setFormError] = useState<string>()
+  const lock = useWriteLock()
   const changeDeal = useChangeDeal()
   const { request, isPending: isMoving, lostDialog } = useDealMove({ onMoved: onChange })
   const { data: chats } = useQuery(chatQueries.newestOfClients([deal.client_id]))
@@ -104,7 +106,7 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
             )}
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="deal-stage">Stage</Label>
-              <Select value={deal.stage_id} onValueChange={handleStageChange} disabled={isMoving}>
+              <Select value={deal.stage_id} onValueChange={handleStageChange} disabled={isMoving || lock !== null}>
                 <SelectTrigger id="deal-stage" className="w-full">
                   <SelectValue />
                 </SelectTrigger>

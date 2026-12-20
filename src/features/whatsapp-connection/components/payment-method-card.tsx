@@ -51,7 +51,7 @@ export function PaymentMethodCard() {
             Open WhatsApp Manager
           </a>
         </Button>
-        <Button type="button" variant="outline" onClick={() => check.mutate()} disabled={check.isPending}>
+        <Button writes type="button" variant="outline" onClick={() => check.mutate()} disabled={check.isPending}>
           {check.isPending && <LoaderCircleIcon data-icon="inline-start" aria-hidden="true" className="animate-spin" />}
           {check.isPending ? 'Checking…' : 'Check again'}
         </Button>

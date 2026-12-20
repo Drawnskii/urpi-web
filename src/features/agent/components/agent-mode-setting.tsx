@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 
 import { SettingRow } from '@/shared/components/setting-row'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
+import { useWriteLock } from '@/shared/hooks'
 
 import { useChangeAgentSettings } from '../api/agent-mutations'
 import { agentQueries } from '../api/agent-queries'
@@ -13,6 +14,7 @@ const LABEL = 'Urpi answers'
 // When the agent answers the business's chats; saved at once, with the rest of the settings as the server has them
 export function AgentModeSetting() {
   const { data: settings } = useSuspenseQuery(agentQueries.settings())
+  const lock = useWriteLock()
   const change = useChangeAgentSettings()
   // While it saves, the choice shows what was asked
   const mode = change.isPending ? change.variables.mode : settings.mode
@@ -24,7 +26,7 @@ export function AgentModeSetting() {
   return (
     <ul>
       <SettingRow label={LABEL} hint={AGENT_MODES[mode].hint}>
-        <Select value={mode} disabled={change.isPending} onValueChange={handleChange}>
+        <Select value={mode} disabled={change.isPending || lock !== null} onValueChange={handleChange}>
           <SelectTrigger aria-label={LABEL} className="w-56">
             <SelectValue />
           </SelectTrigger>

@@ -80,6 +80,7 @@ export function PaymentMethodsDialog({ canManage, onClose }: PaymentMethodsDialo
                             Change
                           </Button>
                           <Button
+                            writes
                             type="button"
                             size="sm"
                             variant="ghost"
@@ -122,7 +123,7 @@ export function PaymentMethodsDialog({ canManage, onClose }: PaymentMethodsDialo
                 </FormField>
               </div>
               {canManage && (
-                <Button type="button" className="self-start" disabled={!changed || save.isPending} onClick={handleSaveHours}>
+                <Button writes type="button" className="self-start" disabled={!changed || save.isPending} onClick={handleSaveHours}>
                   {save.isPending ? 'Saving…' : 'Save the hours'}
                 </Button>
               )}

@@ -15,7 +15,7 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useQueryClient, useSuspenseQuery, type InfiniteData } from '@tanstack/react-query'
 import { useState } from 'react'
 
-import { useIsMobile } from '@/shared/hooks'
+import { useIsMobile, useWriteLock } from '@/shared/hooks'
 
 import { dealKeys, dealQueries } from '../api/deal-queries'
 import { useDealMove } from '../hooks/use-deal-move'
@@ -40,10 +40,10 @@ export function DealsBoard({ filters, onOpen }: DealsBoardProps) {
   const { request, lostDialog } = useDealMove()
   const { shortName } = useMembers()
   const [dragged, setDragged] = useState<Deal | null>(null)
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  )
+  const lock = useWriteLock()
+  const pointer = useSensor(PointerSensor, { activationConstraint: { distance: 6 } })
+  const keyboard = useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  const sensors = useSensors(...(lock === null ? [pointer, keyboard] : [])) // none: nothing is dragged
 
   // What each column has loaded, as the cache holds it now: its pages, and its cards in order
   function loaded() {

@@ -58,7 +58,7 @@ function RefreshButton() {
 
   return (
     <div className="flex flex-col items-start gap-1">
-      <Button type="button" variant="outline" size="sm" disabled={syncTemplates.isPending} onClick={() => syncTemplates.mutate()}>
+      <Button writes type="button" variant="outline" size="sm" disabled={syncTemplates.isPending} onClick={() => syncTemplates.mutate()}>
         <RefreshCwIcon data-icon="inline-start" aria-hidden="true" />
         {syncTemplates.isPending ? 'Asking Meta…' : 'Refresh from Meta'}
       </Button>

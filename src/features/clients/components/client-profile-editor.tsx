@@ -7,6 +7,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { useWriteLock } from '@/shared/hooks'
 
 import { useChangeClientProfile } from '../api/client-mutations'
 import { addTag, CLIENT_NOTES_MAX_LENGTH, CLIENT_TAG_MAX_LENGTH, type Client } from '../model/client'
@@ -22,6 +23,7 @@ export function ClientProfileEditor({ client }: ClientProfileEditorProps) {
   const [tagText, setTagText] = useState('')
   const [tagError, setTagError] = useState<string>()
   const [notes, setNotes] = useState(client.notes ?? '')
+  const lock = useWriteLock()
   const change = useChangeClientProfile(client.id)
   const notesChanged = notes.trim() !== (client.notes ?? '')
 
@@ -65,7 +67,8 @@ export function ClientProfileEditor({ client }: ClientProfileEditorProps) {
                 <button
                   type="button"
                   aria-label={`Remove the tag ${tag}`}
-                  disabled={change.isPending}
+                  disabled={change.isPending || lock !== null}
+                  title={lock ?? undefined}
                   onClick={() => saveTags(client.tags.filter((kept) => kept !== tag))}
                   className="rounded-full outline-hidden hover:bg-foreground/10 focus-visible:ring-2 focus-visible:ring-ring"
                 >

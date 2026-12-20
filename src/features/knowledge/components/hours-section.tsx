@@ -114,7 +114,7 @@ export function HoursSection({ hours, canManage, flat }: HoursSectionProps) {
             <Button type="button" variant="outline" disabled={replace.isPending} onClick={() => setDraft(undefined)}>
               Cancel
             </Button>
-            <Button type="button" disabled={replace.isPending || Object.keys(errors).length > 0} onClick={handleSave}>
+            <Button writes type="button" disabled={replace.isPending || Object.keys(errors).length > 0} onClick={handleSave}>
               {replace.isPending ? 'Saving…' : 'Save'}
             </Button>
           </div>

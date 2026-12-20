@@ -7,6 +7,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent } from '@/shared/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { formatListTime, formatShortDate } from '@/shared/lib'
+import { useWriteLock } from '@/shared/hooks'
 
 import { dealClientLabel, dealValueLabel, type Deal, type Stage } from '../model/deal'
 
@@ -23,6 +24,7 @@ interface DealCardProps {
 
 // One deal: what it is, who it's with, what it's worth, who has it, and when its client last wrote
 export function DealCard({ deal, ownerName, chat, handle, stages, onOpen, onMove, className }: DealCardProps) {
+  const lock = useWriteLock()
   const value = dealValueLabel(deal)
   const lastMessageAt = chat?.last_message?.created_at
 
@@ -85,6 +87,7 @@ export function DealCard({ deal, ownerName, chat, handle, stages, onOpen, onMove
         {stages && onMove && (
           <Select
             value={deal.stage_id}
+            disabled={lock !== null}
             onValueChange={(stageId) => {
               const stage = stages.find((candidate) => candidate.id === stageId)
               if (stage && stage.id !== deal.stage_id) onMove(stage)

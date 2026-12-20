@@ -97,10 +97,10 @@ function Proposal({
       )}
       {canManage && (
         <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" disabled={decide.isPending} onClick={() => handleDecide('discard')}>
+          <Button writes type="button" variant="outline" disabled={decide.isPending} onClick={() => handleDecide('discard')}>
             Discard
           </Button>
-          <Button type="button" disabled={decide.isPending || !mayApply} onClick={() => handleDecide('apply')}>
+          <Button writes type="button" disabled={decide.isPending || !mayApply} onClick={() => handleDecide('apply')}>
             {decide.isPending ? 'Working…' : 'Apply'}
           </Button>
         </div>

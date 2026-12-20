@@ -130,6 +130,7 @@ export function PaymentDrawer({ payment, onClose }: PaymentDrawerProps) {
               )}
               {open && (
                 <Button
+                  writes
                   type="button"
                   variant="ghost"
                   disabled={cancel.isPending}
