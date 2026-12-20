@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 
 import { AUDIT_PAGE_SIZE, msUntilLocked } from '../model/platform'
+import type { PlatformRange } from '../model/platform-stats'
 import { platformApi } from './platform-api'
 
 export const platformQueries = {
@@ -22,6 +23,22 @@ export const platformQueries = {
       placeholderData: keepPreviousData,
     }),
   tenants: () => queryOptions({ queryKey: [...platformQueries.all(), 'tenants'], queryFn: platformApi.tenants }),
+  // The numbers move all day but are read, not watched: a minute of staleness is fine
+  businessStats: (range: PlatformRange) =>
+    queryOptions({
+      queryKey: [...platformQueries.all(), 'stats', 'business', range],
+      queryFn: () => platformApi.businessStats(range),
+      staleTime: 60_000,
+    }),
+  costs: () =>
+    queryOptions({ queryKey: [...platformQueries.all(), 'stats', 'costs'], queryFn: platformApi.costs, staleTime: 60_000 }),
+  // The queues are what is waiting right now: read again every half minute while the page is open
+  operations: (range: PlatformRange) =>
+    queryOptions({
+      queryKey: [...platformQueries.all(), 'stats', 'operations', range],
+      queryFn: () => platformApi.operations(range),
+      refetchInterval: 30_000,
+    }),
   tenant: (tenantId: string) =>
     queryOptions({
       queryKey: [...platformQueries.all(), 'tenants', tenantId],

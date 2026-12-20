@@ -3,6 +3,7 @@ import type { SupportSession } from '@/features/support'
 import { http } from '@/shared/api'
 
 import type { AuditEntry, Enrollment, Staff } from '../model/platform'
+import type { BusinessStats, Costs, Operations, PlatformRange } from '../model/platform-stats'
 import type { TenantAction, TenantPage, TenantRow } from '../model/tenants'
 
 // Each action on a business has its own route
@@ -41,6 +42,9 @@ export const platformApi = {
     http<{ url: string }>(`/admin/tenants/${tenantId}/support/${sessionId}/ticket`, { method: 'POST' }),
   endSupport: (tenantId: string, sessionId: string) =>
     http<void>(`/admin/tenants/${tenantId}/support/${sessionId}`, { method: 'DELETE' }),
+  businessStats: ({ from, to }: PlatformRange) => http<BusinessStats>('/admin/stats/business', { params: { from, to } }),
+  costs: () => http<Costs>('/admin/stats/costs'),
+  operations: ({ from, to }: PlatformRange) => http<Operations>('/admin/stats/operations', { params: { from, to } }),
   act: (tenantId: string, action: TenantAction) => {
     const [path, method, body] = actionRequest(action)
     return http<void>(`/admin/tenants/${tenantId}/${path}`, { method, body })
