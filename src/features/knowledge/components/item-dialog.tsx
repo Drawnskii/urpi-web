@@ -18,6 +18,7 @@ import {
   type CatalogItem,
   type CatalogItemType,
 } from '../model/knowledge'
+import { ItemOptionsField } from './item-options-field'
 
 interface ItemDialogProps {
   type: CatalogItemType
@@ -184,6 +185,9 @@ export function ItemDialog({ type, item, categories, save, isPending, onClose }:
                 />
                 <FieldError id={`${id}-stock-error`} message={errors.stock} />
               </div>
+            )}
+            {!isService && (
+              <ItemOptionsField options={draft.options} onChange={(options) => set({ options })} error={errors.options} />
             )}
             <div className="flex items-center gap-2">
               <Switch

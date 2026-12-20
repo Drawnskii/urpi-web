@@ -5,6 +5,13 @@ import type { BusinessModule, BusinessType } from '@/features/tenants'
 export type CatalogItemType = 'PRODUCT' | 'SERVICE'
 
 // Mirrors CatalogItemOut
+// One choice of a group a product offers (a size, a flavor); price: what it adds, a decimal
+export interface ItemOption {
+  group: string
+  name: string
+  price: string
+}
+
 export interface CatalogItem {
   id: string
   type: CatalogItemType
@@ -18,6 +25,7 @@ export interface CatalogItem {
   stock: number | null // none: not tracked
   is_available: boolean
   attributes: Record<string, string>
+  options: ItemOption[]
   updated_at: string
 }
 
@@ -33,6 +41,7 @@ export interface AddItemInput {
   duration_minutes?: number | null
   stock?: number | null
   is_available?: boolean
+  options?: ItemOption[]
 }
 
 // Mirrors CatalogItemPatchIn: only the fields sent change, and null clears one
@@ -207,6 +216,8 @@ export interface KnowledgeChangeSet {
 // The longest text each field takes (domain/entities.py, value_objects.py): longer is a 422
 export const ITEM_NAME_MAX_LENGTH = 200
 export const ITEM_CATEGORY_MAX_LENGTH = 100
+export const ITEM_OPTION_NAME_MAX_LENGTH = 50
+export const ITEM_OPTIONS_MAX = 30
 export const ITEM_UNIT_MAX_LENGTH = 50
 export const ITEM_DESCRIPTION_MAX_LENGTH = 5000
 export const ENTRY_TOPIC_MAX_LENGTH = 200

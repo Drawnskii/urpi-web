@@ -1,6 +1,6 @@
 export { addDays, isoWeekday, isRealDay, rangeLabel, stepDay, todayIn, visibleRange, type CalendarView } from './days'
 export { formatDateTime, formatDayLabel, formatListTime, formatShortDate, formatTime, toLocalDay } from './format-date'
-export { formatMoney, normalizeAmount } from './format-money'
+export { formatMoney, isAmount, normalizeAmount } from './format-money'
 export { patchOrRefetch } from './patch-or-refetch'
 export { safeLocalStorage } from './safe-local-storage'
 export { useTheme, useToggleTheme } from './theme-store'

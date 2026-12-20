@@ -1,4 +1,4 @@
-import { normalizeAmount } from '@/shared/lib'
+import { isAmount, normalizeAmount } from '@/shared/lib'
 
 import {
   DEFAULT_CURRENCY,
@@ -10,6 +10,7 @@ import {
   type CatalogItem,
   type CatalogItemType,
   type ChangeItemInput,
+  type ItemOption,
 } from './knowledge'
 
 // What the item form holds while it's typed: all text, '' for a field with nothing. No price is "on request", no stock
@@ -25,11 +26,11 @@ export interface ItemDraft {
   duration: string // minutes
   stock: string
   is_available: boolean
+  options: ItemOption[] // products only
 }
 
 export type ItemErrors = Partial<Record<Exclude<keyof ItemDraft, 'type' | 'is_available'>, string>>
 
-const PRICE = /^\d{1,8}(\.\d{1,2})?$/
 const CURRENCY = /^[A-Z]{3}$/
 const WHOLE = /^\d{1,9}$/
 
@@ -44,6 +45,7 @@ export const emptyItem = (type: CatalogItemType): ItemDraft => ({
   duration: '',
   stock: '',
   is_available: true,
+  options: [],
 })
 
 export function itemDraftOf(item: CatalogItem): ItemDraft {
@@ -58,6 +60,8 @@ export function itemDraftOf(item: CatalogItem): ItemDraft {
     duration: item.duration_minutes === null ? '' : String(item.duration_minutes),
     stock: item.stock === null ? '' : String(item.stock),
     is_available: item.is_available,
+    // "0.00" reads as nothing added
+    options: item.options.map((option) => ({ ...option, price: Number(option.price) ? option.price : '' })),
   }
 }
 
@@ -80,13 +84,23 @@ export function checkItem(draft: ItemDraft): ItemErrors {
   }
   const stockError = checkStock(draft.stock)
   if (stockError) errors.stock = stockError
+  const optionsError = checkOptions(draft.options)
+  if (optionsError) errors.options = optionsError
   return errors
+}
+
+// Each option says its group and its name, a name only once (a client says the name alone), and adds a price or nothing
+function checkOptions(options: ItemOption[]) {
+  if (options.some((option) => !option.group.trim() || !option.name.trim())) return 'Every option needs its group and name'
+  const names = new Set(options.map((option) => option.name.trim().toLowerCase()))
+  if (names.size !== options.length) return 'Two options have the same name'
+  return options.some((option) => checkPrice(option.price)) ? 'Extra prices like 2.50' : undefined
 }
 
 // A price with at most two decimals, or nothing for "on request"; a comma typed as the decimal point is read as one
 export function checkPrice(text: string) {
   const price = normalizeAmount(text)
-  return price && !PRICE.test(price) ? 'A price like 12.50' : undefined
+  return price && !isAmount(price) ? 'A price like 12.50' : undefined
 }
 
 // Whole units in stock, or nothing for "not tracked"
@@ -119,6 +133,13 @@ function itemFields(draft: ItemDraft): Required<ChangeItemInput> {
     duration_minutes: isService && draft.duration.trim() ? Number(draft.duration) : null,
     stock: isService ? null : stockInput(draft.stock),
     is_available: draft.is_available,
+    options: isService
+      ? []
+      : draft.options.map((option) => ({
+          group: option.group.trim(),
+          name: option.name.trim(),
+          price: normalizeAmount(option.price) || '0',
+        })),
   }
 }
 
@@ -131,6 +152,9 @@ export function addItemInput(draft: ItemDraft): AddItemInput {
 export function itemChanges(item: CatalogItem, draft: ItemDraft): ChangeItemInput | undefined {
   const before = itemFields(itemDraftOf(item))
   const after = itemFields(draft)
-  const changes = Object.fromEntries(Object.entries(after).filter(([key, value]) => value !== before[key as keyof typeof before]))
+  // Compared as JSON: the options are a list, the rest plain values
+  const changes = Object.fromEntries(
+    Object.entries(after).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(before[key as keyof typeof before])),
+  )
   return Object.keys(changes).length > 0 ? changes : undefined
 }

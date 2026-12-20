@@ -26,6 +26,7 @@ const bread: CatalogItem = {
   stock: 12,
   is_available: true,
   attributes: {},
+  options: [],
   updated_at: '2026-12-05T10:00:00Z',
 }
 const haircut: CatalogItem = { ...bread, id: 'i2', type: 'SERVICE', name: 'Corte', price: null, currency: null, unit: null, duration_minutes: 45, stock: null }
@@ -87,5 +88,30 @@ describe('the item form', () => {
     expect(itemChanges(bread, { ...draft, price: '' })).toEqual({ price: null, currency: null })
     expect(itemChanges(bread, { ...draft, stock: '' })).toEqual({ stock: null })
     expect(itemChanges(bread, { ...draft, description: ' Del día ' })).toEqual({ description: 'Del día' })
+  })
+})
+
+describe('a product’s options', () => {
+  const sized: CatalogItem = { ...bread, options: [{ group: 'Size', name: 'Large', price: '0.00' }] }
+
+  it('show nothing added as empty, and go back as 0', () => {
+    expect(itemDraftOf(sized).options).toEqual([{ group: 'Size', name: 'Large', price: '' }])
+    expect(itemChanges(sized, itemDraftOf(sized))).toBeUndefined()
+  })
+
+  it('are sent whole when one changes', () => {
+    const draft = { ...itemDraftOf(sized), options: [{ group: ' Size ', name: 'Large', price: '1,5' }] }
+
+    expect(itemChanges(sized, draft)).toEqual({ options: [{ group: 'Size', name: 'Large', price: '1.5' }] })
+  })
+
+  it('need a group, a name of their own and a price or nothing', () => {
+    const check = (...options: CatalogItem['options']) => checkItem({ ...itemDraftOf(bread), options }).options
+
+    expect(check({ group: '', name: 'Large', price: '' })).toBe('Every option needs its group and name')
+    expect(check({ group: 'Size', name: 'Large', price: '' }, { group: 'Flavor', name: 'large', price: '' })).toBe(
+      'Two options have the same name',
+    )
+    expect(check({ group: 'Size', name: 'Large', price: '-1' })).toBe('Extra prices like 2.50')
   })
 })

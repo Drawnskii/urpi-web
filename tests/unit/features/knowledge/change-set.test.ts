@@ -17,6 +17,7 @@ const cake: CatalogItem = {
   stock: 3,
   is_available: true,
   attributes: {},
+  options: [],
   updated_at: '2026-12-05T10:00:00Z',
 }
 const alfajores: CatalogItem = { ...cake, id: 'i2', name: 'Alfajores', price: '6.50', stock: null }
