@@ -2,13 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { Skeleton } from '@/shared/components/ui/skeleton'
-import { formatMoney } from '@/shared/lib'
+import { formatCount, formatMoney } from '@/shared/lib'
 
 import { statsQueries } from '../api/stats-queries'
 import { DEFINITIONS } from '../model/definitions'
 import {
   changeOf,
-  formatCount,
   formatDuration,
   formatMoneyList,
   formatPercent,

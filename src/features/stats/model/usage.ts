@@ -1,6 +1,6 @@
 // Mirrors app/modules/usage/api/schemas.py (GET /usage). Money is a decimal string of US dollars on the wire
 
-type UsagePurpose =
+export type UsagePurpose =
   | 'REPLY_GENERATION'
   | 'INTENT_CLASSIFICATION'
   | 'MEMORY_SUMMARY'
@@ -34,13 +34,4 @@ export const PURPOSE_LABELS: Record<UsagePurpose, string> = {
   AUDIO_TRANSCRIPTION: 'Listening to voice notes',
   RECEIPT_READING: 'Reading payment receipts',
   TEST_CHAT: 'Test chat',
-}
-
-// Fractions of a cent are the usual size: up to 4 decimals, and never "$0.00" for something that cost
-const SMALLEST = 0.0001
-const usd = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 4 })
-
-export function formatCost(amount: string | number) {
-  const value = Number(amount)
-  return value > 0 && value < SMALLEST ? `< ${usd.format(SMALLEST)}` : usd.format(value)
 }

@@ -13,3 +13,13 @@ export function isAmount(value: string) {
 export function normalizeAmount(value: string) {
   return value.trim().replace(',', '.')
 }
+
+// What the AI costs, in US dollars. Fractions of a cent are the usual size: up to 4 decimals, and never "$0.00"
+// for something that cost
+const SMALLEST_COST = 0.0001
+const usd = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 4 })
+
+export function formatCost(amount: string | number) {
+  const value = Number(amount)
+  return value > 0 && value < SMALLEST_COST ? `< ${usd.format(SMALLEST_COST)}` : usd.format(value)
+}

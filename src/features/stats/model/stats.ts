@@ -148,10 +148,6 @@ export function formatMoneyList(money: Money[]) {
   return money.map(({ amount, currency }) => formatMoney(amount, currency)).join(' + ')
 }
 
-export function formatCount(count: number) {
-  return new Intl.NumberFormat().format(count)
-}
-
 // Whether anything happened in the days or the days before: with nothing, the page tells what to do first instead
 // of a wall of zeros
 export function hasActivity(summary: StatsSummary) {
