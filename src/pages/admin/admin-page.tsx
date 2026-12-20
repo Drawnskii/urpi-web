@@ -9,6 +9,7 @@ import {
   CodeForm,
   CodeSetup,
   platformQueries,
+  PlatformConfig,
   PlatformStats,
   TenantList,
   TenantPage,
@@ -28,6 +29,7 @@ function signInText() {
 const NAVIGATION = [
   { href: '/', label: 'Businesses', pages: ['tenants', 'tenant'] },
   { href: '/stats', label: 'Statistics', pages: ['stats'] },
+  { href: '/config', label: 'Configuration', pages: ['config'] },
   { href: '/audit', label: 'Audit log', pages: ['audit'] },
 ]
 
@@ -53,6 +55,7 @@ function Content() {
           </>
         )}
         {route.page === 'stats' && <PlatformStats />}
+        {route.page === 'config' && <PlatformConfig />}
         {route.page === 'audit' && (
           <>
             <h1>Audit log</h1>
