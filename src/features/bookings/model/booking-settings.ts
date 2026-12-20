@@ -1,3 +1,5 @@
+import { isAmount, normalizeAmount } from '@/shared/lib'
+
 // Mirrors BookingSettingsOut / BookingSettingsIn (GET and PUT /bookings/settings): the whole settings, always
 export interface BookingSettings {
   several_appointments_per_day: boolean // a client may hold more than one appointment on the same day
@@ -8,6 +10,7 @@ export interface BookingSettings {
   max_advance_days: number | null // how far ahead a client may book; null: no limit
   client_cancel_notice_minutes: number // before the start: the client may no longer cancel or move it; 0: any time
   order_lead_minutes: number // the least notice an order needs before it is due; 0: none
+  delivery_fee: string // added to an order to be delivered, a decimal; "0": free
 }
 
 // The backend's defaults, until its answer comes
@@ -20,10 +23,11 @@ export const DEFAULT_BOOKING_SETTINGS: BookingSettings = {
   max_advance_days: null,
   client_cancel_notice_minutes: 0,
   order_lead_minutes: 0,
+  delivery_fee: '0',
 }
 
 export type ChoiceSetting = {
-  [Key in keyof BookingSettings]: BookingSettings[Key] extends boolean ? never : Key
+  [Key in keyof BookingSettings]: BookingSettings[Key] extends boolean | string ? never : Key
 }[keyof BookingSettings]
 
 const HOUR = 60
@@ -61,6 +65,12 @@ const CHOICES: Record<ChoiceSetting, { usual: number[]; label: (value: number) =
     usual: [0, HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 3 * DAY, 7 * DAY],
     label: (value) => (value ? minutesInWords(value) : 'None'),
   },
+}
+
+// Why a delivery fee typed by hand can't be saved, if it can't
+export function checkDeliveryFee(text: string) {
+  const fee = normalizeAmount(text)
+  return isAmount(fee) && Number(fee) <= 10_000 ? undefined : 'An amount like 2.50, or 0'
 }
 
 // A select's value is text: the number, or "none" for no limit

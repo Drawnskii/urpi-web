@@ -2,13 +2,16 @@ import { useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
 import { useCurrentTenant } from '@/features/tenants'
+import { InlineField } from '@/shared/components/inline-field'
 import { SettingRow } from '@/shared/components/setting-row'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { Switch } from '@/shared/components/ui/switch'
+import { normalizeAmount } from '@/shared/lib'
 
 import { useChangeBookingSettings } from '../api/booking-mutations'
 import { bookingQueries } from '../api/booking-queries'
 import {
+  checkDeliveryFee,
   choiceText,
   choiceValue,
   DEFAULT_BOOKING_SETTINGS,
@@ -117,6 +120,24 @@ export function BookingSettingsList() {
       {tenant?.modules.includes('ORDERS') && (
         <>
           {choiceRow(ORDER_LEAD)}
+          <SettingRow label="Delivery fee" hint="Added to every order to be delivered. 0: delivery is free.">
+            <InlineField
+              key={shown.delivery_fee}
+              label="Delivery fee"
+              className="w-64"
+              inputMode="decimal"
+              value={shown.delivery_fee}
+              check={checkDeliveryFee}
+              save={(text) => {
+                if (!settings) return Promise.resolve()
+                const next = { ...settings, delivery_fee: normalizeAmount(text) }
+                return change.mutateAsync(next).catch((error: Error) => {
+                  toast.error(error.message)
+                  throw error
+                })
+              }}
+            />
+          </SettingRow>
           <SettingRow
             label="Accept orders at once"
             hint="A placed order is accepted without anyone looking at it. Off: a member accepts or rejects each one."
