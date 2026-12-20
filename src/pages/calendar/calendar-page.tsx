@@ -112,7 +112,13 @@ export function CalendarPage() {
             </Button>
           )}
           {tab === 'enrollments' && timetable && (
-            <EnrollDialog plans={plans} timetable={timetable} today={today} onEnrolled={setOpenEnrollment} />
+            <EnrollDialog
+              plans={plans}
+              timetable={timetable}
+              today={today}
+              canAddPlan={canManageBusiness}
+              onEnrolled={setOpenEnrollment}
+            />
           )}
         </div>
       </header>

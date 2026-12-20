@@ -28,6 +28,7 @@ import {
   type TimetableSlot,
 } from '../model/classes'
 import { classTypeName } from '../model/class-type'
+import { PlanForm } from './plan-form'
 
 interface EnrollDialogProps {
   plans: Plan[]
@@ -35,12 +36,13 @@ interface EnrollDialogProps {
   today: string // in the business's zone
   slotId?: string // enrolling from a class: its weekly slot picked already
   day?: string // and the day it was on: the period they pay for
+  canAddPlan: boolean // may also put a new plan on sale, without leaving the dialog
   onEnrolled: (enrollment: Enrollment) => void
 }
 
 // "Enroll a client": a member enrolls a client by hand (a call, a walk-in) in a plan for a period. The same rules as the
 // assistant's: the seats are held until the enrollment is confirmed, a full class is refused naming it and its day
-export function EnrollDialog({ plans, timetable, today, slotId, day, onEnrolled }: EnrollDialogProps) {
+export function EnrollDialog({ plans, timetable, today, slotId, day, canAddPlan, onEnrolled }: EnrollDialogProps) {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
@@ -59,6 +61,7 @@ export function EnrollDialog({ plans, timetable, today, slotId, day, onEnrolled 
           today={today}
           slotId={slotId}
           day={day}
+          canAddPlan={canAddPlan}
           onClose={() => setIsOpen(false)}
           onEnrolled={(enrollment) => {
             setIsOpen(false)
@@ -80,16 +83,20 @@ interface EnrollViewProps extends EnrollDialogProps {
   onClose: () => void
 }
 
-function EnrollView({ plans, timetable, today, slotId, day, onClose, onEnrolled }: EnrollViewProps) {
+function EnrollView({ plans, timetable, today, slotId, day, canAddPlan, onClose, onEnrolled }: EnrollViewProps) {
   const id = useId()
   const onSale = plans.filter((plan) => plan.is_active)
   const [picked, setPicked] = useState<Client | null>(null)
   const [isAddingClient, setIsAddingClient] = useState(false) // the dialog shows the prospect's form in its place
+  const [isAddingPlan, setIsAddingPlan] = useState(false) // likewise the plan's
   const fromSlot = timetable.slots.find((slot) => slot.id === slotId)
-  // From a class: the first plan whose classes include it, with the class picked if the plan is of fixed classes
+  // From a class, a plan of fixed classes that includes it starts with it picked
+  const startingSlots = (plan: Plan | undefined) =>
+    fromSlot && plan?.kind === 'FIXED_SLOTS' && allows(plan, fromSlot) ? [fromSlot.id] : []
+  // From a class: the first plan whose classes include it
   const fromPlan = fromSlot && onSale.find((plan) => allows(plan, fromSlot))
   const [planId, setPlanId] = useState((fromPlan ?? onSale[0])?.id ?? '')
-  const [slotIds, setSlotIds] = useState<string[]>(fromSlot && fromPlan?.kind === 'FIXED_SLOTS' ? [fromSlot.id] : [])
+  const [slotIds, setSlotIds] = useState(() => startingSlots(fromPlan))
   const [periodDay, setPeriodDay] = useState(day ?? today)
   const [seats, setSeats] = useState('1')
   const [names, setNames] = useState('')
@@ -136,6 +143,22 @@ function EnrollView({ plans, timetable, today, slotId, day, onClose, onEnrolled 
     )
   }
 
+  if (isAddingPlan) {
+    const back = () => setIsAddingPlan(false)
+    return (
+      <PlanForm
+        classTypes={timetable.class_types}
+        onBack={back}
+        onCancel={back}
+        onSaved={(added) => {
+          setPlanId(added.id)
+          setSlotIds(startingSlots(added))
+          back()
+        }}
+      />
+    )
+  }
+
   return (
     <DialogView
       title="Enroll a client"
@@ -153,7 +176,7 @@ function EnrollView({ plans, timetable, today, slotId, day, onClose, onEnrolled 
           onAddProspect={() => setIsAddingClient(true)}
         />
       </div>
-      {onSale.length === 0 ? (
+      {onSale.length === 0 && !canAddPlan ? (
         <p className="text-body-sm text-muted-foreground">There are no plans on sale yet: add one first.</p>
       ) : (
         <LabelledSelect
@@ -161,9 +184,11 @@ function EnrollView({ plans, timetable, today, slotId, day, onClose, onEnrolled 
           label="Plan"
           value={planId}
           options={planOptions}
+          placeholder="No plans on sale yet"
+          action={canAddPlan ? { label: 'Add a plan', onSelect: () => setIsAddingPlan(true) } : undefined}
           onChange={(next) => {
             setPlanId(next)
-            setSlotIds([])
+            setSlotIds(startingSlots(onSale.find((each) => each.id === next)))
           }}
           className="w-full"
         />
@@ -175,7 +200,7 @@ function EnrollView({ plans, timetable, today, slotId, day, onClose, onEnrolled 
       )}
       {plan?.kind === 'FIXED_SLOTS' && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium">Weekly classes</legend>
+          <legend>Weekly classes</legend>
           {slots.length === 0 && <p className="text-body-sm text-muted-foreground">The timetable has no classes yet.</p>}
           {slots.map((slot) => (
             <div key={slot.id} className="flex items-center gap-2">

@@ -93,6 +93,7 @@ export function RosterDrawer({
               timetable={timetable}
               plans={plans}
               today={today}
+              canManage={canManage}
               onOpenEnrollment={onOpenEnrollment}
               renderEnrollmentAction={renderEnrollmentAction}
             />
@@ -110,7 +111,10 @@ export function RosterDrawer({
 }
 
 interface RosterBodyProps
-  extends Pick<RosterDrawerProps, 'timetable' | 'plans' | 'today' | 'onOpenEnrollment' | 'renderEnrollmentAction'> {
+  extends Pick<
+    RosterDrawerProps,
+    'timetable' | 'plans' | 'today' | 'canManage' | 'onOpenEnrollment' | 'renderEnrollmentAction'
+  > {
   roster: Roster
   slot: TimetableSlot
   pending: number // seats of that day not confirmed yet
@@ -125,6 +129,7 @@ function RosterBody({
   timetable,
   plans,
   today,
+  canManage,
   onOpenEnrollment,
   renderEnrollmentAction,
 }: RosterBodyProps) {
@@ -157,6 +162,7 @@ function RosterBody({
               today={today}
               slotId={slot.id}
               day={roster.day}
+              canAddPlan={canManage}
               onEnrolled={onOpenEnrollment}
             />
           </div>
