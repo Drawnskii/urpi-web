@@ -12,7 +12,6 @@ export {
   openingTime,
   type CalendarItem,
   type CalendarSpan,
-  type ClassCell,
 } from './model/calendar-events'
 export { filterShown, showOptions } from './model/calendar-filter'
 export {

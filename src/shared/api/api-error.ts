@@ -1,5 +1,5 @@
 // FastAPI validation error item (422 from request parsing, before any use case runs)
-export interface ValidationIssue {
+interface ValidationIssue {
   loc: (string | number)[]
   msg: string
   type: string

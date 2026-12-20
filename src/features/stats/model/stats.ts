@@ -2,7 +2,7 @@ import { formatMoney } from '@/shared/lib'
 
 // Mirrors app/stats.py (GET /stats/summary). Money is a decimal string on the wire: never a float
 
-export interface Money {
+interface Money {
   currency: string
   amount: string
 }

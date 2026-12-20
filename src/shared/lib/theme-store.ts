@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 
-export type Theme = 'light' | 'dark'
+type Theme = 'light' | 'dark'
 
 // index.html reads this key before the first paint, so the page never flashes the wrong theme
 const THEME_STORAGE_KEY = 'urpi-theme'

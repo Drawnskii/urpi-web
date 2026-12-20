@@ -8,7 +8,7 @@ export { TeamList } from './components/team-list'
 export { TenantSwitcher } from './components/tenant-switcher'
 export { useCurrentTenant } from './hooks/use-current-tenant'
 export { BUSINESS_MODULES, BUSINESS_TYPES, type BusinessModule, type BusinessType } from './model/business'
-export type { DayWindow, ScheduleOverrideDay } from './model/schedule-override'
+export type { ScheduleOverrideDay } from './model/schedule-override'
 export { chooseTenant } from './model/choose-tenant'
 export { getCurrentTenantId, resetCurrentTenant, setCurrentTenant, useCurrentTenantId } from './model/current-tenant-store'
 export {

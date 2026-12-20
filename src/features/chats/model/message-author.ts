@@ -14,7 +14,7 @@ export interface Team {
 }
 
 // Who wrote a message, or is writing one, as the signed-in member sees it
-export type Author =
+type Author =
   | { kind: 'client' }
   | { kind: 'self' }
   | { kind: 'agent' }

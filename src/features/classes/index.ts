@@ -13,11 +13,9 @@ export { RosterDrawer } from './components/roster-drawer'
 export { SlotDialog, SlotView } from './components/slot-dialog'
 export { classTypeColor, classTypeName } from './model/class-type'
 export {
-  dayTimeLabel,
   ENROLLMENT_STATUS_LABELS,
   seatsLabel,
   seatsTone,
-  type ClassesSettings,
   type DayChange,
   type Enrollment,
   type EnrollmentStatus,

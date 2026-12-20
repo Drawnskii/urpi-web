@@ -140,14 +140,14 @@ export function paymentStatusVariant(status: PaymentStatus): BadgeVariant {
   return 'outline'
 }
 
-export const RECEIPT_CHECK_LABELS: Record<ReceiptCheck, string> = {
+const RECEIPT_CHECK_LABELS: Record<ReceiptCheck, string> = {
   MATCHES: 'The amount matches',
   PARTIAL: 'Less than is owed',
   MISMATCH: 'Another amount or currency',
   UNREADABLE: 'Could not be read',
 }
 
-export const PAYMENT_FLAG_LABELS: Record<PaymentFlag, string> = {
+const PAYMENT_FLAG_LABELS: Record<PaymentFlag, string> = {
   DUPLICATE_FILE: 'This same photo was sent for another payment',
   DUPLICATE_REFERENCE: 'This bank reference was used for another payment',
   ACCOUNT_DIFFERS: 'Paid to an account that is not one of the business’s',

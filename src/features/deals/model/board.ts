@@ -13,7 +13,7 @@ export function hasMoreCards(pages: Deal[][]) {
   return (pages.at(-1)?.length ?? 0) >= COLUMN_PAGE_SIZE
 }
 
-export interface Drop {
+interface Drop {
   stageId: string
   index: number // among the stage's other cards (the dragged one not counted)
 }

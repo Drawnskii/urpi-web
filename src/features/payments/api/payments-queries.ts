@@ -14,7 +14,7 @@ export const paymentsKeys = {
 }
 
 // A receipt arrives while a member works on something else: the lists and the badge look again every half minute
-export const RECEIPTS_POLL_MS = 30_000
+const RECEIPTS_POLL_MS = 30_000
 
 export const paymentsQueries = {
   list: (filters: PaymentFilters = {}) =>

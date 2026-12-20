@@ -2,17 +2,17 @@ import { toLocalDay } from '@/shared/lib'
 
 import type { Message } from './chat'
 
-export interface MessageDayGroup {
+interface MessageDayGroup {
   day: string // "2026-10-16", the viewer's calendar day
   messages: Message[]
 }
 
 // Which side of the chat a message sits on: the client's, or the business's (agent and members
 // alike). Members' notes sit on the business's too, apart: a note is never chained to a reply
-export type MessageSide = 'client' | 'business' | 'note'
+type MessageSide = 'client' | 'business' | 'note'
 
 // Consecutive messages from one side: drawn close together, as one chain of bubbles
-export interface MessageRun {
+interface MessageRun {
   side: MessageSide
   messages: Message[]
 }

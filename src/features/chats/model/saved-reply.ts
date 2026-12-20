@@ -30,7 +30,7 @@ export function checkSavedReply({ shortcut, content }: SavedReplyInput): SavedRe
 }
 
 // A "/word" being typed: where its "/" is, where the caret is, and what follows the "/"
-export interface SlashToken {
+interface SlashToken {
   start: number
   end: number
   query: string
