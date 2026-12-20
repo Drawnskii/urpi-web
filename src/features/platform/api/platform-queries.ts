@@ -21,4 +21,10 @@ export const platformQueries = {
       queryFn: () => platformApi.auditLog({ limit: AUDIT_PAGE_SIZE + 1, offset: (page - 1) * AUDIT_PAGE_SIZE }),
       placeholderData: keepPreviousData,
     }),
+  tenants: () => queryOptions({ queryKey: [...platformQueries.all(), 'tenants'], queryFn: platformApi.tenants }),
+  tenant: (tenantId: string) =>
+    queryOptions({
+      queryKey: [...platformQueries.all(), 'tenants', tenantId],
+      queryFn: () => platformApi.tenant(tenantId),
+    }),
 }

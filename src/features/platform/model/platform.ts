@@ -28,6 +28,12 @@ export type AdminAction =
   | 'CODE_REFUSED'
   | 'SIGNED_IN'
   | 'SIGNED_OUT'
+  | 'TENANT_SUSPENDED'
+  | 'TENANT_REACTIVATED'
+  | 'TEMPLATES_SET'
+  | 'TEMPLATES_SYNCED'
+  | 'CONNECTION_RETRIED'
+  | 'AGENT_TURNED_OFF'
 
 export const ACTION_LABELS: Record<AdminAction, string> = {
   STAFF_GRANTED: 'Given access',
@@ -37,6 +43,12 @@ export const ACTION_LABELS: Record<AdminAction, string> = {
   CODE_REFUSED: 'Wrong code',
   SIGNED_IN: 'Signed in',
   SIGNED_OUT: 'Signed out',
+  TENANT_SUSPENDED: 'Suspended',
+  TENANT_REACTIVATED: 'Reactivated',
+  TEMPLATES_SET: 'Set template sending',
+  TEMPLATES_SYNCED: 'Re-synced templates',
+  CONNECTION_RETRIED: 'Retried the connection',
+  AGENT_TURNED_OFF: 'Turned the agent off',
 }
 
 // Mirrors AuditEntryOut

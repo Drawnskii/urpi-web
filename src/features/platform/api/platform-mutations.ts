@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { leavePage } from '@/shared/api'
 
+import type { TenantAction } from '../model/tenants'
 import { platformApi } from './platform-api'
 import { platformQueries } from './platform-queries'
 
@@ -20,6 +21,15 @@ export function useVerifyCode() {
   return useMutation({
     mutationFn: platformApi.verify,
     onSettled: () => queryClient.invalidateQueries({ queryKey: platformQueries.me().queryKey }),
+  })
+}
+
+// However it went, the business and the audit log are read again
+export function useTenantAction(tenantId: string) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (action: TenantAction) => platformApi.act(tenantId, action),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: platformQueries.all() }),
   })
 }
 

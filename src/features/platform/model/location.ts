@@ -1,0 +1,15 @@
+// The admin app's three pages, told apart by the address. A second TanStack route tree would declare the same
+// types as the businesses' app in one TypeScript program
+export type AdminRoute = { page: 'tenants' } | { page: 'tenant'; tenantId: string } | { page: 'audit' }
+
+export function adminRoute(pathname: string): AdminRoute {
+  const tenantId = /^\/tenants\/([^/]+)\/?$/.exec(pathname)?.[1]
+  if (tenantId) return { page: 'tenant', tenantId }
+  return { page: pathname.startsWith('/audit') ? 'audit' : 'tenants' }
+}
+
+// Goes to a page of the app without loading it again. replace: the current entry, for a filter being typed
+export function navigate(to: string, { replace = false } = {}) {
+  window.history[replace ? 'replaceState' : 'pushState'](null, '', to)
+  window.dispatchEvent(new PopStateEvent('popstate'))
+}

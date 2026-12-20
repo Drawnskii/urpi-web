@@ -1,0 +1,118 @@
+// The businesses as Urpi's staff see them (GET /admin/tenants). Money is a decimal string of US dollars; the
+// month is UTC's, the same on the list and on a business's page
+import type { UsagePurpose } from '@/features/stats'
+import { BUSINESS_TYPES, type BusinessModule, type BusinessType } from '@/features/tenants'
+
+export type ConnectionStatus = 'CONNECTING' | 'ACTIVE' | 'DISCONNECTED'
+
+// Mirrors ConnectionOut
+interface Connection {
+  status: ConnectionStatus
+  phone_number: string
+  payment_method_ready: boolean
+  templates_override: boolean | null // null: follows the payment method
+  templates_enabled: boolean
+}
+
+// Mirrors TenantRowOut
+export interface TenantRow {
+  tenant_id: string
+  name: string
+  business_type: BusinessType
+  modules: BusinessModule[]
+  created_at: string
+  suspended_at: string | null
+  suspension_reason: string | null
+  connection: Connection | null // null: never connected a number
+  agent_messages: number
+  ai_cost_usd: string
+  last_activity_at: string | null
+  failed_sends: number // the last 7 days
+}
+
+// Mirrors TenantPageOut
+export interface TenantPage extends TenantRow {
+  agent_mode: 'OFF' | 'ALWAYS' | 'OUTSIDE_HOURS'
+  members: { email: string; first_name: string | null; last_name: string | null; role: 'OWNER' | 'MEMBER' }[]
+  templates: { id: string; name: string; language: string; category: string; status: string }[]
+  replies: number
+  cost_per_reply_usd: string | null
+  usage_by_purpose: { purpose: UsagePurpose; calls: number; failed: number; cost_usd: string }[]
+  recent_failed_sends: { failed_at: string; reason: string }[]
+}
+
+// What staff can do to a business
+export type TenantAction =
+  | { kind: 'suspend'; reason: string }
+  | { kind: 'reactivate' }
+  | { kind: 'templates'; enabled: boolean | null }
+  | { kind: 'sync-templates' }
+  | { kind: 'retry-connection' }
+  | { kind: 'agent-off' }
+
+export const SUSPENSION_REASON_MAX_LENGTH = 500
+
+export const CONNECTION_LABELS: Record<ConnectionStatus | 'NONE', string> = {
+  ACTIVE: 'Connected',
+  CONNECTING: 'Connecting',
+  DISCONNECTED: 'Disconnected',
+  NONE: 'No number',
+}
+
+export const AGENT_MODE_LABELS: Record<TenantPage['agent_mode'], string> = {
+  OFF: 'Off',
+  ALWAYS: 'Always answers',
+  OUTSIDE_HOURS: 'Outside opening hours',
+}
+
+// What needs a person's eye, the worst first
+export function healthFlags({ suspended_at, connection, failed_sends }: TenantRow): string[] {
+  return [
+    suspended_at && 'Suspended',
+    connection?.status === 'DISCONNECTED' && 'Number disconnected',
+    connection?.status === 'CONNECTING' && 'Connection stuck',
+    connection?.status === 'ACTIVE' && !connection.payment_method_ready && 'No payment method at Meta',
+    failed_sends > 0 && `${failed_sends} failed ${failed_sends === 1 ? 'send' : 'sends'}`,
+  ].filter((flag): flag is string => Boolean(flag))
+}
+
+export interface TenantFilters {
+  q?: string // part of the name
+  type?: BusinessType
+  connection?: ConnectionStatus | 'NONE'
+  show?: (typeof SHOW_VALUES)[number]
+}
+
+const SHOW_VALUES = ['attention', 'suspended'] as const
+
+// Every business comes in one answer, so they're filtered here
+export function filterTenants(rows: TenantRow[], { q, type, connection, show }: TenantFilters) {
+  const text = q?.trim().toLocaleLowerCase()
+  return rows.filter(
+    (row) =>
+      (!text || row.name.toLocaleLowerCase().includes(text)) &&
+      (!type || row.business_type === type) &&
+      (!connection || (row.connection?.status ?? 'NONE') === connection) &&
+      (show !== 'suspended' || row.suspended_at !== null) &&
+      (show !== 'attention' || healthFlags(row).length > 0),
+  )
+}
+
+const FILTERS = ['q', 'type', 'connection', 'show'] as const
+
+// The filters live in the address, so a reload or a link keeps them. A value nobody offers is dropped
+export function parseFilters(search: URLSearchParams): TenantFilters {
+  const one = <Value extends string>(name: string, offered: readonly Value[]) =>
+    offered.find((value) => value === search.get(name))
+  return {
+    q: search.get('q') ?? undefined,
+    type: one('type', BUSINESS_TYPES.map(({ value }) => value)),
+    connection: one('connection', Object.keys(CONNECTION_LABELS) as (keyof typeof CONNECTION_LABELS)[]),
+    show: one('show', SHOW_VALUES),
+  }
+}
+
+export function filtersToSearch(filters: TenantFilters) {
+  const search = new URLSearchParams(FILTERS.flatMap((name) => (filters[name] ? [[name, filters[name]]] : [])))
+  return search.size > 0 ? `?${search}` : ''
+}

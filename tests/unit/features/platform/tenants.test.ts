@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest'
+
+import { adminRoute } from '@/features/platform/model/location'
+import { filtersToSearch, filterTenants, healthFlags, parseFilters, type TenantRow } from '@/features/platform/model/tenants'
+
+const SHOP: TenantRow = {
+  tenant_id: 't1',
+  name: 'Dulce Sabor',
+  business_type: 'ORDERS',
+  modules: ['ORDERS'],
+  created_at: '2026-10-01T00:00:00Z',
+  suspended_at: null,
+  suspension_reason: null,
+  connection: {
+    status: 'ACTIVE',
+    phone_number: '+593990000001',
+    payment_method_ready: true,
+    templates_override: null,
+    templates_enabled: true,
+  },
+  agent_messages: 0,
+  ai_cost_usd: '0',
+  last_activity_at: null,
+  failed_sends: 0,
+}
+const SALON: TenantRow = { ...SHOP, tenant_id: 't2', name: 'Salón Sol', business_type: 'APPOINTMENTS', connection: null }
+
+describe('healthFlags', () => {
+  it('says nothing of a business that is fine, or has no number yet', () => {
+    expect(healthFlags(SHOP)).toEqual([])
+    expect(healthFlags(SALON)).toEqual([])
+  })
+
+  it('names what needs a look', () => {
+    const connection = { ...SHOP.connection!, payment_method_ready: false }
+
+    expect(healthFlags({ ...SHOP, suspended_at: '2026-10-09T00:00:00Z', connection, failed_sends: 1 })).toEqual([
+      'Suspended',
+      'No payment method at Meta',
+      '1 failed send',
+    ])
+    expect(healthFlags({ ...SHOP, connection: { ...connection, status: 'DISCONNECTED' } })).toEqual(['Number disconnected'])
+    expect(healthFlags({ ...SHOP, connection: { ...connection, status: 'CONNECTING' }, failed_sends: 3 })).toEqual([
+      'Connection stuck',
+      '3 failed sends',
+    ])
+  })
+})
+
+describe('filterTenants', () => {
+  const names = (filters: Parameters<typeof filterTenants>[1], rows = [SHOP, SALON]) =>
+    filterTenants(rows, filters).map((row) => row.name)
+
+  it('searches the name, without minding case', () => {
+    expect(names({ q: ' dulce ' })).toEqual(['Dulce Sabor'])
+  })
+
+  it('narrows by type and by the number', () => {
+    expect(names({ type: 'APPOINTMENTS' })).toEqual(['Salón Sol'])
+    expect(names({ connection: 'NONE' })).toEqual(['Salón Sol'])
+    expect(names({ connection: 'ACTIVE' })).toEqual(['Dulce Sabor'])
+  })
+
+  it('shows those that need attention, or the suspended ones', () => {
+    const rows = [{ ...SHOP, failed_sends: 2 }, { ...SALON, suspended_at: '2026-10-09T00:00:00Z' }]
+
+    expect(names({ show: 'attention' }, rows)).toEqual(['Dulce Sabor', 'Salón Sol'])
+    expect(names({ show: 'suspended' }, rows)).toEqual(['Salón Sol'])
+  })
+})
+
+describe('the filters in the address', () => {
+  it('are written and read back', () => {
+    const filters = { q: 'sol', connection: 'NONE' as const }
+
+    expect(filtersToSearch(filters)).toBe('?q=sol&connection=NONE')
+    expect(parseFilters(new URLSearchParams(filtersToSearch(filters)))).toEqual(filters)
+  })
+
+  it('drop a value nobody offers', () => {
+    expect(parseFilters(new URLSearchParams('?type=SHOES&show=everything&connection=NONE'))).toEqual({ connection: 'NONE' })
+  })
+
+  it('leave nothing behind when there are none', () => {
+    expect(filtersToSearch({})).toBe('')
+    expect(parseFilters(new URLSearchParams('?error=sign_in_failed'))).toEqual({})
+  })
+})
+
+describe('adminRoute', () => {
+  it('tells the pages apart, and anything else is the list', () => {
+    expect(adminRoute('/')).toEqual({ page: 'tenants' })
+    expect(adminRoute('/signed-out')).toEqual({ page: 'tenants' })
+    expect(adminRoute('/tenants/abc')).toEqual({ page: 'tenant', tenantId: 'abc' })
+    expect(adminRoute('/audit')).toEqual({ page: 'audit' })
+  })
+})

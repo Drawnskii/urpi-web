@@ -2,6 +2,25 @@ import type { LogoutResult } from '@/features/auth'
 import { http } from '@/shared/api'
 
 import type { AuditEntry, Enrollment, Staff } from '../model/platform'
+import type { TenantAction, TenantPage, TenantRow } from '../model/tenants'
+
+// Each action on a business has its own route
+function actionRequest(action: TenantAction): [path: string, method: string, body?: unknown] {
+  switch (action.kind) {
+    case 'suspend':
+      return ['suspension', 'PUT', { reason: action.reason }]
+    case 'reactivate':
+      return ['suspension', 'DELETE']
+    case 'templates':
+      return ['templates', 'PUT', { enabled: action.enabled }]
+    case 'sync-templates':
+      return ['templates/sync', 'POST']
+    case 'retry-connection':
+      return ['connection/retry', 'POST']
+    case 'agent-off':
+      return ['agent/off', 'POST']
+  }
+}
 
 export const platformApi = {
   // 401 means "nobody signed in": an answer, which the admin app shows as its sign-in screen
@@ -11,4 +30,10 @@ export const platformApi = {
   endSession: () => http<void>('/admin/session', { method: 'DELETE' }),
   logout: () => http<LogoutResult>('/auth/admin/logout', { method: 'POST' }),
   auditLog: (params: { limit: number; offset: number }) => http<AuditEntry[]>('/admin/audit-log', { params }),
+  tenants: () => http<TenantRow[]>('/admin/tenants'),
+  tenant: (tenantId: string) => http<TenantPage>(`/admin/tenants/${tenantId}`),
+  act: (tenantId: string, action: TenantAction) => {
+    const [path, method, body] = actionRequest(action)
+    return http<void>(`/admin/tenants/${tenantId}/${path}`, { method, body })
+  },
 }
