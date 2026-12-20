@@ -13,7 +13,7 @@ import type { PaymentSubjectKind } from '../model/payments'
 export interface PaymentSubject {
   kind: PaymentSubjectKind
   id: string
-  currency: string
+  currency?: string // none: what has no price of its own (an appointment), in the business's currency
 }
 
 interface SubjectPaymentDialogProps {
@@ -81,7 +81,7 @@ export function SubjectPaymentDialog({ mode, subject, onClose }: SubjectPaymentD
           submit={{ label: copy.submit, pendingLabel: copy.pending, isPending: request.isPending || record.isPending, onSubmit: handleSubmit }}
         >
           <div className="flex flex-col gap-3">
-            <FormField id={`${id}-amount`} label={`Amount (${subject.currency})`}>
+            <FormField id={`${id}-amount`} label={subject.currency ? `Amount (${subject.currency})` : 'Amount'}>
               <Input id={`${id}-amount`} inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />
             </FormField>
             {mode === 'record' && (
