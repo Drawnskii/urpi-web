@@ -8,6 +8,7 @@ import { Skeleton } from '@/shared/components/ui/skeleton'
 import { formatCost, formatCount, formatDateTime } from '@/shared/lib'
 
 import { platformQueries } from '../api/platform-queries'
+import { FEATURE_LABELS } from '../model/config'
 import { AGENT_MODE_LABELS, CONNECTION_LABELS, healthFlags, type TenantPage as Tenant } from '../model/tenants'
 import { AdminLink } from './admin-link'
 import { SupportPanel } from './support-panel'
@@ -93,6 +94,16 @@ function Details({ tenant }: { tenant: Tenant }) {
               text: PURPOSE_LABELS[purpose],
               note: `${formatCount(calls)} calls · ${formatCost(cost_usd)}`,
             }))}
+          />
+        </Section>
+        <Section title="Features">
+          <Facts
+            facts={Object.fromEntries(
+              tenant.features.map(({ flag, enabled, switched }) => [
+                FEATURE_LABELS[flag]?.label ?? flag,
+                `${enabled ? 'On' : 'Off'}${switched ? ' (set by Urpi)' : ''}`,
+              ]),
+            )}
           />
         </Section>
         <Section title="Support">

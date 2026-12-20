@@ -7,6 +7,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Textarea } from '@/shared/components/ui/textarea'
 
 import { useTenantAction } from '../api/platform-mutations'
+import { FEATURE_LABELS } from '../model/config'
 import { SUSPENSION_REASON_MAX_LENGTH, type TenantAction, type TenantPage } from '../model/tenants'
 
 interface ActionButtonProps {
@@ -128,6 +129,18 @@ export function TenantActions({ tenant }: { tenant: TenantPage }) {
           <ActionButton tenantId={tenantId} label="Re-sync templates" title="Read the templates from Meta?" description="Their status is brought up to what Meta says now." action={() => ({ kind: 'sync-templates' })} />
         </li>
       )}
+      {tenant.features.flatMap(({ flag, enabled, switched }) => {
+        const { label, text } = FEATURE_LABELS[flag] ?? { label: flag, text: '' }
+        const choices = [
+          { enabled: !enabled, name: `${enabled ? 'Turn off' : 'Turn on'} ${label.toLowerCase()}`, what: enabled ? `${text} It stops until it is turned on again.` : text },
+          ...(switched ? [{ enabled: null, name: `${label} follow the default`, what: 'Staff’s switch is removed: it has what every business has.' }] : []),
+        ]
+        return choices.map((choice) => (
+          <li key={`${flag}-${choice.name}`}>
+            <ActionButton tenantId={tenantId} label={choice.name} title={`${choice.name}?`} description={choice.what} action={() => ({ kind: 'feature', flag, enabled: choice.enabled })} />
+          </li>
+        ))
+      })}
       {connection?.status === 'CONNECTING' && (
         <li>
           <ActionButton tenantId={tenantId} label="Retry connection" title="Retry the connection?" description="Subscribes and registers the number again with Meta." action={() => ({ kind: 'retry-connection' })} />
