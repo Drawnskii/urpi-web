@@ -1,4 +1,4 @@
-import { formatMoney } from '@/shared/lib'
+import { formatMoney, timeLabel } from '@/shared/lib'
 
 // Mirrors app/modules/booking/api/schemas.py. Money is a decimal string on the wire: never a float
 export type OrderStatus =
@@ -176,11 +176,6 @@ export function orderItemsLabel(order: Pick<Order, 'lines'>) {
 // "$12.50", or "To confirm" while a price is still to be
 export function orderTotalLabel(order: Pick<Order, 'total' | 'currency'>) {
   return order.total !== null && order.currency !== null ? formatMoney(order.total, order.currency) : 'To confirm'
-}
-
-// "09:00" from the backend's "09:00:00"
-export function timeLabel(time: string) {
-  return time.slice(0, 5)
 }
 
 // "09:00–10:00" from the backend's "09:00:00" and "10:00:00"

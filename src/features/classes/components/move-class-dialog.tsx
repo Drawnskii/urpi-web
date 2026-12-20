@@ -6,10 +6,10 @@ import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
-import { isoWeekday, rangeLabel } from '@/shared/lib'
+import { isoWeekday, rangeLabel, timeLabel } from '@/shared/lib'
 
 import { useChangeClassDay, useChangeSlot } from '../api/classes-mutations'
-import { dayTimeLabel, timeLabel, toldLabel, type DayChange, type TimetableSlot } from '../model/classes'
+import { dayTimeLabel, toldLabel, type DayChange, type TimetableSlot } from '../model/classes'
 
 type Scope = 'DAY' | 'WEEKLY'
 

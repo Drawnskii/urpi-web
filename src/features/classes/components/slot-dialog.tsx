@@ -11,12 +11,11 @@ import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
-import { isoWeekday } from '@/shared/lib'
+import { isoWeekday, timeLabel } from '@/shared/lib'
 
 import { useAddSlot, useChangeSlot } from '../api/classes-mutations'
 import {
   CLASS_SHORT_TEXT_MAX_LENGTH,
-  timeLabel,
   WEEKDAYS,
   type Slot,
   type SlotInput,

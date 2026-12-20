@@ -4,9 +4,9 @@ import { useId } from 'react'
 import { DatePicker } from '@/shared/components/date-picker'
 import { Button } from '@/shared/components/ui/button'
 import { Label } from '@/shared/components/ui/label'
+import { timeLabel } from '@/shared/lib'
 
 import { bookingQueries } from '../api/booking-queries'
-import { timeLabel } from '../model/booking'
 
 interface FreeTimesProps {
   day: string

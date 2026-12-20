@@ -11,7 +11,6 @@ import {
   seatsLabel,
   seatsTone,
   slotTimeLabel,
-  timeLabel,
   weekdayLabel,
   type Enrollment,
   type Plan,
@@ -45,7 +44,6 @@ function plan(extra: Partial<Plan> = {}): Plan {
 
 describe('how a class and its seats are told', () => {
   it('says the times without the seconds', () => {
-    expect(timeLabel('19:00:00')).toBe('19:00')
     expect(slotTimeLabel({ start: '19:00:00', end: '20:30:00' })).toBe('19:00–20:30')
   })
 

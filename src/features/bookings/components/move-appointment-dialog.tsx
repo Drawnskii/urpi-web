@@ -3,11 +3,11 @@ import { toast } from 'sonner'
 
 import { DialogView } from '@/shared/components/dialog-view'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
-import { rangeLabel } from '@/shared/lib'
+import { rangeLabel, timeLabel } from '@/shared/lib'
 
 import { useRescheduleAppointment } from '../api/booking-mutations'
 import { clientLabel } from '../model/appointment-status'
-import { appointmentTimeLabel, timeLabel, type AgendaAppointment } from '../model/booking'
+import { appointmentTimeLabel, type AgendaAppointment } from '../model/booking'
 
 interface MoveAppointmentDialogProps {
   appointment: AgendaAppointment

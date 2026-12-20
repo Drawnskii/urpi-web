@@ -10,11 +10,11 @@ import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
+import { timeLabel } from '@/shared/lib'
 
 import { useChangeClassDay } from '../api/classes-mutations'
 import {
   CLASS_SHORT_TEXT_MAX_LENGTH,
-  timeLabel,
   toldLabel,
   type DayChange,
   type DayChangeKind,
