@@ -7,7 +7,7 @@ import { Calendar } from '@/shared/components/ui/calendar'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover'
 import { toLocalDay } from '@/shared/lib'
 
-type FieldProps = Pick<ComponentProps<typeof Button>, 'id' | 'aria-label'>
+type FieldProps = Pick<ComponentProps<typeof Button>, 'id' | 'aria-label' | 'aria-describedby'>
 
 const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 const shortDayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
@@ -78,12 +78,13 @@ interface DatePickerProps extends FieldProps {
   value: string // "2026-12-05", or "" for none
   onChange: (day: string) => void // "" when cleared
   min?: string // the first day that can be picked
+  max?: string // and the last
   placeholder?: string
   clearable?: boolean
 }
 
 // A day picked from a calendar in a popover, read and written as "YYYY-MM-DD" like the date input it stands for
-export function DatePicker({ value, onChange, min, placeholder = 'Pick a day', clearable, ...props }: DatePickerProps) {
+export function DatePicker({ value, onChange, min, max, placeholder = 'Pick a day', clearable, ...props }: DatePickerProps) {
   const selected = value ? parseDay(value) : undefined
 
   return (
@@ -100,7 +101,7 @@ export function DatePicker({ value, onChange, min, placeholder = 'Pick a day', c
           weekStartsOn={1}
           selected={selected}
           defaultMonth={selected}
-          disabled={min ? { before: parseDay(min) } : undefined}
+          disabled={[...(min ? [{ before: parseDay(min) }] : []), ...(max ? [{ after: parseDay(max) }] : [])]}
           onSelect={(date) => {
             if (!date) return
             onChange(formatDay(date))
@@ -113,7 +114,7 @@ export function DatePicker({ value, onChange, min, placeholder = 'Pick a day', c
 }
 
 // Both ends are "YYYY-MM-DD", and either may be missing: a range open at one end is a valid one
-export interface DayRange {
+interface DayRange {
   from?: string
   to?: string
 }
