@@ -209,6 +209,10 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    --scrollbar-thumb: transparent; /* reset on every element: a hovered one doesn't pass its color down */
+  }
+  :hover {
+    --scrollbar-thumb: var(--border);
   }
   /* Anything clickable shows the hand, like a link: Preflight leaves buttons at the default arrow.
      Covers icon buttons, triggers built on <button> (popover, select, sidebar), options in lists and
@@ -284,6 +288,35 @@
   }
   html.dark {
     color-scheme: dark;
+  }
+  /* Every scrollbar looks like the chat list's ScrollArea: a thin round thumb in the border color, no track and no
+     arrows, shown while the pointer is over what scrolls. `no-scrollbar` still hides one */
+  ::-webkit-scrollbar {
+    width: calc(var(--spacing) * 2.5);
+    height: calc(var(--spacing) * 2.5);
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    border: solid transparent;
+    background-clip: padding-box;
+    border-radius: calc(infinity * 1px);
+    background-color: var(--scrollbar-thumb); /* through a variable: Chrome doesn't repaint for a :hover rule */
+  }
+  ::-webkit-scrollbar-thumb:vertical {
+    border-width: 1px 1px 1px 2px;
+  }
+  ::-webkit-scrollbar-thumb:horizontal {
+    border-width: 2px 1px 1px;
+  }
+  /* Firefox has only these two. Chrome would drop the rules above if it read them, so it isn't given them */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
   }
   body {
     @apply bg-background text-body text-foreground;
