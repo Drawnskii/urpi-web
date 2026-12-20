@@ -9,7 +9,7 @@ import { Input } from '@/shared/components/ui/input'
 
 import { useBookClass } from '../api/classes-mutations'
 import { slotTimeLabel, weekdayLabel, type Enrollment, type Timetable } from '../model/classes'
-import { classTypeName } from '../model/timetable-week'
+import { classTypeName } from '../model/class-type'
 
 interface BookClassDialogProps {
   enrollment: Enrollment

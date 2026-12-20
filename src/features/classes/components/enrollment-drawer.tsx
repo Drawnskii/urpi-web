@@ -18,7 +18,7 @@ import {
   type Hold,
   type Timetable,
 } from '../model/classes'
-import { classTypeName } from '../model/timetable-week'
+import { classTypeName } from '../model/class-type'
 import { BookClassDialog } from './book-class-dialog'
 import { CancelEnrollmentDialog } from './cancel-enrollment-dialog'
 import { EnrollmentBadges } from './enrollment-badges'

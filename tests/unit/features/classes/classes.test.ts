@@ -7,6 +7,7 @@ import {
   enrollmentsLabel,
   periodLabel,
   planRules,
+  seatsBreakdown,
   seatsLabel,
   seatsTone,
   slotTimeLabel,
@@ -54,6 +55,11 @@ describe('how a class and its seats are told', () => {
 
   it('counts the seats taken out of those it has', () => {
     expect(seatsLabel(14, 20)).toBe('14 / 20')
+  })
+
+  it('says the seats confirmed, pending and free', () => {
+    expect(seatsBreakdown(14, 2, 20)).toBe('12 confirmed · 2 pending · 6 free')
+    expect(seatsBreakdown(21, 0, 20)).toBe('21 confirmed · 0 free')
   })
 
   it.each([

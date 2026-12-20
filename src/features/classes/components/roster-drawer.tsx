@@ -1,14 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { CalendarXIcon, MessageSquareIcon, PencilIcon, UserPlusIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
-import { rangeLabel } from '@/features/bookings'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
-import { formatDateTime } from '@/shared/lib'
+import { formatDateTime, rangeLabel } from '@/shared/lib'
 
 import { useLeaveWaitlist, useRecordAttendance } from '../api/classes-mutations'
 import { classesQueries } from '../api/classes-queries'
@@ -26,8 +25,9 @@ import {
   type TimetableSlot,
   type WaitlistEntry,
 } from '../model/classes'
-import { classTypeName } from '../model/timetable-week'
+import { classTypeName } from '../model/class-type'
 import { ClassDayDialog } from './class-day-dialog'
+import { EnrollDialog } from './enroll-dialog'
 import { EnrollmentBadges } from './enrollment-badges'
 import { JoinWaitlistDialog } from './join-waitlist-dialog'
 import { SeatsMeter } from './seats-meter'
@@ -36,14 +36,16 @@ interface RosterDrawerProps {
   slot: TimetableSlot
   day: string
   timetable: Timetable
-  plans: Plan[] // for a client put in line
+  plans: Plan[] // for a client enrolled or put in line
+  today: string // in the business's zone
   canManage: boolean // may change the slot
   onOpenEnrollment: (enrollment: Enrollment) => void
   onEdit: (slot: TimetableSlot) => void
   onClose: () => void
+  renderEnrollmentAction?: (enrollment: Enrollment) => ReactNode // a receipt to review: the page's, from payments
 }
 
-// One class on one day beside the grid: its seats, who comes (and what each has paid, and whether they came, when the
+// One class on one day beside the calendar: its seats, who comes (and what each has paid, and whether they came, when the
 // business keeps attendance), and who waits for a seat. The class can be cancelled or moved that day, and a client put in
 // line. A seat that freed is held for the first in line, and they are told by template (or by a member in their chat)
 export function RosterDrawer({
@@ -51,10 +53,12 @@ export function RosterDrawer({
   day,
   timetable,
   plans,
+  today,
   canManage,
   onOpenEnrollment,
   onEdit,
   onClose,
+  renderEnrollmentAction,
 }: RosterDrawerProps) {
   const { data: roster, isPending, isError } = useQuery(classesQueries.roster(slot.id, day))
   const name = classTypeName(timetable, slot.class_type_id)
@@ -84,9 +88,13 @@ export function RosterDrawer({
             <RosterBody
               roster={roster}
               slot={slot}
+              pending={slot.days.find((each) => each.day === day)?.pending ?? 0}
               className={name}
+              timetable={timetable}
               plans={plans}
+              today={today}
               onOpenEnrollment={onOpenEnrollment}
+              renderEnrollmentAction={renderEnrollmentAction}
             />
           )}
           {canManage && (
@@ -101,15 +109,25 @@ export function RosterDrawer({
   )
 }
 
-interface RosterBodyProps {
+interface RosterBodyProps
+  extends Pick<RosterDrawerProps, 'timetable' | 'plans' | 'today' | 'onOpenEnrollment' | 'renderEnrollmentAction'> {
   roster: Roster
   slot: TimetableSlot
+  pending: number // seats of that day not confirmed yet
   className: string
-  plans: Plan[]
-  onOpenEnrollment: (enrollment: Enrollment) => void
 }
 
-function RosterBody({ roster, slot, className, plans, onOpenEnrollment }: RosterBodyProps) {
+function RosterBody({
+  roster,
+  slot,
+  pending,
+  className,
+  timetable,
+  plans,
+  today,
+  onOpenEnrollment,
+  renderEnrollmentAction,
+}: RosterBodyProps) {
   const [dialog, setDialog] = useState<'day' | 'line'>()
   const marks = new Map(roster.attendance.map((mark) => [mark.enrollment_id, mark.status]))
   return (
@@ -124,13 +142,25 @@ function RosterBody({ roster, slot, className, plans, onOpenEnrollment }: Roster
           {roster.change.room && `. Room: ${roster.change.room}`}
         </p>
       )}
-      <SeatsMeter taken={roster.taken} capacity={slot.capacity} />
+      <SeatsMeter taken={roster.taken} pending={pending} capacity={slot.capacity} />
       <Button variant="outline" className="self-start" onClick={() => setDialog('day')}>
         <CalendarXIcon aria-hidden="true" />
         {roster.change ? 'Change what happens that day' : 'Cancel or move this day'}
       </Button>
       <section className="flex flex-col gap-2">
         <h3 className="text-h4">Who comes</h3>
+        {!roster.is_closed && roster.day >= today && (
+          <div className="self-start">
+            <EnrollDialog
+              plans={plans}
+              timetable={timetable}
+              today={today}
+              slotId={slot.id}
+              day={roster.day}
+              onEnrolled={onOpenEnrollment}
+            />
+          </div>
+        )}
         {roster.enrollments.length === 0 ? (
           <p className="text-body-sm text-muted-foreground">Nobody has a seat in this class that day.</p>
         ) : (
@@ -149,6 +179,7 @@ function RosterBody({ roster, slot, className, plans, onOpenEnrollment }: Roster
                   <span className="text-body-sm text-muted-foreground">{enrollment.plan_name}</span>
                   <EnrollmentBadges enrollment={enrollment} />
                 </button>
+                {renderEnrollmentAction?.(enrollment)}
                 {roster.tracks_attendance && (
                   <AttendanceMarks slot={slot} day={roster.day} enrollment={enrollment} status={marks.get(enrollment.id)} />
                 )}

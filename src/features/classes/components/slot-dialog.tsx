@@ -9,6 +9,7 @@ import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
+import { isoWeekday } from '@/shared/lib'
 
 import { useAddSlot, useChangeSlot } from '../api/classes-mutations'
 import {
@@ -31,23 +32,34 @@ const TEXTS: { field: Text; label: string; placeholder: string }[] = [
   { field: 'room', label: 'Room (optional)', placeholder: 'Sala 2' },
 ]
 
-interface SlotDialogProps {
+interface SlotViewProps {
   timetable: Timetable
   slot?: Slot // none: a new one
+  initial?: { day: string; start?: string; end?: string } // picked on the calendar: YYYY-MM-DD and HH:MM
   onClose: () => void
+}
+
+export function SlotDialog(props: Omit<SlotViewProps, 'initial'>) {
+  return (
+    <Dialog open onOpenChange={(open) => !open && props.onClose()}>
+      <DialogContent>
+        <SlotView {...props} />
+      </DialogContent>
+    </Dialog>
+  )
 }
 
 // One weekly class: its class type, its day and time, its seats and who teaches it. A class with seats held keeps its
 // day and its seats' count: the backend says so, and to add another and take this one off instead
-export function SlotDialog({ timetable, slot, onClose }: SlotDialogProps) {
+export function SlotView({ timetable, slot, initial, onClose }: SlotViewProps) {
   const id = useId()
   const types = timetable.class_types.filter((type) => type.is_active || type.id === slot?.class_type_id)
   const [classTypeId, setClassTypeId] = useState(slot?.class_type_id ?? types[0]?.id ?? '')
-  const [weekday, setWeekday] = useState(String(slot?.weekday ?? 1))
+  const [weekday, setWeekday] = useState(String(slot?.weekday ?? (initial ? isoWeekday(initial.day) : 1)))
   const [isOneOff, setIsOneOff] = useState(Boolean(slot?.on_date)) // a workshop: it meets on one date only
-  const [onDate, setOnDate] = useState(slot?.on_date ?? '')
-  const [start, setStart] = useState(slot ? timeLabel(slot.start) : '19:00')
-  const [end, setEnd] = useState(slot ? timeLabel(slot.end) : '20:00')
+  const [onDate, setOnDate] = useState(slot?.on_date ?? initial?.day ?? '')
+  const [start, setStart] = useState(slot ? timeLabel(slot.start) : (initial?.start ?? '19:00'))
+  const [end, setEnd] = useState(slot ? timeLabel(slot.end) : (initial?.end ?? '20:00'))
   const [capacity, setCapacity] = useState(String(slot?.capacity ?? 20))
   const [texts, setTexts] = useState<Record<Text, string>>({
     level: slot?.level ?? '',
@@ -104,79 +116,75 @@ export function SlotDialog({ timetable, slot, onClose }: SlotDialogProps) {
   }
 
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent>
-        <DialogView
-          title={slot ? 'Edit the class' : 'Add a class'}
-          description={isOneOff ? 'A class that meets once, on its date.' : 'A class that meets every week, at the same time.'}
-          onCancel={onClose}
-          error={formError}
-          submit={{ label: 'Save', pendingLabel: 'Saving…', isPending, onSubmit: handleSubmit }}
-        >
-          <LabelledSelect
-            id={`${id}-type`}
-            label="What is taught"
-            value={classTypeId}
-            options={typeOptions}
-            onChange={setClassTypeId}
-            className="w-full"
+    <DialogView
+      title={slot ? 'Edit the class' : 'Add a class'}
+      description={isOneOff ? 'A class that meets once, on its date.' : 'A class that meets every week, at the same time.'}
+      onCancel={onClose}
+      error={formError}
+      submit={{ label: 'Save', pendingLabel: 'Saving…', isPending, onSubmit: handleSubmit }}
+    >
+      <LabelledSelect
+        id={`${id}-type`}
+        label="What is taught"
+        value={classTypeId}
+        options={typeOptions}
+        onChange={setClassTypeId}
+        className="w-full"
+      />
+      <div className="flex items-center justify-between gap-3">
+        <Label htmlFor={`${id}-once`}>Meets once (a workshop)</Label>
+        <Switch id={`${id}-once`} checked={isOneOff} onCheckedChange={setIsOneOff} />
+      </div>
+      {isOneOff ? (
+        <FormField id={`${id}-date`} label="Date" error={errors.on_date}>
+          <Input id={`${id}-date`} type="date" value={onDate} onChange={(event) => setOnDate(event.target.value)} />
+        </FormField>
+      ) : (
+        <LabelledSelect
+          id={`${id}-weekday`}
+          label="Day"
+          value={weekday}
+          options={WEEKDAY_LABELS}
+          onChange={setWeekday}
+          className="w-full"
+        />
+      )}
+      <div className="grid grid-cols-2 gap-3">
+        <FormField id={`${id}-start`} label="Starts" error={errors.start}>
+          <Input id={`${id}-start`} type="time" value={start} onChange={(event) => setStart(event.target.value)} />
+        </FormField>
+        <FormField id={`${id}-end`} label="Ends" error={errors.end}>
+          <Input id={`${id}-end`} type="time" value={end} onChange={(event) => setEnd(event.target.value)} />
+        </FormField>
+      </div>
+      <FormField id={`${id}-capacity`} label="Seats" error={errors.capacity}>
+        <Input
+          id={`${id}-capacity`}
+          type="number"
+          min={1}
+          max={500}
+          value={capacity}
+          aria-invalid={Boolean(errors.capacity)}
+          onChange={(event) => setCapacity(event.target.value)}
+        />
+      </FormField>
+      {TEXTS.map(({ field, label, placeholder }) => (
+        <FormField key={field} id={`${id}-${field}`} label={label}>
+          <Input
+            id={`${id}-${field}`}
+            value={texts[field]}
+            maxLength={CLASS_SHORT_TEXT_MAX_LENGTH}
+            placeholder={placeholder}
+            onChange={(event) => setTexts({ ...texts, [field]: event.target.value })}
           />
-          <div className="flex items-center justify-between gap-3">
-            <Label htmlFor={`${id}-once`}>Meets once (a workshop)</Label>
-            <Switch id={`${id}-once`} checked={isOneOff} onCheckedChange={setIsOneOff} />
-          </div>
-          {isOneOff ? (
-            <FormField id={`${id}-date`} label="Date" error={errors.on_date}>
-              <Input id={`${id}-date`} type="date" value={onDate} onChange={(event) => setOnDate(event.target.value)} />
-            </FormField>
-          ) : (
-            <LabelledSelect
-              id={`${id}-weekday`}
-              label="Day"
-              value={weekday}
-              options={WEEKDAY_LABELS}
-              onChange={setWeekday}
-              className="w-full"
-            />
-          )}
-          <div className="grid grid-cols-2 gap-3">
-            <FormField id={`${id}-start`} label="Starts" error={errors.start}>
-              <Input id={`${id}-start`} type="time" value={start} onChange={(event) => setStart(event.target.value)} />
-            </FormField>
-            <FormField id={`${id}-end`} label="Ends" error={errors.end}>
-              <Input id={`${id}-end`} type="time" value={end} onChange={(event) => setEnd(event.target.value)} />
-            </FormField>
-          </div>
-          <FormField id={`${id}-capacity`} label="Seats" error={errors.capacity}>
-            <Input
-              id={`${id}-capacity`}
-              type="number"
-              min={1}
-              max={500}
-              value={capacity}
-              aria-invalid={Boolean(errors.capacity)}
-              onChange={(event) => setCapacity(event.target.value)}
-            />
-          </FormField>
-          {TEXTS.map(({ field, label, placeholder }) => (
-            <FormField key={field} id={`${id}-${field}`} label={label}>
-              <Input
-                id={`${id}-${field}`}
-                value={texts[field]}
-                maxLength={CLASS_SHORT_TEXT_MAX_LENGTH}
-                placeholder={placeholder}
-                onChange={(event) => setTexts({ ...texts, [field]: event.target.value })}
-              />
-            </FormField>
-          ))}
-          {slot && (
-            <div className="flex items-center justify-between gap-3">
-              <Label htmlFor={`${id}-active`}>On the timetable</Label>
-              <Switch id={`${id}-active`} checked={isActive} onCheckedChange={setIsActive} />
-            </div>
-          )}
-        </DialogView>
-      </DialogContent>
-    </Dialog>
+        </FormField>
+      ))}
+      {slot && (
+        <div className="flex items-center justify-between gap-3">
+          <Label htmlFor={`${id}-active`}>On the timetable</Label>
+          <Switch id={`${id}-active`} checked={isActive} onCheckedChange={setIsActive} />
+        </div>
+      )}
+    </DialogView>
   )
 }

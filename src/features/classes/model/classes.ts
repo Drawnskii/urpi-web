@@ -49,6 +49,7 @@ export interface DayChange {
 export interface SlotDay {
   day: string
   taken: number
+  pending: number // of them, not confirmed yet: reserved and waiting for payment, or offered from the waitlist
   change: DayChange | null // cancelled or moved that day
 }
 
@@ -351,6 +352,12 @@ export function seatsTone(taken: number, capacity: number): SeatsTone {
 // "14 / 20"
 export function seatsLabel(taken: number, capacity: number) {
   return `${taken} / ${capacity}`
+}
+
+// "12 confirmed · 2 pending · 6 free": a class's seats on a day, in words. Pending: reserved and not paid, or offered
+export function seatsBreakdown(taken: number, pending: number, capacity: number) {
+  const free = Math.max(capacity - taken, 0)
+  return [`${taken - pending} confirmed`, pending > 0 && `${pending} pending`, `${free} free`].filter(Boolean).join(' · ')
 }
 
 // "3 of 6 needed": how a plan stands against its least enrollments; none when it has none

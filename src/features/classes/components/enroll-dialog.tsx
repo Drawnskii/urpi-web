@@ -24,25 +24,28 @@ import {
   type Enrollment,
   type Plan,
   type Timetable,
+  type TimetableSlot,
 } from '../model/classes'
-import { classTypeName } from '../model/timetable-week'
+import { classTypeName } from '../model/class-type'
 
 interface EnrollDialogProps {
   plans: Plan[]
   timetable: Timetable
   today: string // in the business's zone
+  slotId?: string // enrolling from a class: its weekly slot picked already
+  day?: string // and the day it was on: the period they pay for
   onEnrolled: (enrollment: Enrollment) => void
 }
 
 // "Enroll a client": a member enrolls a client by hand (a call, a walk-in) in a plan for a period. The same rules as the
 // assistant's: the seats are held until the enrollment is confirmed, a full class is refused naming it and its day
-export function EnrollDialog({ plans, timetable, today, onEnrolled }: EnrollDialogProps) {
+export function EnrollDialog({ plans, timetable, today, slotId, day, onEnrolled }: EnrollDialogProps) {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button>
+        <Button variant={slotId ? 'outline' : 'default'} size={slotId ? 'sm' : 'default'}>
           <PlusIcon aria-hidden="true" />
           Enroll a client
         </Button>
@@ -53,6 +56,8 @@ export function EnrollDialog({ plans, timetable, today, onEnrolled }: EnrollDial
           plans={plans}
           timetable={timetable}
           today={today}
+          slotId={slotId}
+          day={day}
           onClose={() => setIsOpen(false)}
           onEnrolled={(enrollment) => {
             setIsOpen(false)
@@ -65,27 +70,34 @@ export function EnrollDialog({ plans, timetable, today, onEnrolled }: EnrollDial
   )
 }
 
+// Whether the plan lets its clients attend the slot: its class types, or any
+function allows(plan: Plan, slot: TimetableSlot) {
+  return plan.class_type_ids.length === 0 || plan.class_type_ids.includes(slot.class_type_id)
+}
+
 interface EnrollViewProps extends EnrollDialogProps {
   onClose: () => void
 }
 
-function EnrollView({ plans, timetable, today, onClose, onEnrolled }: EnrollViewProps) {
+function EnrollView({ plans, timetable, today, slotId, day, onClose, onEnrolled }: EnrollViewProps) {
   const id = useId()
   const onSale = plans.filter((plan) => plan.is_active)
   const [picked, setPicked] = useState<Client | null>(null)
   const [isAddingClient, setIsAddingClient] = useState(false) // the dialog shows the prospect's form in its place
-  const [planId, setPlanId] = useState(onSale[0]?.id ?? '')
-  const [slotIds, setSlotIds] = useState<string[]>([])
-  const [periodDay, setPeriodDay] = useState(today)
+  const fromSlot = timetable.slots.find((slot) => slot.id === slotId)
+  // From a class: the first plan whose classes include it
+  const [planId, setPlanId] = useState(
+    (onSale.find((plan) => fromSlot && allows(plan, fromSlot)) ?? onSale[0])?.id ?? '',
+  )
+  const [slotIds, setSlotIds] = useState<string[]>(slotId ? [slotId] : [])
+  const [periodDay, setPeriodDay] = useState(day ?? today)
   const [seats, setSeats] = useState('1')
   const [names, setNames] = useState('')
   const [notes, setNotes] = useState('')
   const [formError, setFormError] = useState<string>()
   const enroll = useEnrollClient()
   const plan = onSale.find((each) => each.id === planId)
-  const slots = timetable.slots.filter(
-    (slot) => slot.is_active && (!plan || plan.class_type_ids.length === 0 || plan.class_type_ids.includes(slot.class_type_id)),
-  )
+  const slots = timetable.slots.filter((slot) => slot.is_active && (!plan || allows(plan, slot)))
   const planOptions = Object.fromEntries(onSale.map((each) => [each.id, each.name]))
 
   function handleSubmit() {
