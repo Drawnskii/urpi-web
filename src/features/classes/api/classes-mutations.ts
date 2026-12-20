@@ -13,8 +13,8 @@ import type {
 import { classesApi } from './classes-api'
 import { classesKeys } from './classes-queries'
 
-// Every change reads everything again: a seat taken or freed shows in the grid, the roster and the lists, and what the
-// assistant or another member did meanwhile comes with it
+// Every change reads everything again: a seat taken or freed shows in the calendar, the roster and the lists, and what
+// the assistant or another member did meanwhile comes with it
 function useRefreshClasses() {
   const queryClient = useQueryClient()
   return () => queryClient.invalidateQueries({ queryKey: classesKeys.all })
@@ -64,7 +64,7 @@ export function useChangePlan() {
 
 export function useEnrollClient() {
   const refresh = useRefreshClasses()
-  // The seats were taken meanwhile: everything is read again, the grid too
+  // The seats were taken meanwhile: everything is read again, the calendar too
   return useMutation({
     mutationFn: (input: EnrollInput) => classesApi.enroll(input),
     onSuccess: refresh,
@@ -126,6 +126,32 @@ export function useChangeClassDay() {
     mutationFn: ({ slotId, day, ...input }: ClassDayInput & { slotId: string; day: string }) =>
       classesApi.changeClassDay(slotId, day, input),
     onSuccess: refresh,
+  })
+}
+
+// Several classes cancelled one after another, their clients told: everything is read again once, when all are done or
+// one fails
+export function useCancelClassDays() {
+  const refresh = useRefreshClasses()
+  return useMutation({
+    mutationFn: async (classes: { slotId: string; day: string }[]) => {
+      const cancelled = { clients: 0, told: 0 }
+      for (const { slotId, day } of classes) {
+        const result = await classesApi.changeClassDay(slotId, day, {
+          kind: 'CANCELLED',
+          start: null,
+          end: null,
+          room: null,
+          reason: null,
+          notify: true,
+        })
+        cancelled.clients += result.clients
+        cancelled.told += result.told
+      }
+      return cancelled
+    },
+    onSuccess: refresh,
+    onError: refresh,
   })
 }
 
