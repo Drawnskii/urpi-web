@@ -38,6 +38,7 @@ export function ScheduleOverrideList({ today, canManage }: ScheduleOverrideListP
           </div>
           {canManage && (
             <Button
+              writes
               variant="ghost"
               size="icon-sm"
               aria-label={`Back to the week's hours on ${rangeLabel('day', day)}`}

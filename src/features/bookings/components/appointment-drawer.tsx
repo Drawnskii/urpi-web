@@ -120,10 +120,10 @@ export function AppointmentDrawer({ appointment, timezone, today, onClose, rende
               )}
               {canClose ? (
                 <div className="flex flex-wrap gap-2">
-                  <Button disabled={close.isPending} onClick={() => handleClose('COMPLETED')}>
+                  <Button writes disabled={close.isPending} onClick={() => handleClose('COMPLETED')}>
                     Completed
                   </Button>
-                  <Button variant="outline" disabled={close.isPending} onClick={() => handleClose('NO_SHOW')}>
+                  <Button writes variant="outline" disabled={close.isPending} onClick={() => handleClose('NO_SHOW')}>
                     No show
                   </Button>
                 </div>

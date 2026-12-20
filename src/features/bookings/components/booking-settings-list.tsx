@@ -7,6 +7,7 @@ import { SettingRow } from '@/shared/components/setting-row'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { Switch } from '@/shared/components/ui/switch'
 import { normalizeAmount } from '@/shared/lib'
+import { useWriteLock } from '@/shared/hooks'
 
 import { useChangeBookingSettings } from '../api/booking-mutations'
 import { bookingQueries } from '../api/booking-queries'
@@ -68,7 +69,8 @@ export function BookingSettingsList() {
   const change = useChangeBookingSettings()
   // While it saves, the controls show what was asked
   const shown = (change.isPending ? change.variables : settings) ?? DEFAULT_BOOKING_SETTINGS
-  const disabled = !settings || change.isPending
+  const lock = useWriteLock()
+  const disabled = !settings || change.isPending || lock !== null
 
   if (isError) return <p className="text-body-sm text-muted-foreground">The settings didn’t load. Try again in a moment.</p>
 

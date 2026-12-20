@@ -140,7 +140,7 @@ export function OrderDrawer({ order, onClose, renderPayments }: OrderDrawerProps
               <div className="flex flex-wrap gap-2">
                 {/* The first move is the normal next step */}
                 {moves.map((status, index) => (
-                  <Button
+                  <Button writes
                     key={status}
                     variant={index === 0 ? 'default' : 'outline'}
                     disabled={move.isPending}

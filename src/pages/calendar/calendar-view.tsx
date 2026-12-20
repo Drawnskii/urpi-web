@@ -28,7 +28,7 @@ import { MoveClassDialog, RosterDrawer, type Enrollment, type Plan, type Timetab
 import { ReceiptToConfirm, SubjectPayments } from '@/features/payments'
 import type { ScheduleOverrideDay } from '@/features/tenants'
 import { Skeleton } from '@/shared/components/ui/skeleton'
-import { isMobileScreen } from '@/shared/hooks'
+import { isMobileScreen, useWriteLock } from '@/shared/hooks'
 import type { CalendarView as View } from '@/shared/lib'
 
 const BROWSER_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -80,6 +80,7 @@ export function CalendarView({
   onEditSlot,
   onOpenEnrollment,
 }: CalendarViewProps) {
+  const lock = useWriteLock()
   const [openAppointment, setOpenAppointment] = useState<string>()
   const [openCell, setOpenCell] = useState<{ slotId: string; day: string }>()
   const [move, setMove] = useState<Move>()
@@ -141,7 +142,7 @@ export function CalendarView({
             events={events}
             scrollTime={scrollTime}
             snapMinutes={snapMinutes}
-            interactive={view !== 'list' && !isMobileScreen()}
+            interactive={view !== 'list' && !isMobileScreen() && lock === null}
             onOpen={handleOpen}
             onPick={onPick}
             onMove={(item, to, revert) => setMove({ item, to, revert })}

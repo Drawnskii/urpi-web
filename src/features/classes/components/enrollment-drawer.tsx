@@ -76,7 +76,7 @@ export function EnrollmentDrawer({ enrollment: initial, timetable, today, onClos
               </Button>
             )}
             {isActive && enrollment.status === 'RESERVED' && (
-              <Button disabled={confirm.isPending} onClick={() => run(confirm, 'Enrollment confirmed')}>
+              <Button writes disabled={confirm.isPending} onClick={() => run(confirm, 'Enrollment confirmed')}>
                 Confirm
               </Button>
             )}
@@ -86,7 +86,7 @@ export function EnrollmentDrawer({ enrollment: initial, timetable, today, onClos
               </Button>
             )}
             {Number(enrollment.amount_paid) > 0 && enrollment.payment_status !== 'REFUNDED' && (
-              <Button variant="outline" disabled={refund.isPending} onClick={() => run(refund, 'Marked as refunded')}>
+              <Button writes variant="outline" disabled={refund.isPending} onClick={() => run(refund, 'Marked as refunded')}>
                 Mark as refunded
               </Button>
             )}
@@ -224,6 +224,7 @@ function Classes({ enrollment, timetable }: { enrollment: Enrollment; timetable:
               <span className="text-body-sm">{holdLabel(hold, timetable, isFixed)}</span>
               {!isFixed && enrollment.status !== 'CANCELLED' && (
                 <Button
+                  writes
                   variant="ghost"
                   size="sm"
                   disabled={drop.isPending}

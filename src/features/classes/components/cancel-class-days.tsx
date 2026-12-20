@@ -23,6 +23,7 @@ export function CancelClassDays({ classes }: { classes: { slotId: string; day: s
 
   return (
     <Button
+      writes
       type="button"
       variant="outline"
       size="sm"

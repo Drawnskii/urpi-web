@@ -241,6 +241,7 @@ function AttendanceMarks({ slot, day, enrollment, status }: AttendanceMarksProps
       <legend className="sr-only">Attendance of {clientLabel(enrollment)}</legend>
       {(Object.keys(ATTENDANCE_STATUS_LABELS) as AttendanceStatus[]).map((option) => (
         <Button
+          writes
           key={option}
           size="sm"
           variant={status === option ? 'default' : 'outline'}
@@ -285,6 +286,7 @@ function WaitingEntry({ entry }: { entry: WaitlistEntry }) {
           </Button>
         )}
         <Button
+          writes
           variant="ghost"
           size="sm"
           disabled={leave.isPending}
