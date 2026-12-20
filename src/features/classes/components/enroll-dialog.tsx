@@ -86,11 +86,10 @@ function EnrollView({ plans, timetable, today, slotId, day, onClose, onEnrolled 
   const [picked, setPicked] = useState<Client | null>(null)
   const [isAddingClient, setIsAddingClient] = useState(false) // the dialog shows the prospect's form in its place
   const fromSlot = timetable.slots.find((slot) => slot.id === slotId)
-  // From a class: the first plan whose classes include it
-  const [planId, setPlanId] = useState(
-    (onSale.find((plan) => fromSlot && allows(plan, fromSlot)) ?? onSale[0])?.id ?? '',
-  )
-  const [slotIds, setSlotIds] = useState<string[]>(slotId ? [slotId] : [])
+  // From a class: the first plan whose classes include it, with the class picked if the plan is of fixed classes
+  const fromPlan = fromSlot && onSale.find((plan) => allows(plan, fromSlot))
+  const [planId, setPlanId] = useState((fromPlan ?? onSale[0])?.id ?? '')
+  const [slotIds, setSlotIds] = useState<string[]>(fromSlot && fromPlan?.kind === 'FIXED_SLOTS' ? [fromSlot.id] : [])
   const [periodDay, setPeriodDay] = useState(day ?? today)
   const [seats, setSeats] = useState('1')
   const [names, setNames] = useState('')
