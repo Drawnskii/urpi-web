@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Navigate, Outlet, useLocation } from '@tanstack/react-router'
 
+import { AnnouncementBanner } from '@/features/announcements'
 import { SupportBanner, supportQueries } from '@/features/support'
 import { canOpen, isSupport, useCurrentTenant } from '@/features/tenants'
 import { WriteLockContext } from '@/shared/hooks'
@@ -23,7 +24,12 @@ export function AppLayout() {
 
   return (
     <AppShell
-      banner={tenant && isVisit && <SupportBanner businessName={tenant.name} session={session} />}
+      banner={
+        <>
+          {tenant && isVisit && <SupportBanner businessName={tenant.name} session={session} />}
+          <AnnouncementBanner />
+        </>
+      }
       showsNotifications={!isVisit}
     >
       {tenant?.suspended && (
