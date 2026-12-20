@@ -1,10 +1,12 @@
 import { http } from '@/shared/api'
 
 import type { Business, BusinessModule, BusinessType } from '../model/business'
+import type { ScheduleOverrideDay, ScheduleOverridesInput } from '../model/schedule-override'
 import type { AddTenantInput, MemberRoleChange, TenantMember, UserTenant } from '../model/tenant'
 
 // Named after the backend's use cases: ListUserTenants, AddTenant, ListTenantMembers,
-// ChangeMemberRole, ChangeBusinessType, SwitchBusinessModule. No X-Tenant-ID needed for /tenants:
+// ChangeMemberRole, ChangeBusinessType, SwitchBusinessModule, ListScheduleOverrides, ReplaceScheduleOverrides.
+// No X-Tenant-ID needed for /tenants:
 // those routes are how the user gets one to send
 export const tenantApi = {
   // The current business's members (X-Tenant-ID), oldest first, with their names and roles
@@ -27,4 +29,17 @@ export const tenantApi = {
   // The current business's. Off, the agent loses the module's tools
   switchBusinessModule: ({ module, enabled }: { module: BusinessModule; enabled: boolean }) =>
     http<Business>(`/business/modules/${module}`, { method: 'PUT', body: { enabled } }),
+
+  // The current business's dates from one day to the other whose hours differ from the week's
+  listScheduleOverrides: (from: string, to: string) =>
+    http<ScheduleOverrideDay[]>('/business/schedule-overrides', { params: { from, to } }),
+
+  // Closes the dates, or gives them their own hours (62 days at most, none past). 403 MissingPermissionError (needs
+  // MANAGE_AGENT), 422 InvalidScheduleError
+  setScheduleOverrides: (input: ScheduleOverridesInput) =>
+    http<ScheduleOverrideDay[]>('/business/schedule-overrides', { method: 'PUT', body: input }),
+
+  // 204: the dates go back to the week's hours
+  removeScheduleOverrides: ({ from, to }: { from: string; to: string }) =>
+    http<void>('/business/schedule-overrides', { method: 'DELETE', params: { from, to } }),
 }
