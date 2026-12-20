@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as MarketingRouteImport } from './routes/_marketing'
 import { Route as SignedOutRouteImport } from './routes/signed-out'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as AppAgentRouteImport } from './routes/_app.agent'
 import { Route as AppBusinessRouteImport } from './routes/_app.business'
 import { Route as AppCalendarRouteImport } from './routes/_app.calendar'
@@ -43,6 +44,11 @@ const MarketingRoute = MarketingRouteImport.update({
 const SignedOutRoute = SignedOutRouteImport.update({
   id: '/signed-out',
   path: '/signed-out',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AppAgentRoute = AppAgentRouteImport.update({
@@ -144,6 +150,7 @@ const AppClientsClientIdRoute = AppClientsClientIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof MarketingIndexRoute
   '/signed-out': typeof SignedOutRoute
+  '/support': typeof SupportRoute
   '/agent': typeof AppAgentRoute
   '/business': typeof AppBusinessRoute
   '/calendar': typeof AppCalendarRoute
@@ -166,6 +173,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof MarketingIndexRoute
   '/signed-out': typeof SignedOutRoute
+  '/support': typeof SupportRoute
   '/agent': typeof AppAgentRoute
   '/business': typeof AppBusinessRoute
   '/calendar': typeof AppCalendarRoute
@@ -190,6 +198,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/_marketing': typeof MarketingRouteWithChildren
   '/signed-out': typeof SignedOutRoute
+  '/support': typeof SupportRoute
   '/_app/agent': typeof AppAgentRoute
   '/_app/business': typeof AppBusinessRoute
   '/_app/calendar': typeof AppCalendarRoute
@@ -215,6 +224,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/signed-out'
+    | '/support'
     | '/agent'
     | '/business'
     | '/calendar'
@@ -237,6 +247,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/signed-out'
+    | '/support'
     | '/agent'
     | '/business'
     | '/calendar'
@@ -260,6 +271,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/_marketing'
     | '/signed-out'
+    | '/support'
     | '/_app/agent'
     | '/_app/business'
     | '/_app/calendar'
@@ -285,6 +297,7 @@ export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
   MarketingRoute: typeof MarketingRouteWithChildren
   SignedOutRoute: typeof SignedOutRoute
+  SupportRoute: typeof SupportRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -308,6 +321,13 @@ declare module '@tanstack/react-router' {
       path: '/signed-out'
       fullPath: '/signed-out'
       preLoaderRoute: typeof SignedOutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app/agent': {
@@ -516,6 +536,7 @@ const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
   MarketingRoute: MarketingRouteWithChildren,
   SignedOutRoute: SignedOutRoute,
+  SupportRoute: SupportRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

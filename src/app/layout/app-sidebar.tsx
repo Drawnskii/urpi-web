@@ -18,7 +18,7 @@ import {
 
 import { UserMenu } from '@/features/auth'
 import { usePaymentsToConfirm } from '@/features/payments'
-import { canOpen, TenantSwitcher, useCurrentTenant } from '@/features/tenants'
+import { canOpen, isSupport, TenantSwitcher, useCurrentTenant } from '@/features/tenants'
 import { CombinationMark } from '@/shared/components/brand/combination-mark'
 import {
   Sidebar,
@@ -137,9 +137,8 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className={RAIL_PADDING}>
-        <UserMenu />
-      </SidebarFooter>
+      {/* A support visit leaves with its banner's Exit, not by signing out */}
+      <SidebarFooter className={RAIL_PADDING}>{!isSupport(tenant) && <UserMenu />}</SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )

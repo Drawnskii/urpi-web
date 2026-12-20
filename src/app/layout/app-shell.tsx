@@ -14,11 +14,13 @@ import { ThemeToggle } from './theme-toggle'
 const HEADER_SLOT = 'flex size-12 shrink-0 items-center justify-center'
 
 interface AppShellProps {
+  banner?: ReactNode // above the header, on screen however far the page scrolls
+  showsNotifications?: boolean // a support visit has none of its own
   children: ReactNode
 }
 
 // Every page: the sidebar (a sheet on phones) and the page in the inset, which scrolls on its own
-export function AppShell({ children }: AppShellProps) {
+export function AppShell({ banner, showsNotifications = true, children }: AppShellProps) {
   // Notifications are a business's: none before the user has one (onboarding)
   const tenantId = useCurrentTenantId()
   const { data: user } = useSuspenseQuery(authQueries.me())
@@ -29,12 +31,13 @@ export function AppShell({ children }: AppShellProps) {
     <SidebarProvider style={{ '--sidebar-width': '13rem', '--sidebar-width-icon': '4rem' } as CSSProperties}>
       <AppSidebar />
       <SidebarInset className="h-svh overflow-hidden">
+        {banner}
         <header className="flex h-12 shrink-0 items-center border-b">
           {/* The trigger is for phones only: there the sidebar is a closed sheet, with no trigger of its own */}
           <div className={cn(HEADER_SLOT, 'md:hidden')}>
             <SidebarTrigger />
           </div>
-          <div className={cn(HEADER_SLOT, 'ml-auto')}>{tenantId && <NotificationBell userId={user.id} />}</div>
+          <div className={cn(HEADER_SLOT, 'ml-auto')}>{tenantId && showsNotifications && <NotificationBell userId={user.id} />}</div>
           <div className={HEADER_SLOT}>
             <ThemeToggle />
           </div>
