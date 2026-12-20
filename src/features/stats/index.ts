@@ -1,3 +1,6 @@
 export { AgentUsage } from './components/agent-usage'
+export { DayBars } from './components/day-bars'
+export { StatCard } from './components/stat-card'
 export { StatsDashboard } from './components/stats-dashboard'
+export { changeOf, formatDuration, formatPercent } from './model/stats'
 export { PURPOSE_LABELS, type UsagePurpose } from './model/usage'
