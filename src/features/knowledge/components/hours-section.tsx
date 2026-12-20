@@ -22,11 +22,12 @@ import { DocumentSection } from './document-section'
 interface HoursSectionProps {
   hours: OpeningWindow[]
   canManage: boolean
+  flat?: boolean // in the calendar's panel
 }
 
 // The week's opening hours: the ones the agent quotes and the appointments calendar shades. The whole week is saved at
 // once; a window past midnight is two
-export function HoursSection({ hours, canManage }: HoursSectionProps) {
+export function HoursSection({ hours, canManage, flat }: HoursSectionProps) {
   const [draft, setDraft] = useState<HoursDraft>()
   const replace = useReplaceHours()
   const week = hoursDraftOf(hours)
@@ -46,6 +47,7 @@ export function HoursSection({ hours, canManage }: HoursSectionProps) {
 
   return (
     <DocumentSection
+      flat={flat}
       title="Opening hours"
       description="When clients can come. Appointments can only be booked inside them."
       action={
