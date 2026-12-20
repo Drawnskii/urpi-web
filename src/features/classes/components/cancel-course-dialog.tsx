@@ -1,10 +1,10 @@
 import { useId, useState } from 'react'
 import { toast } from 'sonner'
 
+import { DatePicker } from '@/shared/components/date-picker'
 import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
 import { AlertDialog, AlertDialogContent } from '@/shared/components/ui/alert-dialog'
-import { Input } from '@/shared/components/ui/input'
 
 import { useCancelCourse } from '../api/classes-mutations'
 import { type Plan } from '../model/classes'
@@ -57,7 +57,7 @@ export function CancelCourseDialog({ plan, today, onClose }: CancelCourseDialogP
           }}
         >
           <FormField id={`${id}-day`} label="Any day of the period to cancel">
-            <Input id={`${id}-day`} type="date" value={day} onChange={(event) => setDay(event.target.value)} />
+            <DatePicker id={`${id}-day`} value={day} onChange={setDay} />
           </FormField>
         </DialogView>
       </AlertDialogContent>

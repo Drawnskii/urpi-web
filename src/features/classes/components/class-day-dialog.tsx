@@ -5,6 +5,7 @@ import { isApiError } from '@/shared/api'
 import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
 import { LabelledSelect } from '@/shared/components/labelled-select'
+import { TimeSelect } from '@/shared/components/time-select'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
@@ -96,10 +97,10 @@ export function ClassDayDialog({ slot, day, change, className, onClose }: ClassD
             <>
               <div className="grid grid-cols-2 gap-3">
                 <FormField id={`${id}-start`} label="Starts">
-                  <Input id={`${id}-start`} type="time" value={start} onChange={(event) => setStart(event.target.value)} />
+                  <TimeSelect id={`${id}-start`} className="w-full" step={15} value={start} onChange={setStart} />
                 </FormField>
                 <FormField id={`${id}-end`} label="Ends">
-                  <Input id={`${id}-end`} type="time" value={end} onChange={(event) => setEnd(event.target.value)} />
+                  <TimeSelect id={`${id}-end`} className="w-full" step={15} value={end} onChange={setEnd} />
                 </FormField>
               </div>
               <FormField id={`${id}-room`} label="Room (optional)">

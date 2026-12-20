@@ -6,6 +6,7 @@ import { DateRangePicker } from '@/shared/components/date-picker'
 import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
 import { LabelledSelect } from '@/shared/components/labelled-select'
+import { TimeSelect } from '@/shared/components/time-select'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
@@ -109,18 +110,18 @@ export function ScheduleOverrideView({
           {windows.length === 0 && <p className="text-body-sm text-muted-foreground">No hours left: closed all day.</p>}
           {windows.map((window, index) => (
             <div key={index} className="flex items-center gap-2">
-              <Input
-                type="time"
+              <TimeSelect
                 aria-label={`Opening ${index + 1}, from`}
+                step={15}
                 value={window.start}
-                onChange={(event) => setWindow(index, { start: event.target.value })}
+                onChange={(start) => setWindow(index, { start })}
               />
               <span aria-hidden="true">–</span>
-              <Input
-                type="time"
+              <TimeSelect
                 aria-label={`Opening ${index + 1}, until`}
+                step={15}
                 value={window.end}
-                onChange={(event) => setWindow(index, { end: event.target.value })}
+                onChange={(end) => setWindow(index, { end })}
               />
               <Button
                 type="button"

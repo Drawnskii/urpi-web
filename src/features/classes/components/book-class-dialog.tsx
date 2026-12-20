@@ -1,11 +1,11 @@
 import { useId, useState } from 'react'
 import { toast } from 'sonner'
 
+import { DatePicker } from '@/shared/components/date-picker'
 import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
 import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
-import { Input } from '@/shared/components/ui/input'
 
 import { useBookClass } from '../api/classes-mutations'
 import { slotTimeLabel, weekdayLabel, type Enrollment, type Timetable } from '../model/classes'
@@ -73,14 +73,13 @@ export function BookClassDialog({ enrollment, timetable, today, onBooked, onClos
             />
           )}
           <FormField id={`${id}-day`} label="Day" hint="A day the class meets, from today on.">
-            <Input
+            <DatePicker
               id={`${id}-day`}
-              type="date"
               value={day}
               min={today}
               max={enrollment.period_end}
               aria-describedby={`${id}-day-note`}
-              onChange={(event) => setDay(event.target.value)}
+              onChange={setDay}
             />
           </FormField>
         </DialogView>

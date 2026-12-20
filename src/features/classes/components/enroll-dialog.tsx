@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { toast } from 'sonner'
 
 import { ClientPicker, NewClientForm, type Client } from '@/features/clients'
+import { DatePicker } from '@/shared/components/date-picker'
 import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
 import { LabelledSelect } from '@/shared/components/labelled-select'
@@ -199,13 +200,12 @@ function EnrollView({ plans, timetable, today, slotId, day, onClose, onEnrolled 
         label="A day of the period"
         hint="The week or the month it falls in is what they pay for."
       >
-        <Input
+        <DatePicker
           id={`${id}-period`}
-          type="date"
           value={periodDay}
           min={today}
           aria-describedby={`${id}-period-note`}
-          onChange={(event) => setPeriodDay(event.target.value)}
+          onChange={setPeriodDay}
         />
       </FormField>
       <FormField id={`${id}-seats`} label="Seats" hint="The client and who comes with them.">

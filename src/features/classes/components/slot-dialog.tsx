@@ -2,9 +2,11 @@ import { useId, useState } from 'react'
 import { toast } from 'sonner'
 
 import { fieldErrorsFrom, isApiError } from '@/shared/api'
+import { DatePicker } from '@/shared/components/date-picker'
 import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
 import { LabelledSelect } from '@/shared/components/labelled-select'
+import { TimeSelect } from '@/shared/components/time-select'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
@@ -137,7 +139,7 @@ export function SlotView({ timetable, slot, initial, onClose }: SlotViewProps) {
       </div>
       {isOneOff ? (
         <FormField id={`${id}-date`} label="Date" error={errors.on_date}>
-          <Input id={`${id}-date`} type="date" value={onDate} onChange={(event) => setOnDate(event.target.value)} />
+          <DatePicker id={`${id}-date`} value={onDate} onChange={setOnDate} />
         </FormField>
       ) : (
         <LabelledSelect
@@ -151,10 +153,10 @@ export function SlotView({ timetable, slot, initial, onClose }: SlotViewProps) {
       )}
       <div className="grid grid-cols-2 gap-3">
         <FormField id={`${id}-start`} label="Starts" error={errors.start}>
-          <Input id={`${id}-start`} type="time" value={start} onChange={(event) => setStart(event.target.value)} />
+          <TimeSelect id={`${id}-start`} className="w-full" step={15} value={start} onChange={setStart} />
         </FormField>
         <FormField id={`${id}-end`} label="Ends" error={errors.end}>
-          <Input id={`${id}-end`} type="time" value={end} onChange={(event) => setEnd(event.target.value)} />
+          <TimeSelect id={`${id}-end`} className="w-full" step={15} value={end} onChange={setEnd} />
         </FormField>
       </div>
       <FormField id={`${id}-capacity`} label="Seats" error={errors.capacity}>
