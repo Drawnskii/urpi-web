@@ -14,7 +14,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table'
 import { formatDateTime, formatShortDate } from '@/shared/lib'
 
-import { clientLabel } from '../model/appointment-calendar'
+import { clientLabel } from '../model/appointment-status'
 import {
   ORDER_STATUS_LABELS,
   orderItemsLabel,

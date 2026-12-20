@@ -1,4 +1,4 @@
-import { clientLabel } from './appointment-calendar'
+import { clientLabel } from './appointment-status'
 import { ORDER_STATUS_LABELS, orderItemsLabel, type ListedOrder } from './booking'
 
 const HEADER = [

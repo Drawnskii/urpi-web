@@ -3,9 +3,9 @@ import { toast } from 'sonner'
 
 import { DialogView } from '@/shared/components/dialog-view'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
+import { rangeLabel } from '@/shared/lib'
 
 import { useRescheduleAppointment } from '../api/booking-mutations'
-import { rangeLabel } from '../model/appointment-calendar'
 import { appointmentTimeLabel, type Appointment } from '../model/booking'
 import { FreeTimes } from './free-times'
 

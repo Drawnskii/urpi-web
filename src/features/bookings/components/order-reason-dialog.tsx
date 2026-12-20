@@ -5,7 +5,7 @@ import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
 
-import { clientLabel } from '../model/appointment-calendar'
+import { clientLabel } from '../model/appointment-status'
 import { ORDER_REASON_MAX_LENGTH, type ListedOrder } from '../model/booking'
 
 // The two moves that ask why

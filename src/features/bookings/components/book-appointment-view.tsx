@@ -1,12 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
-import { PlusIcon } from 'lucide-react'
 import { useId, useState } from 'react'
-import { toast } from 'sonner'
 
 import { ClientPicker, NewClientForm, type Client } from '@/features/clients'
 import { DialogView } from '@/shared/components/dialog-view'
-import { Button } from '@/shared/components/ui/button'
-import { Dialog, DialogContent, DialogTrigger } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { Textarea } from '@/shared/components/ui/textarea'
@@ -16,57 +12,36 @@ import { bookingQueries } from '../api/booking-queries'
 import { APPOINTMENT_NOTES_MAX_LENGTH, type Appointment } from '../model/booking'
 import { FreeTimes } from './free-times'
 
-interface BookAppointmentDialogProps {
+interface BookAppointmentViewProps {
   today: string // in the business's zone
+  initialDay?: string // the day picked on the calendar
+  initialTime?: string // HH:MM:SS, taken only if it is one of the free times
+  onClose: () => void
   onBooked: (appointment: Appointment) => void
 }
 
-// "New appointment": a member books a client by hand (a phone call, a walk-in) at a time the business has free. The
-// same rules as the assistant's booking, so the two never double book. The picker adds a prospect when the client
-// never wrote
-export function BookAppointmentDialog({ today, onBooked }: BookAppointmentDialogProps) {
-  const [isOpen, setIsOpen] = useState(false)
-
-  return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <PlusIcon aria-hidden="true" />
-          New appointment
-        </Button>
-      </DialogTrigger>
-      <DialogContent>
-        {/* Its own state is thrown away with the dialog's content: the next one starts empty */}
-        <BookAppointmentView
-          today={today}
-          onClose={() => setIsOpen(false)}
-          onBooked={(appointment) => {
-            setIsOpen(false)
-            toast.success('Appointment booked')
-            onBooked(appointment)
-          }}
-        />
-      </DialogContent>
-    </Dialog>
-  )
-}
-
-interface BookAppointmentViewProps extends BookAppointmentDialogProps {
-  onClose: () => void
-}
-
-function BookAppointmentView({ today, onClose, onBooked }: BookAppointmentViewProps) {
+// What the "New appointment" dialog holds: a member books a client by hand (a phone call, a walk-in) at a time the
+// business has free. The same rules as the assistant's booking, so the two never double book. The picker adds a
+// prospect when the client never wrote
+export function BookAppointmentView({ today, initialDay, initialTime, onClose, onBooked }: BookAppointmentViewProps) {
   const id = useId()
   const [picked, setPicked] = useState<Client | null>(null)
   const [isAddingClient, setIsAddingClient] = useState(false) // the dialog shows the prospect's form in its place
   const [serviceId, setServiceId] = useState<string>()
-  const [day, setDay] = useState(today)
-  const [time, setTime] = useState<string>()
+  const [day, setDay] = useState(initialDay ?? today)
+  const [picking, setTime] = useState(initialTime)
   const [notes, setNotes] = useState('')
   const [formError, setFormError] = useState<string>()
   const { data: services, isError: servicesFailed } = useQuery(bookingQueries.services())
   const book = useBookAppointment()
   const service = serviceId ?? services?.[0]?.id
+  // The same read as the free times below: a time that isn't one of them (picked on the calendar, or just taken) is
+  // not a choice
+  const { data: free } = useQuery({
+    ...bookingQueries.availability(day, service ?? ''),
+    enabled: Boolean(day && service),
+  })
+  const time = picking && free?.times.includes(picking) ? picking : undefined
 
   function handleSubmit() {
     if (!picked) return setFormError('Choose who the appointment is for')

@@ -9,7 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { formatDateTime, formatMoney } from '@/shared/lib'
 
 import { useMoveOrder } from '../api/booking-mutations'
-import { clientLabel } from '../model/appointment-calendar'
+import { clientLabel } from '../model/appointment-status'
 import {
   MOVES_NEEDING_A_REASON,
   ORDER_MOVES,

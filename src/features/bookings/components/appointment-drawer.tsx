@@ -1,14 +1,15 @@
 import { Link } from '@tanstack/react-router'
 import { MessageSquareIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { toast } from 'sonner'
 
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
+import { rangeLabel } from '@/shared/lib'
 
 import { useCloseAppointment } from '../api/booking-mutations'
-import { appointmentTone, clientLabel, hasStarted, rangeLabel, TONE_LABELS } from '../model/appointment-calendar'
+import { appointmentTone, clientLabel, hasStarted, TONE_LABELS } from '../model/appointment-status'
 import { appointmentTimeLabel, type AgendaAppointment } from '../model/booking'
 import { CancelAppointmentDialog } from './cancel-appointment-dialog'
 import { RescheduleAppointmentDialog } from './reschedule-appointment-dialog'
@@ -18,6 +19,7 @@ interface AppointmentDrawerProps {
   timezone: string // the business's: when "now" is, for closing it
   today: string // in that zone
   onClose: () => void
+  renderPayments?: (appointment: AgendaAppointment) => ReactNode // the payments feature's, given by the page
 }
 
 type DrawerDialog = 'move' | 'cancel'
@@ -25,7 +27,7 @@ type DrawerDialog = 'move' | 'cancel'
 // One appointment beside the calendar: who and what and when, whether the client said they're coming, the chat, and
 // what a member does with it: move it, cancel it with a reason, and once it started, say it happened or the client
 // didn't come
-export function AppointmentDrawer({ appointment, timezone, today, onClose }: AppointmentDrawerProps) {
+export function AppointmentDrawer({ appointment, timezone, today, onClose, renderPayments }: AppointmentDrawerProps) {
   const [dialog, setDialog] = useState<DrawerDialog>()
   const close = useCloseAppointment()
   const label = clientLabel(appointment)
@@ -132,6 +134,7 @@ export function AppointmentDrawer({ appointment, timezone, today, onClose }: App
               )}
             </div>
           )}
+          {renderPayments?.(appointment)}
         </div>
         {dialog === 'move' && (
           <RescheduleAppointmentDialog

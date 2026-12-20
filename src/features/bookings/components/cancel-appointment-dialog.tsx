@@ -5,9 +5,9 @@ import { DialogView } from '@/shared/components/dialog-view'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { rangeLabel } from '@/shared/lib'
 
 import { useCancelAppointment } from '../api/booking-mutations'
-import { rangeLabel } from '../model/appointment-calendar'
 import { APPOINTMENT_REASON_MAX_LENGTH, appointmentTimeLabel, type Appointment } from '../model/booking'
 
 interface CancelAppointmentDialogProps {

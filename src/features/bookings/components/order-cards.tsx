@@ -1,7 +1,7 @@
 import { Badge } from '@/shared/components/ui/badge'
 import { formatDateTime } from '@/shared/lib'
 
-import { clientLabel } from '../model/appointment-calendar'
+import { clientLabel } from '../model/appointment-status'
 import {
   ORDER_STATUS_LABELS,
   orderItemsLabel,
