@@ -5,7 +5,6 @@ import {
   checkHours,
   hoursDraftOf,
   hoursInput,
-  timeOptions,
   windowsLabel,
 } from '@/features/knowledge/model/hours-form'
 
@@ -47,15 +46,5 @@ describe('the hours form', () => {
   it('says a day’s hours, or that it is closed', () => {
     expect(windowsLabel([{ start: '09:00', end: '13:00' }, { start: '15:00', end: '18:00' }])).toBe('09:00–13:00, 15:00–18:00')
     expect(windowsLabel([])).toBe('Closed')
-  })
-
-  it('offers every half hour and the end of the day, and keeps a time the business already has', () => {
-    const options = timeOptions('09:00')
-
-    expect(options).toHaveLength(49)
-    expect(options.slice(0, 3)).toEqual(['00:00', '00:30', '01:00'])
-    expect(options.at(-1)).toBe('23:59')
-    expect(timeOptions('09:15')).toContain('09:15')
-    expect(timeOptions('09:15')).toEqual([...timeOptions('09:15')].sort())
   })
 })

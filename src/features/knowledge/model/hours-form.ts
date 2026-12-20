@@ -52,13 +52,3 @@ export function checkHours(draft: HoursDraft): Record<number, string> {
 export function windowsLabel(windows: HoursWindow[]) {
   return windows.length === 0 ? 'Closed' : windows.map((window) => `${window.start}–${window.end}`).join(', ')
 }
-
-// The times offered: every half hour, and the end of the day. A time the business already has, like 09:15, is kept
-export function timeOptions(current: string) {
-  const options = Array.from({ length: 48 }, (_, index) => {
-    const hours = String(Math.floor(index / 2)).padStart(2, '0')
-    return `${hours}:${index % 2 ? '30' : '00'}`
-  })
-  options.push('23:59')
-  return options.includes(current) ? options : [...options, current].sort()
-}

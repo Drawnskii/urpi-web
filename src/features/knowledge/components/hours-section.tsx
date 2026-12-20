@@ -2,8 +2,8 @@ import { PencilIcon, PlusIcon, XIcon } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
+import { TimeSelect } from '@/shared/components/time-select'
 import { Button } from '@/shared/components/ui/button'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 
 import { useReplaceHours } from '../api/knowledge-mutations'
 import {
@@ -11,7 +11,6 @@ import {
   checkHours,
   hoursDraftOf,
   hoursInput,
-  timeOptions,
   windowsLabel,
   type HoursDraft,
   type HoursWindow,
@@ -71,13 +70,15 @@ export function HoursSection({ hours, canManage, flat }: HoursSectionProps) {
                   {draft[day].map((window, index) => (
                     <div key={index} className="flex items-center gap-2">
                       <TimeSelect
-                        label={`${name}, window ${index + 1}, opens`}
+                        aria-label={`${name}, window ${index + 1}, opens`}
+                        className="w-24"
                         value={window.start}
                         onChange={(start) => setDay(day, draft[day].map((kept, at) => (at === index ? { ...kept, start } : kept)))}
                       />
                       <span aria-hidden="true">–</span>
                       <TimeSelect
-                        label={`${name}, window ${index + 1}, closes`}
+                        aria-label={`${name}, window ${index + 1}, closes`}
+                        className="w-24"
                         value={window.end}
                         onChange={(end) => setDay(day, draft[day].map((kept, at) => (at === index ? { ...kept, end } : kept)))}
                       />
@@ -140,21 +141,4 @@ function nextWindow(windows: HoursWindow[]): HoursWindow {
   const last = windows.at(-1)
   if (!last) return { start: '09:00', end: '17:00' }
   return last.end < '18:00' ? { start: last.end, end: '18:00' } : { start: '19:00', end: '23:59' }
-}
-
-function TimeSelect({ label, value, onChange }: { label: string; value: string; onChange: (time: string) => void }) {
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label} className="w-24 tabular-nums">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        {timeOptions(value).map((time) => (
-          <SelectItem key={time} value={time} className="tabular-nums">
-            {time}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  )
 }

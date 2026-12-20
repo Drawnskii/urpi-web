@@ -128,17 +128,6 @@ export function withChoice(settings: NotificationSettings, choice: NotificationC
   }
 }
 
-// "00:00", "00:30" … "23:30"
-const HALF_HOURS = Array.from(
-  { length: 48 },
-  (_, index) => `${String(Math.floor(index / 2)).padStart(2, '0')}:${index % 2 ? '30' : '00'}`,
-)
-
-// The times a quiet hours list offers: every half hour, and the chosen one when it's between two
-export function timeOptions(chosen: string) {
-  return HALF_HOURS.includes(chosen) ? HALF_HOURS : [...HALF_HOURS, chosen].sort()
-}
-
 // An end earlier than the start is the next day's: 22:00 to 07:00 is a night
 export function endsNextDay({ start, end }: QuietHours) {
   return end < start
@@ -210,7 +199,7 @@ export function newUrgent(previous: Notification[], current: Notification[]) {
 }
 
 // What a tab is showing when an alert reaches it
-export interface TabView {
+interface TabView {
   chatId: string | undefined // the chat on screen
   isVisible: boolean
   isFocused: boolean

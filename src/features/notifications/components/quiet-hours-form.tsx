@@ -1,13 +1,13 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { useId, useState, type SubmitEvent } from 'react'
 
+import { TimeSelect } from '@/shared/components/time-select'
 import { Button } from '@/shared/components/ui/button'
 import { Label } from '@/shared/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 
 import { useChangeQuietHours } from '../api/notification-mutations'
 import { notificationQueries } from '../api/notification-queries'
-import { checkQuietHours, endsNextDay, timeOptions, type QuietHours } from '../model/notification'
+import { checkQuietHours, endsNextDay, type QuietHours } from '../model/notification'
 
 // What the fields offer a member who has none yet
 const SUGGESTED: QuietHours = { start: '22:00', end: '07:00' }
@@ -49,24 +49,13 @@ export function QuietHoursForm() {
         {(['start', 'end'] as const).map((field) => (
           <div key={field} className="flex flex-col gap-1">
             <Label htmlFor={`${id}-${field}`}>{field === 'start' ? 'From' : 'To'}</Label>
-            <Select value={values[field]} onValueChange={(time) => handleChange(field, time)}>
-              <SelectTrigger
-                id={`${id}-${field}`}
-                className="w-28"
-                aria-invalid={Boolean(shownError)}
-                aria-describedby={shownError ? `${id}-error` : undefined}
-              >
-                <SelectValue />
-              </SelectTrigger>
-              {/* min-w-0: the list's own minimum is wider than this trigger */}
-              <SelectContent className="max-h-64 min-w-0">
-                {timeOptions(values[field]).map((time) => (
-                  <SelectItem key={time} value={time}>
-                    {time}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <TimeSelect
+              id={`${id}-${field}`}
+              value={values[field]}
+              onChange={(time) => handleChange(field, time)}
+              aria-invalid={Boolean(shownError)}
+              aria-describedby={shownError ? `${id}-error` : undefined}
+            />
           </div>
         ))}
         <Button type="submit" disabled={changeQuietHours.isPending || isUnchanged}>

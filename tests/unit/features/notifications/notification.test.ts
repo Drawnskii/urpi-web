@@ -10,7 +10,6 @@ import {
   notificationLabel,
   notificationTarget,
   tabTitle,
-  timeOptions,
   withChoice,
   type Notification,
   type NotificationSettings,
@@ -65,25 +64,6 @@ describe('endsNextDay', () => {
     { start: '23:30', end: '00:00', next: true },
   ])('$start to $end: $next', ({ start, end, next }) => {
     expect(endsNextDay({ start, end })).toBe(next)
-  })
-})
-
-describe('timeOptions', () => {
-  it('offers every half hour of the day', () => {
-    const options = timeOptions('22:00')
-
-    expect(options).toHaveLength(48)
-    expect([options[0], options[1], options.at(-1)]).toEqual(['00:00', '00:30', '23:30'])
-  })
-
-  it('keeps a chosen time between two, in its place', () => {
-    const options = timeOptions('06:45')
-
-    expect(options.slice(options.indexOf('06:45') - 1, options.indexOf('06:45') + 2)).toEqual([
-      '06:30',
-      '06:45',
-      '07:00',
-    ])
   })
 })
 
