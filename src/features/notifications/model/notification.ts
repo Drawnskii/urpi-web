@@ -16,6 +16,8 @@ export type NoticeType =
   | 'ENROLLMENT_CREATED'
   | 'WAITLIST_OFFER_MADE'
   | 'RECEIPT_RECEIVED'
+  | 'SUPPORT_APPROVAL_NEEDED'
+  | 'SUPPORT_ACT_STARTED'
   | 'TEST'
   | 'DAILY_DIGEST' // only chosen: an email, never a notification
 
@@ -110,6 +112,14 @@ export const EVENT_INFO: Record<ChoosableNoticeType, { label: string; hint: stri
     label: 'Payment method missing',
     hint: 'Meta has no payment method for your number, so templates stop.',
   },
+  SUPPORT_APPROVAL_NEEDED: {
+    label: 'Urpi support asks to enter',
+    hint: 'A support visit waits for your approval, on the Business page.',
+  },
+  SUPPORT_ACT_STARTED: {
+    label: 'Urpi support can make changes',
+    hint: 'A support visit switched from looking to changing things.',
+  },
   DAILY_DIGEST: {
     label: 'Daily summary',
     hint: 'Each morning, the chats still waiting for an answer.',
@@ -167,6 +177,8 @@ const PAGES = {
   WHATSAPP_DISCONNECTED: '/whatsapp',
   PAYMENT_METHOD_MISSING: '/whatsapp',
   LEAD_LOST_BY_AGENT: '/deals',
+  SUPPORT_APPROVAL_NEEDED: '/business',
+  SUPPORT_ACT_STARTED: '/business',
   ALERT_NUMBER_REMOVED: '/notifications',
   TEST: '/notifications',
   DAILY_DIGEST: '/chats',

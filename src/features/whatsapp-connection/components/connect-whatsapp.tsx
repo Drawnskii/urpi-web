@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
+import { isSupport, useCurrentTenant } from '@/features/tenants'
 import { isApiError } from '@/shared/api'
 import { Button } from '@/shared/components/ui/button'
 
@@ -20,6 +21,7 @@ function interruptionText(interruption: Exclude<SignupInterruption, { kind: 'fai
 
 export function ConnectWhatsApp() {
   const signup = useEmbeddedSignup()
+  const tenant = useCurrentTenant()
   const finish = useFinishWhatsAppConnection()
   // The tenant's number, from the backend; connect and retry write their result here too.
   // If it can't be read, connecting stays possible: the backend still refuses a second number (409)
@@ -67,6 +69,7 @@ export function ConnectWhatsApp() {
   return (
     <div className="flex flex-col items-start gap-2">
       <Button
+        writes
         type="button"
         onClick={signup.start}
         disabled={current.isPending || isConnected || isConnecting || !signup.isReady || isBusy}
@@ -110,13 +113,13 @@ export function ConnectWhatsApp() {
       )}
 
       {canRetry && !isConnected && (
-        <Button type="button" variant="outline" onClick={() => finish.mutate()} disabled={isBusy}>
+        <Button writes type="button" variant="outline" onClick={() => finish.mutate()} disabled={isBusy}>
           Retry
         </Button>
       )}
 
       {/* CONNECTING too: a number Meta never finished can be dropped and connected again */}
-      {connection && !isBusy && (
+      {connection && !isBusy && !isSupport(tenant) && (
         <DisconnectWhatsApp connection={connection} onDisconnected={handleDisconnected} />
       )}
     </div>

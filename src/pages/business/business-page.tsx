@@ -1,5 +1,6 @@
 import { BookingSettingsList } from '@/features/bookings'
-import { BusinessModuleList, BusinessTypeForm, can, TeamList, useCurrentTenant } from '@/features/tenants'
+import { SecuritySection } from '@/features/support'
+import { BusinessModuleList, BusinessTypeForm, can, isSupport, TeamList, useCurrentTenant } from '@/features/tenants'
 
 export function BusinessPage() {
   const tenant = useCurrentTenant()
@@ -33,6 +34,10 @@ export function BusinessPage() {
             <TeamList />
           </section>
         )}
+        <section className="flex min-w-0 flex-col gap-3 md:col-span-2">
+          <h2>Security</h2>
+          <SecuritySection canChange={!isSupport(tenant)} /> {/* support reads it and changes none of it */}
+        </section>
       </div>
     </div>
   )

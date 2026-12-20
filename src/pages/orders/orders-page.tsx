@@ -16,6 +16,7 @@ import {
   type OrdersSearch,
 } from '@/features/bookings'
 import { SubjectPayments } from '@/features/payments'
+import { isSupport, useCurrentTenant } from '@/features/tenants'
 import { Pager } from '@/shared/components/pager'
 import { useIsMobile } from '@/shared/hooks'
 
@@ -25,6 +26,7 @@ export function OrdersPage() {
   const search = route.useSearch()
   const navigate = route.useNavigate()
   const isMobile = useIsMobile()
+  const tenant = useCurrentTenant()
   const { data: found, isFetching } = useSuspenseQuery(bookingQueries.orderList(search))
   // The list asks for one more than a page, to know whether there's a next one
   const orders = found.slice(0, ORDERS_PAGE_SIZE)
@@ -47,7 +49,7 @@ export function OrdersPage() {
     <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 md:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-h2">Orders</h1>
-        <ExportOrdersButton search={search} />
+        {!isSupport(tenant) && <ExportOrdersButton search={search} />} {/* data export stays the business's */}
       </header>
       <OrdersFilters filters={search} onChange={handleFiltersChange} />
       <div className="flex flex-col gap-3">
