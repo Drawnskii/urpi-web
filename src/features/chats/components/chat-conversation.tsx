@@ -1,6 +1,9 @@
 import { PaperclipIcon } from 'lucide-react'
 import { useState } from 'react'
 
+import { useCurrentTenant } from '@/features/tenants'
+import { useWriteLock } from '@/shared/hooks'
+
 import { useAttachment } from '../hooks/use-attachment'
 import { useFileDrop } from '../hooks/use-file-drop'
 import { useServiceWindow } from '../hooks/use-service-window'
@@ -18,9 +21,12 @@ export function ChatConversation({ chat }: ChatConversationProps) {
   const minutesLeft = useServiceWindow(chat.window_expires_at)
   const attachment = useAttachment(chat.id)
   const [isNote, setIsNote] = useState(false)
+  const lock = useWriteLock()
+  const isSuspended = useCurrentTenant()?.suspended
   // As the composer: no free-form message, so no file, to a closed chat or outside the window, and
-  // a note takes none
-  const canAttach = chat.status !== 'CLOSED' && minutesLeft !== 0 && !isNote && attachment.progress === null
+  // a note takes none. Nor while nothing can be saved
+  const canAttach =
+    !lock && !isSuspended && chat.status !== 'CLOSED' && minutesLeft !== 0 && !isNote && attachment.progress === null
   const drop = useFileDrop(canAttach ? attachment.choose : null)
 
   return (

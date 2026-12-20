@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-import { useCurrentTenant } from '@/features/tenants'
+import { signalsClient, useCurrentTenant } from '@/features/tenants'
 import { useDocumentVisible } from '@/shared/hooks'
 
 import { isMarkedRead, useMarkChatRead } from '../api/chat-mutations'
@@ -13,11 +13,11 @@ import { useLatestClientMessageId } from '../api/chat-queries'
 export function useReadReceipts(chatId: string) {
   const latestClientMessageId = useLatestClientMessageId(chatId)
   const isVisible = useDocumentVisible()
-  const isSuspended = useCurrentTenant()?.suspended
+  const signals = signalsClient(useCurrentTenant())
   const { mutate: markRead } = useMarkChatRead(chatId)
 
   useEffect(() => {
-    if (isSuspended || !latestClientMessageId || !isVisible || isMarkedRead(chatId, latestClientMessageId)) return
+    if (!signals || !latestClientMessageId || !isVisible || isMarkedRead(chatId, latestClientMessageId)) return
     markRead(latestClientMessageId)
-  }, [chatId, latestClientMessageId, isVisible, isSuspended, markRead])
+  }, [chatId, latestClientMessageId, isVisible, signals, markRead])
 }

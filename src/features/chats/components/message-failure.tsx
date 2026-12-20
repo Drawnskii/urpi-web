@@ -128,7 +128,7 @@ function Resend({ chatId, action, isRetrying, onRetry, onChooseTemplate }: Resen
   }
 
   return (
-    <Button type="button" variant="outline" size="sm" onClick={onRetry} disabled={isRetrying}>
+    <Button writes type="button" variant="outline" size="sm" onClick={onRetry} disabled={isRetrying}>
       <RotateCwIcon data-icon="inline-start" aria-hidden="true" className={isRetrying ? 'animate-spin' : ''} />
       {isRetrying ? 'Sending…' : 'Try again'}
     </Button>

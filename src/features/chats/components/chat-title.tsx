@@ -2,6 +2,7 @@ import { PencilIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 
 import { cn } from '@/shared/lib/utils'
+import { useWriteLock } from '@/shared/hooks'
 
 import { useRenameChat } from '../api/chat-mutations'
 import { CHAT_TITLE_MAX_LENGTH, chatDisplayName, type Chat } from '../model/chat'
@@ -29,6 +30,7 @@ export function ChatTitle({ chat }: ChatTitleProps) {
   const isCancelled = useRef(false)
   const input = useRef<HTMLInputElement>(null)
   const inputId = useId()
+  const lock = useWriteLock()
   const renameChat = useRenameChat(chat.id)
 
   // The member asked for the field with the pencil: the cursor goes straight into it, at the end
@@ -99,7 +101,8 @@ export function ChatTitle({ chat }: ChatTitleProps) {
       <button
         type="button"
         aria-label="Rename chat"
-        disabled={renameChat.isPending}
+        disabled={renameChat.isPending || lock !== null}
+        title={lock ?? undefined}
         className="inline-flex shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/title:opacity-100 hover:text-foreground focus-visible:opacity-100"
         onClick={handlePencilClick}
       >
