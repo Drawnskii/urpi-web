@@ -132,9 +132,16 @@ describe('notificationTarget', () => {
     expect(notificationTarget({ type: 'RECEIPT_RECEIVED', chat_id: 'c1' })).toEqual({ to: '/payments' })
   })
 
+  it('ENROLLMENT_CREATED opens the calendar’s enrollments, or the chat it came from', () => {
+    expect(notificationTarget({ type: 'ENROLLMENT_CREATED', chat_id: null })).toEqual({
+      to: '/calendar',
+      search: { tab: 'enrollments' },
+    })
+    expect(notificationTarget({ type: 'ENROLLMENT_CREATED', chat_id: 'c1' })).toMatchObject({ params: { chatId: 'c1' } })
+  })
+
   it.each([
-    ['ENROLLMENT_CREATED', '/classes'],
-    ['WAITLIST_OFFER_MADE', '/classes'],
+    ['WAITLIST_OFFER_MADE', '/calendar'],
     ['TEMPLATE_REVIEWED', '/templates'],
     ['WHATSAPP_DISCONNECTED', '/whatsapp'],
     ['PAYMENT_METHOD_MISSING', '/whatsapp'],

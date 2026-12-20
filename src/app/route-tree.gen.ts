@@ -13,10 +13,9 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as MarketingRouteImport } from './routes/_marketing'
 import { Route as SignedOutRouteImport } from './routes/signed-out'
 import { Route as AppAgentRouteImport } from './routes/_app.agent'
-import { Route as AppAppointmentsRouteImport } from './routes/_app.appointments'
 import { Route as AppBusinessRouteImport } from './routes/_app.business'
+import { Route as AppCalendarRouteImport } from './routes/_app.calendar'
 import { Route as AppChatsRouteImport } from './routes/_app.chats'
-import { Route as AppClassesRouteImport } from './routes/_app.classes'
 import { Route as AppDashboardRouteImport } from './routes/_app.dashboard'
 import { Route as AppDealsRouteImport } from './routes/_app.deals'
 import { Route as AppKnowledgeRouteImport } from './routes/_app.knowledge'
@@ -51,24 +50,19 @@ const AppAgentRoute = AppAgentRouteImport.update({
   path: '/agent',
   getParentRoute: () => AppRoute,
 } as any)
-const AppAppointmentsRoute = AppAppointmentsRouteImport.update({
-  id: '/appointments',
-  path: '/appointments',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppBusinessRoute = AppBusinessRouteImport.update({
   id: '/business',
   path: '/business',
   getParentRoute: () => AppRoute,
 } as any)
+const AppCalendarRoute = AppCalendarRouteImport.update({
+  id: '/calendar',
+  path: '/calendar',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppChatsRoute = AppChatsRouteImport.update({
   id: '/chats',
   path: '/chats',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppClassesRoute = AppClassesRouteImport.update({
-  id: '/classes',
-  path: '/classes',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
@@ -151,10 +145,9 @@ export interface FileRoutesByFullPath {
   '/': typeof MarketingIndexRoute
   '/signed-out': typeof SignedOutRoute
   '/agent': typeof AppAgentRoute
-  '/appointments': typeof AppAppointmentsRoute
   '/business': typeof AppBusinessRoute
+  '/calendar': typeof AppCalendarRoute
   '/chats': typeof AppChatsRouteWithChildren
-  '/classes': typeof AppClassesRoute
   '/dashboard': typeof AppDashboardRoute
   '/deals': typeof AppDealsRoute
   '/knowledge': typeof AppKnowledgeRoute
@@ -174,10 +167,9 @@ export interface FileRoutesByTo {
   '/': typeof MarketingIndexRoute
   '/signed-out': typeof SignedOutRoute
   '/agent': typeof AppAgentRoute
-  '/appointments': typeof AppAppointmentsRoute
   '/business': typeof AppBusinessRoute
+  '/calendar': typeof AppCalendarRoute
   '/chats': typeof AppChatsRouteWithChildren
-  '/classes': typeof AppClassesRoute
   '/dashboard': typeof AppDashboardRoute
   '/deals': typeof AppDealsRoute
   '/knowledge': typeof AppKnowledgeRoute
@@ -199,10 +191,9 @@ export interface FileRoutesById {
   '/_marketing': typeof MarketingRouteWithChildren
   '/signed-out': typeof SignedOutRoute
   '/_app/agent': typeof AppAgentRoute
-  '/_app/appointments': typeof AppAppointmentsRoute
   '/_app/business': typeof AppBusinessRoute
+  '/_app/calendar': typeof AppCalendarRoute
   '/_app/chats': typeof AppChatsRouteWithChildren
-  '/_app/classes': typeof AppClassesRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/deals': typeof AppDealsRoute
   '/_app/knowledge': typeof AppKnowledgeRoute
@@ -225,10 +216,9 @@ export interface FileRouteTypes {
     | '/'
     | '/signed-out'
     | '/agent'
-    | '/appointments'
     | '/business'
+    | '/calendar'
     | '/chats'
-    | '/classes'
     | '/dashboard'
     | '/deals'
     | '/knowledge'
@@ -248,10 +238,9 @@ export interface FileRouteTypes {
     | '/'
     | '/signed-out'
     | '/agent'
-    | '/appointments'
     | '/business'
+    | '/calendar'
     | '/chats'
-    | '/classes'
     | '/dashboard'
     | '/deals'
     | '/knowledge'
@@ -272,10 +261,9 @@ export interface FileRouteTypes {
     | '/_marketing'
     | '/signed-out'
     | '/_app/agent'
-    | '/_app/appointments'
     | '/_app/business'
+    | '/_app/calendar'
     | '/_app/chats'
-    | '/_app/classes'
     | '/_app/dashboard'
     | '/_app/deals'
     | '/_app/knowledge'
@@ -329,13 +317,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAgentRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/appointments': {
-      id: '/_app/appointments'
-      path: '/appointments'
-      fullPath: '/appointments'
-      preLoaderRoute: typeof AppAppointmentsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/business': {
       id: '/_app/business'
       path: '/business'
@@ -343,18 +324,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBusinessRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/calendar': {
+      id: '/_app/calendar'
+      path: '/calendar'
+      fullPath: '/calendar'
+      preLoaderRoute: typeof AppCalendarRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/chats': {
       id: '/_app/chats'
       path: '/chats'
       fullPath: '/chats'
       preLoaderRoute: typeof AppChatsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/classes': {
-      id: '/_app/classes'
-      path: '/classes'
-      fullPath: '/classes'
-      preLoaderRoute: typeof AppClassesRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/dashboard': {
@@ -479,10 +460,9 @@ const AppChatsRouteWithChildren = AppChatsRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAgentRoute: typeof AppAgentRoute
-  AppAppointmentsRoute: typeof AppAppointmentsRoute
   AppBusinessRoute: typeof AppBusinessRoute
+  AppCalendarRoute: typeof AppCalendarRoute
   AppChatsRoute: typeof AppChatsRouteWithChildren
-  AppClassesRoute: typeof AppClassesRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppDealsRoute: typeof AppDealsRoute
   AppKnowledgeRoute: typeof AppKnowledgeRoute
@@ -500,10 +480,9 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppAgentRoute: AppAgentRoute,
-  AppAppointmentsRoute: AppAppointmentsRoute,
   AppBusinessRoute: AppBusinessRoute,
+  AppCalendarRoute: AppCalendarRoute,
   AppChatsRoute: AppChatsRouteWithChildren,
-  AppClassesRoute: AppClassesRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppDealsRoute: AppDealsRoute,
   AppKnowledgeRoute: AppKnowledgeRoute,

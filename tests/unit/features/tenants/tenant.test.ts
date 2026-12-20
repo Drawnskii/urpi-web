@@ -48,10 +48,11 @@ describe('permissions', () => {
     expect(canOpen(null, '/templates')).toBe(false)
   })
 
-  it('opens a module’s page only while the business has that module on', () => {
-    expect(canOpen(pizza, '/appointments')).toBe(false)
-    expect(canOpen({ ...pizza, modules: ['APPOINTMENTS'] }, '/appointments')).toBe(true)
-    expect(canOpen(null, '/appointments')).toBe(false)
+  it('opens the calendar with appointments or classes, either one', () => {
+    expect(canOpen(pizza, '/calendar')).toBe(false)
+    expect(canOpen({ ...pizza, modules: ['APPOINTMENTS'] }, '/calendar')).toBe(true)
+    expect(canOpen({ ...pizza, modules: ['CLASSES'] }, '/calendar')).toBe(true)
+    expect(canOpen(null, '/calendar')).toBe(false)
   })
 
   it('opens the orders page only with the orders module', () => {

@@ -6,7 +6,6 @@ import {
   BotIcon,
   CalendarDaysIcon,
   FileTextIcon,
-  GraduationCapIcon,
   HandshakeIcon,
   MessageSquareTextIcon,
   MessagesSquareIcon,
@@ -51,8 +50,7 @@ const RAIL_PADDING = 'transition-[padding] duration-200 ease-linear group-data-[
 const NAV_ITEMS: NavItem[] = [
   { to: '/chats', label: 'Chats', icon: MessagesSquareIcon },
   { to: '/clients', label: 'Clients', icon: UsersIcon },
-  { to: '/appointments', label: 'Appointments', icon: CalendarDaysIcon },
-  { to: '/classes', label: 'Classes', icon: GraduationCapIcon },
+  { to: '/calendar', label: 'Calendar', icon: CalendarDaysIcon },
   { to: '/orders', label: 'Orders', icon: ShoppingBagIcon },
   { to: '/payments', label: 'Payments', icon: BanknoteIcon },
   { to: '/deals', label: 'Deals', icon: HandshakeIcon },

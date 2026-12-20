@@ -171,8 +171,8 @@ const PAGES = {
   ORDER_PLACED: '/orders',
   APPOINTMENT_BOOKED: '/chats',
   APPOINTMENT_CANCELLED: '/chats',
-  ENROLLMENT_CREATED: '/classes',
-  WAITLIST_OFFER_MADE: '/classes',
+  ENROLLMENT_CREATED: '/calendar',
+  WAITLIST_OFFER_MADE: '/calendar',
   RECEIPT_RECEIVED: '/payments',
   TEMPLATE_REVIEWED: '/templates',
   WHATSAPP_DISCONNECTED: '/whatsapp',
@@ -189,12 +189,15 @@ export function isNoticeType(value: unknown): value is NoticeType {
 
 // A new order lands on the orders page, newest first: the one that just arrived is at the top, whenever it is due
 const NEW_ORDER = { to: '/orders', search: { sort: 'CREATED', desc: true } } as const
+// An enrollment made with no chat is in the calendar page's list, newest first
+const NEW_ENROLLMENT = { to: '/calendar', search: { tab: 'enrollments' } } as const
 
 // Where opening a notification leads: the orders page for an order (its chat is one click from the order), else the
 // chat, else its page. Appointments have a page, but the notification doesn't say which day: they open their chat
 export function notificationTarget({ type, chat_id }: Pick<Notification, 'type' | 'chat_id'>) {
   if (type === 'ORDER_PLACED') return NEW_ORDER
   if (type === 'RECEIPT_RECEIVED') return { to: PAGES[type] }       // the receipt is on the payments page, not in the chat
+  if (type === 'ENROLLMENT_CREATED' && !chat_id) return NEW_ENROLLMENT
   return chat_id ? ({ to: '/chats/$chatId', params: { chatId: chat_id } } as const) : { to: PAGES[type] }
 }
 

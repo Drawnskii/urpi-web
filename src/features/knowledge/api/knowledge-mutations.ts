@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
+import { bookingKeys } from '@/features/bookings'
 import { classesKeys } from '@/features/classes'
 import { tenantKeys } from '@/features/tenants'
 
@@ -73,11 +74,16 @@ export function useChangeProfile() {
   })
 }
 
+// The calendar shades the hours and offers its free times from them: it reads them again
 export function useReplaceHours() {
   const write = useWriteDocument()
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: knowledgeApi.replaceHours,
-    onSuccess: (hours) => write((document) => ({ ...document, weekly_hours: hours })),
+    onSuccess: (hours) => {
+      void queryClient.invalidateQueries({ queryKey: bookingKeys.all })
+      return write((document) => ({ ...document, weekly_hours: hours }))
+    },
   })
 }
 

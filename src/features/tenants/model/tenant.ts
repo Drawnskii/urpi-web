@@ -59,17 +59,16 @@ const PAGE_PERMISSIONS: Partial<Record<string, Permission>> = {
   '/whatsapp': 'MANAGE_WHATSAPP',
 }
 
-// The pages of one module: they open only while the business has it on (the backend says 403 otherwise)
-const PAGE_MODULES: Partial<Record<string, BusinessModule>> = {
-  '/appointments': 'APPOINTMENTS',
-  '/classes': 'CLASSES',
-  '/orders': 'ORDERS',
+// The pages of some modules: they open only while the business has one of them on (the backend says 403 otherwise)
+const PAGE_MODULES: Partial<Record<string, BusinessModule[]>> = {
+  '/calendar': ['APPOINTMENTS', 'CLASSES'],
+  '/orders': ['ORDERS'],
 }
 
 export function canOpen(tenant: UserTenant | null, path: string) {
   const needed = PAGE_PERMISSIONS[path]
-  const module = PAGE_MODULES[path]
-  return (!needed || can(tenant, needed)) && (!module || (tenant?.modules.includes(module) ?? false))
+  const modules = PAGE_MODULES[path]
+  return (!needed || can(tenant, needed)) && (!modules || modules.some((module) => tenant?.modules.includes(module)))
 }
 
 const ROLE_LABELS: Record<TenantMemberRole, string> = { OWNER: 'Owner', MEMBER: 'Member' }
