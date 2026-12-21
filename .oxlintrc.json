@@ -116,6 +116,32 @@
     },
     {
       "files": [
+        "src/public/**"
+      ],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "@/app",
+                  "@/app/*",
+                  "@/admin/*",
+                  "@/pages",
+                  "@/pages/*",
+                  "@/features",
+                  "@/features/*"
+                ],
+                "message": "public/ is built without the app: it takes only shared/ (and no script reaches its pages)."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
         "src/pages/**"
       ],
       "rules": {

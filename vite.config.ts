@@ -17,21 +17,32 @@ const adminPage: Plugin = {
 }
 
 // https://vite.dev/config/
-// Two apps from one source: the businesses' (the default) and Urpi staff's (--mode admin)
+// Three builds from one source: the businesses' app (the default), Urpi staff's (--mode admin) and the public
+// pages (--mode public: no router, no React plugin, no script; scripts/build-public.mjs renders them)
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const isAdmin = mode === 'admin'
+  const isPublic = mode === 'public'
 
   return {
-    plugins: [
-      // Reads tsr.config.json. Must run before the React plugin. The admin app has no router
-      isAdmin ? adminPage : tanstackRouter(),
-      react(),
-      tailwindcss(),
-    ],
+    plugins: isPublic
+      ? [tailwindcss()]
+      : [
+          // Reads tsr.config.json. Must run before the React plugin. The admin app has no router
+          isAdmin ? adminPage : tanstackRouter(),
+          react(),
+          tailwindcss(),
+        ],
     // Its own cache: two dev servers sharing one re-optimize over each other and serve 504s (a white page)
     ...(isAdmin && { cacheDir: 'node_modules/.vite-admin' }),
     ...(isAdmin && { build: { outDir: 'dist-admin', rolldownOptions: { input: 'admin.html' } } }),
+    // Its pages are files, found by their own names (/privacy → privacy.html); the build script copies the one file they need
+    ...(isPublic && {
+      appType: 'mpa' as const,
+      publicDir: false as const,
+      cacheDir: 'node_modules/.vite-public',
+      build: { outDir: 'dist-public', rolldownOptions: { input: 'public.html' } },
+    }),
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
