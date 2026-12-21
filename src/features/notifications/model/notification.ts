@@ -21,6 +21,7 @@ export type NoticeType =
   | 'USAGE_NEAR_LIMIT'
   | 'USAGE_LIMIT_REACHED'
   | 'FREE_TIER_LOW'
+  | 'PAYMENT_DUE'
   | 'TEST'
   | 'DAILY_DIGEST' // only chosen: an email, never a notification
 
@@ -135,6 +136,10 @@ export const EVENT_INFO: Record<ChoosableNoticeType, { label: string; hint: stri
     label: 'WhatsApp’s free messages are running out',
     hint: 'Without a payment method at Meta, WhatsApp stops delivering at 1,000 messages a month.',
   },
+  PAYMENT_DUE: {
+    label: 'The plan’s payment is due',
+    hint: 'The period ended and the next one isn’t paid: you have 7 days before the account becomes read-only.',
+  },
   DAILY_DIGEST: {
     label: 'Daily summary',
     hint: 'Each morning, the chats still waiting for an answer.',
@@ -197,6 +202,7 @@ const PAGES = {
   USAGE_NEAR_LIMIT: '/agent',
   USAGE_LIMIT_REACHED: '/agent',
   FREE_TIER_LOW: '/agent',
+  PAYMENT_DUE: '/dashboard',
   ALERT_NUMBER_REMOVED: '/notifications',
   TEST: '/notifications',
   DAILY_DIGEST: '/chats',
