@@ -1,11 +1,15 @@
 /* The public pages' stylesheet: the app's tokens and fonts, and only the classes these pages use */
 @import "tailwindcss" source(none);
 @source "./";
+@source "../shared/components/site";
+@source "../shared/components/ui/button.tsx";
+@source "../shared/components/ui/separator.tsx";
 @import "@fontsource-variable/work-sans";
 @import "@fontsource-variable/roboto-serif";
 @import "@fontsource-variable/roboto-serif/wght-italic.css";
 @import "@fontsource/fira-mono/400.css";
 @import "../shared/styles/theme.css";
+@import "../shared/styles/base.css";
 
 /* No script picks the theme here: the system's does. The app's dark tokens (theme.css) that these pages use */
 @custom-variant dark (@media (prefers-color-scheme: dark));
@@ -17,33 +21,19 @@
     --muted: oklch(0.2460 0.0200 215);
     --muted-foreground: oklch(0.8200 0.0150 215);
     --border: oklch(0.2850 0.0220 215);
+    --card: oklch(0.1800 0.0150 215);
+    --card-foreground: oklch(0.9800 0.0050 215);
+    --sidebar-foreground: oklch(0.9800 0.0050 215);
   }
 }
 
 @layer base {
   html {
-    @apply font-serif antialiased;
     color-scheme: light dark;
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply bg-background text-body text-foreground;
-    letter-spacing: var(--tracking-normal);
     overflow-wrap: break-word;
-  }
-  h1,
-  h2,
-  h3 {
-    @apply font-heading text-balance;
-  }
-  h1 {
-    @apply text-h1;
-  }
-  h2 {
-    @apply text-h2;
-  }
-  h3 {
-    @apply text-h3;
   }
   a {
     @apply underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
