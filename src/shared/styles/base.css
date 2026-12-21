@@ -1,0 +1,55 @@
+/* The defaults every Urpi page starts from, shared by the app and the public pages: the colors of the
+   theme, and the typography roles (serif for body text, sans for titles and headings, mono for labels and
+   small text). A font-* class still overrides any of them. Import it after Tailwind and the theme */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-serif antialiased;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-body text-foreground;
+    letter-spacing: var(--tracking-normal);
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading;
+  }
+  h1 {
+    @apply text-h1;
+  }
+  h2 {
+    @apply text-h2;
+  }
+  h3 {
+    @apply text-h3;
+  }
+  h4,
+  h5,
+  h6 {
+    @apply text-h4;
+  }
+  label,
+  legend {
+    @apply text-label;
+  }
+  small,
+  time {
+    @apply text-caption;
+  }
+  label,
+  legend,
+  small,
+  time {
+    @apply font-mono;
+  }
+}

@@ -6,209 +6,13 @@
 @import "@fontsource/fira-mono/400.css";
 @import "@fontsource/fira-mono/500.css";
 @import "@fontsource/fira-mono/700.css";
+@import "../../shared/styles/theme.css";
+@import "../../shared/styles/base.css";
 
 @custom-variant dark (&:is(.dark *));
 
-:root {
-  --background: oklch(0.9900 0.0050 215);
-  --foreground: oklch(0.1500 0.0200 215);
-  --card: oklch(1 0 215);
-  --card-foreground: oklch(0.1500 0.0200 215);
-  --popover: oklch(1 0 215);
-  --popover-foreground: oklch(0.1500 0.0200 215);
-  --primary: oklch(0.4200 0.0450 215);
-  --primary-foreground: oklch(0.9800 0.0050 215);
-  --secondary: oklch(0.9570 0.1280 126.3000);
-  --secondary-foreground: oklch(0.2000 0.0500 126.3000);
-  --muted: oklch(0.9400 0.0150 215);
-  --muted-foreground: oklch(0.3500 0.0150 215);
-  --accent: oklch(0.9400 0.0150 215);
-  --accent-foreground: oklch(0.1500 0.0200 215);
-  --destructive: oklch(0.4500 0.1500 25);
-  --destructive-foreground: oklch(0.9800 0.0100 25);
-  --border: oklch(0.8800 0.0150 215);
-  --input: oklch(0.8800 0.0150 215);
-  --ring: oklch(0.4200 0.0450 215);
-  --chart-1: oklch(0.8322 0.1005 141.2200);
-  --chart-2: oklch(0.7782 0.0883 154.5100);
-  --chart-3: oklch(0.7203 0.0762 168.0400);
-  --chart-4: oklch(0.6612 0.0654 181.4200);
-  --chart-5: oklch(0.5830 0.0608 194);
-  --sidebar: oklch(0.9700 0.0100 215);
-  --sidebar-foreground: oklch(0.1500 0.0200 215);
-  --sidebar-primary: oklch(0.4200 0.0450 215);
-  --sidebar-primary-foreground: oklch(0.9800 0.0050 215);
-  --sidebar-accent: oklch(0.9200 0.0150 215);
-  --sidebar-accent-foreground: oklch(0.1500 0.0200 215);
-  --sidebar-border: oklch(0.8800 0.0150 215);
-  --sidebar-ring: oklch(0.4200 0.0450 215);
-  --read: oklch(0.52 0.22 250);
-  --failed: oklch(0.50 0.19 25); /* one for both themes: the sent bubble it sits on is light in both */
-  --note: oklch(0.9500 0.0700 85);
-  --note-foreground: oklch(0.2500 0.0500 85);
-  --font-sans: 'Work Sans Variable', ui-sans-serif, sans-serif, system-ui;
-  --font-serif: 'Roboto Serif Variable', ui-serif, serif;
-  --font-mono: 'Fira Mono', ui-monospace, monospace;
-  --radius: 0.35rem;
-  --shadow-x: 1px;
-  --shadow-y: 1px;
-  --shadow-blur: 1px;
-  --shadow-spread: 0px;
-  --shadow-opacity: 0.1;
-  --shadow-color: oklch(0 0 0);
-  --shadow-2xs: 1px 1px 1px 0px hsl(0 0% 0% / 0.05);
-  --shadow-xs: 1px 1px 1px 0px hsl(0 0% 0% / 0.05);
-  --shadow-sm: 1px 1px 1px 0px hsl(0 0% 0% / 0.10), 1px 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow: 1px 1px 1px 0px hsl(0 0% 0% / 0.10), 1px 1px 2px -1px hsl(0 0% 0% / 0.10);
-  --shadow-md: 1px 1px 1px 0px hsl(0 0% 0% / 0.10), 1px 2px 4px -1px hsl(0 0% 0% / 0.10);
-  --shadow-lg: 1px 1px 1px 0px hsl(0 0% 0% / 0.10), 1px 4px 6px -1px hsl(0 0% 0% / 0.10);
-  --shadow-xl: 1px 1px 1px 0px hsl(0 0% 0% / 0.10), 1px 8px 10px -1px hsl(0 0% 0% / 0.10);
-  --shadow-2xl: 1px 1px 1px 0px hsl(0 0% 0% / 0.25);
-  --tracking-normal: 0.05em;
-  --spacing: 0.25rem;
-}
-
-.dark {
-  --background: oklch(0.1200 0.0100 215);
-  --foreground: oklch(0.9800 0.0050 215);
-  --card: oklch(0.1800 0.0150 215);
-  --card-foreground: oklch(0.9800 0.0050 215);
-  --popover: oklch(0.1800 0.0150 215);
-  --popover-foreground: oklch(0.9800 0.0050 215);
-  --primary: oklch(0.4200 0.0450 215);
-  --primary-foreground: oklch(0.9800 0.0050 215);
-  --secondary: oklch(0.9570 0.1280 126.3000);
-  --secondary-foreground: oklch(0.2000 0.0500 126.3000);
-  --muted: oklch(0.2460 0.0200 215);
-  --muted-foreground: oklch(0.8200 0.0150 215);
-  --accent: oklch(0.3240 0.0250 215);
-  --accent-foreground: oklch(0.9800 0.0050 215);
-  --destructive: oklch(0.6750 0.1350 25);
-  --destructive-foreground: oklch(0.1400 0.0150 25);
-  --border: oklch(0.2850 0.0220 215);
-  --input: oklch(0.3240 0.0250 215);
-  --ring: oklch(0.4280 0.0350 215);
-  --chart-1: oklch(0.9600 0.1300 115);
-  --chart-2: oklch(0.8900 0.1100 133);
-  --chart-3: oklch(0.7900 0.0900 152);
-  --chart-4: oklch(0.6900 0.0800 168);
-  --chart-5: oklch(0.5800 0.0700 185);
-  --sidebar: oklch(0.1800 0.0150 215);
-  --sidebar-foreground: oklch(0.9800 0.0050 215);
-  --sidebar-primary: oklch(0.4200 0.0450 215);
-  --sidebar-primary-foreground: oklch(0.9800 0.0050 215);
-  --sidebar-accent: oklch(0.2460 0.0200 215);
-  --sidebar-accent-foreground: oklch(0.9800 0.0050 215);
-  --sidebar-border: oklch(0.2850 0.0220 215);
-  --sidebar-ring: oklch(0.4280 0.0350 215);
-  --read: oklch(0.60 0.22 250);
-  --note: oklch(0.3200 0.0550 85);
-  --note-foreground: oklch(0.9600 0.0300 85);
-}
-
-/* Type scale: text-display … text-caption set size, line height and weight together.
-   Font family comes from the typography roles below (headings sans, body serif, labels mono) */
-@theme {
-  --text-display: 3.5rem;
-  --text-display--line-height: 1.1;
-  --text-display--font-weight: 600;
-  --text-h1: 2.25rem;
-  --text-h1--line-height: 1.2;
-  --text-h1--font-weight: 600;
-  --text-h2: 1.75rem;
-  --text-h2--line-height: 1.25;
-  --text-h2--font-weight: 600;
-  --text-h3: 1.25rem;
-  --text-h3--line-height: 1.35;
-  --text-h3--font-weight: 600;
-  --text-h4: 1.0625rem;
-  --text-h4--line-height: 1.4;
-  --text-h4--font-weight: 600;
-  --text-body-lg: 1.125rem;
-  --text-body-lg--line-height: 1.6;
-  --text-body: 1rem;
-  --text-body--line-height: 1.6;
-  --text-body-sm: 0.875rem;
-  --text-body-sm--line-height: 1.5;
-  --text-label: 0.8125rem;
-  --text-label--line-height: 1.4;
-  --text-label--font-weight: 500;
-  --text-caption: 0.75rem;
-  --text-caption--line-height: 1.4;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
-  --color-sidebar: var(--sidebar);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-read: var(--read);
-  --color-failed: var(--failed);
-  --color-note: var(--note);
-  --color-note-foreground: var(--note-foreground);
-
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-mono);
-  --font-serif: var(--font-serif);
-  --font-heading: var(--font-sans);
-
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  /* Larger steps the shadcn components use, on the same scale */
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
-
-  --shadow-2xs: var(--shadow-2xs);
-  --shadow-xs: var(--shadow-xs);
-  --shadow-sm: var(--shadow-sm);
-  --shadow: var(--shadow);
-  --shadow-md: var(--shadow-md);
-  --shadow-lg: var(--shadow-lg);
-  --shadow-xl: var(--shadow-xl);
-  --shadow-2xl: var(--shadow-2xl);
-
-  --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
-  --tracking-tight: calc(var(--tracking-normal) - 0.025em);
-  --tracking-normal: var(--tracking-normal);
-  --tracking-wide: calc(var(--tracking-normal) + 0.025em);
-  --tracking-wider: calc(var(--tracking-normal) + 0.05em);
-  --tracking-widest: calc(var(--tracking-normal) + 0.1em);
-}
-
 @layer base {
   * {
-    @apply border-border outline-ring/50;
     --scrollbar-thumb: transparent; /* reset on every element: a hovered one doesn't pass its color down */
   }
   :hover {
@@ -234,60 +38,20 @@
   table {
     @apply border-separate border-spacing-y-1;
   }
-  /* Typography roles: serif for body text (the default), sans for titles and headings, mono for
-     labels, badges and small text. A font-* class still overrides any of them */
-  html {
-    @apply font-serif antialiased;
-    color-scheme: light;
-  }
-  h1,
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
+  /* Typography roles beyond the shared ones (shared/styles/base.css): titles of sheets are sans; the sidebar
+     is navigation, not reading, so sans too (badges and labels inside stay mono) */
   [data-slot="sheet-title"] {
     @apply font-heading;
   }
-  /* The sidebar is navigation, not reading: sans, like titles (badges and labels inside stay mono) */
   [data-slot="sidebar"] {
     @apply font-sans;
   }
-  h1 {
-    @apply text-h1;
-  }
-  h2 {
-    @apply text-h2;
-  }
-  h3 {
-    @apply text-h3;
-  }
-  h4,
-  h5,
-  h6 {
-    @apply text-h4;
-  }
-  label,
-  legend {
-    @apply text-label;
-  }
-  small,
-  time {
-    @apply text-caption;
-  }
-  label,
-  legend,
-  small,
-  time,
   [data-slot="badge"],
   [data-slot="label"],
   [data-slot="sidebar-group-label"],
   [data-slot="sidebar-menu-badge"],
   [data-slot="tooltip-content"] {
     @apply font-mono;
-  }
-  html.dark {
-    color-scheme: dark;
   }
   /* Every scrollbar looks like the chat list's ScrollArea: a thin round thumb in the border color, no track and no
      arrows, shown while the pointer is over what scrolls. `no-scrollbar` still hides one */
@@ -317,10 +81,6 @@
       scrollbar-width: thin;
       scrollbar-color: var(--scrollbar-thumb) transparent;
     }
-  }
-  body {
-    @apply bg-background text-body text-foreground;
-    letter-spacing: var(--tracking-normal);
   }
 }
 
