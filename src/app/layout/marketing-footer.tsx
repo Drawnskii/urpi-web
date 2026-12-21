@@ -1,18 +1,11 @@
-import { Link } from '@tanstack/react-router'
 import type { ComponentProps } from 'react'
 
-import { BrandMark } from '@/shared/components/brand/brand-mark'
-import { Button } from '@/shared/components/ui/button'
-import { Separator } from '@/shared/components/ui/separator'
+import { LEGAL_SLUGS, ORIGIN, legalUrl } from '@/public/pages'
+import { LABELS } from '@/public/text'
+import { SiteFooter } from '@/shared/components/site/site-footer'
 
-// Read once: a render must not call Date (React purity); a year changes rarely enough
-const YEAR = new Date().getFullYear()
-
-const footerLinks = [
-  { label: 'Privacy', href: '#privacy' },
-  { label: 'Terms', href: '#terms' },
-  { label: 'Data Deletion', href: '#data-deletion' },
-]
+// The legal pages are the public site's (urpi.app), whichever host this page is on: the addresses Meta has
+const footerLinks = LEGAL_SLUGS.map((slug) => ({ label: LABELS.en[slug], href: `${ORIGIN}${legalUrl('en', slug)}` }))
 
 function XIcon(props: ComponentProps<'svg'>) {
   return (
@@ -54,48 +47,5 @@ const socialLinks = [
 ]
 
 export function MarketingFooter() {
-  return (
-    <footer className="w-full border-t border-border bg-background py-10 text-foreground">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4">
-        <Link to="/" aria-label="Urpi home">
-          <BrandMark className="h-12 w-auto overflow-visible text-primary dark:text-sidebar-foreground" />
-        </Link>
-
-        <nav aria-label="Footer navigation">
-          <ul className="flex flex-row flex-wrap items-center justify-center gap-1 font-sans text-body-sm">
-            {footerLinks.map((item) => (
-              <li key={item.label}>
-                <a
-                  href={item.href}
-                  className="rounded-md px-2 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <ul aria-label="Social media" className="flex flex-row items-center justify-center gap-2">
-          {socialLinks.map((social) => (
-            <li key={social.label}>
-              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" asChild>
-                <a href={social.href} target="_blank" rel="noopener noreferrer" aria-label={social.label}>
-                  <social.icon className="size-5" />
-                </a>
-              </Button>
-            </li>
-          ))}
-        </ul>
-      </div>
-
-      <Separator className="my-8" />
-
-      <div className="mx-auto flex max-w-6xl justify-center px-4">
-        <small className="text-center text-caption text-muted-foreground">
-          &copy; {YEAR} Urpi. All rights reserved.
-        </small>
-      </div>
-    </footer>
-  )
+  return <SiteFooter homeHref="/" linksLabel="Footer navigation" links={footerLinks} social={socialLinks} />
 }
