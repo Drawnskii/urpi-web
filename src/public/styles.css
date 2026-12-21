@@ -1,0 +1,118 @@
+/* The public pages' stylesheet: the app's tokens and fonts, and only the classes these pages use */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../shared/components/brand";
+@import "@fontsource-variable/work-sans";
+@import "@fontsource-variable/roboto-serif";
+@import "@fontsource-variable/roboto-serif/wght-italic.css";
+@import "@fontsource/fira-mono/400.css";
+@import "../shared/styles/theme.css";
+
+/* No script picks the theme here: the system's does. The app's dark tokens (theme.css) that these pages use */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.1200 0.0100 215);
+    --foreground: oklch(0.9800 0.0050 215);
+    --muted: oklch(0.2460 0.0200 215);
+    --muted-foreground: oklch(0.8200 0.0150 215);
+    --border: oklch(0.2850 0.0220 215);
+  }
+}
+
+@layer base {
+  html {
+    @apply font-serif antialiased;
+    color-scheme: light dark;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-body text-foreground;
+    letter-spacing: var(--tracking-normal);
+    overflow-wrap: break-word;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-heading text-balance;
+  }
+  h1 {
+    @apply text-h1;
+  }
+  h2 {
+    @apply text-h2;
+  }
+  h3 {
+    @apply text-h3;
+  }
+  h4 {
+    @apply text-h4;
+  }
+  a {
+    @apply underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+  }
+}
+
+/* The legal text, from Markdown: what the page's tags look like, with no class on any of them */
+.legal {
+  h1 {
+    @apply mb-4;
+  }
+  h2 {
+    @apply mt-10 mb-3;
+  }
+  h3 {
+    @apply mt-8 mb-2;
+  }
+  h4 {
+    @apply mt-6 mb-2;
+  }
+  p,
+  ul,
+  ol,
+  blockquote {
+    @apply mb-4;
+  }
+  ul {
+    @apply list-disc pl-6;
+  }
+  ol {
+    @apply list-decimal pl-6;
+  }
+  li + li {
+    @apply mt-1;
+  }
+  a {
+    @apply text-primary underline dark:text-secondary;
+  }
+  code {
+    @apply font-mono text-[0.875em] break-words;
+  }
+  hr {
+    @apply my-10 border-t border-border;
+  }
+  blockquote {
+    @apply border-l-[3px] border-border py-1 pl-4 text-muted-foreground;
+  }
+  blockquote > :last-child {
+    @apply mb-0;
+  }
+  .table-wrap {
+    @apply mb-4 overflow-x-auto rounded-lg border border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
+  }
+  table {
+    @apply w-full text-body-sm;
+  }
+  th,
+  td {
+    @apply min-w-36 border-b border-border px-3 py-2 text-left align-top;
+  }
+  th {
+    @apply bg-muted font-sans font-semibold;
+  }
+  tr:last-child td {
+    @apply border-b-0;
+  }
+}
