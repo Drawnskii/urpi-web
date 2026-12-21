@@ -125,6 +125,9 @@ describe('notificationTarget', () => {
     ['TEMPLATE_REVIEWED', '/templates'],
     ['WHATSAPP_DISCONNECTED', '/whatsapp'],
     ['PAYMENT_METHOD_MISSING', '/whatsapp'],
+    ['USAGE_NEAR_LIMIT', '/agent'],
+    ['USAGE_LIMIT_REACHED', '/agent'],
+    ['FREE_TIER_LOW', '/agent'],
     ['TEST', '/notifications'],
   ] as const)('%s opens %s', (type, to) => {
     expect(notificationTarget({ type, chat_id: null })).toEqual({ to })

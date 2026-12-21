@@ -18,6 +18,9 @@ export type NoticeType =
   | 'RECEIPT_RECEIVED'
   | 'SUPPORT_APPROVAL_NEEDED'
   | 'SUPPORT_ACT_STARTED'
+  | 'USAGE_NEAR_LIMIT'
+  | 'USAGE_LIMIT_REACHED'
+  | 'FREE_TIER_LOW'
   | 'TEST'
   | 'DAILY_DIGEST' // only chosen: an email, never a notification
 
@@ -120,6 +123,18 @@ export const EVENT_INFO: Record<ChoosableNoticeType, { label: string; hint: stri
     label: 'Urpi support can make changes',
     hint: 'A support visit switched from looking to changing things.',
   },
+  USAGE_NEAR_LIMIT: {
+    label: 'The agent is near its monthly limit',
+    hint: 'It used 80% of the plan’s agent messages for the period.',
+  },
+  USAGE_LIMIT_REACHED: {
+    label: 'The agent paused: monthly limit reached',
+    hint: 'The plan’s agent messages are used: your team answers every chat until the next period.',
+  },
+  FREE_TIER_LOW: {
+    label: 'WhatsApp’s free messages are running out',
+    hint: 'Without a payment method at Meta, WhatsApp stops delivering at 1,000 messages a month.',
+  },
   DAILY_DIGEST: {
     label: 'Daily summary',
     hint: 'Each morning, the chats still waiting for an answer.',
@@ -179,6 +194,9 @@ const PAGES = {
   LEAD_LOST_BY_AGENT: '/deals',
   SUPPORT_APPROVAL_NEEDED: '/business',
   SUPPORT_ACT_STARTED: '/business',
+  USAGE_NEAR_LIMIT: '/agent',
+  USAGE_LIMIT_REACHED: '/agent',
+  FREE_TIER_LOW: '/agent',
   ALERT_NUMBER_REMOVED: '/notifications',
   TEST: '/notifications',
   DAILY_DIGEST: '/chats',
