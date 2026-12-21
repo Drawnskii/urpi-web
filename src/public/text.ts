@@ -23,7 +23,7 @@ export const LABELS: Record<Lang, Record<LegalSlug, string> & { other: string; n
   },
 }
 
-export interface HomeText {
+interface HomeText {
   title: string
   heading: string
   lead: string

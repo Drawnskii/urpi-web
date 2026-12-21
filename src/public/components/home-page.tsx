@@ -5,7 +5,7 @@ import { homeUrl, otherLang, type Lang } from '../pages'
 import { CONTACT, HOMES, LABELS, OWNER } from '../text'
 import { SiteFooter } from './site-footer'
 
-// A page before the landing page of MVP 11.1 grows from it: the same words the site has always had
+// The home with the words the site has always had; the landing page of MVP 11.1 replaces it
 export function HomePage({ lang }: { lang: Lang }) {
   const text = HOMES[lang]
   const other = otherLang(lang)

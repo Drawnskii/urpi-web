@@ -1,7 +1,6 @@
 /* The public pages' stylesheet: the app's tokens and fonts, and only the classes these pages use */
 @import "tailwindcss" source(none);
 @source "./";
-@source "../shared/components/brand";
 @import "@fontsource-variable/work-sans";
 @import "@fontsource-variable/roboto-serif";
 @import "@fontsource-variable/roboto-serif/wght-italic.css";
@@ -34,8 +33,7 @@
   }
   h1,
   h2,
-  h3,
-  h4 {
+  h3 {
     @apply font-heading text-balance;
   }
   h1 {
@@ -46,9 +44,6 @@
   }
   h3 {
     @apply text-h3;
-  }
-  h4 {
-    @apply text-h4;
   }
   a {
     @apply underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring;
@@ -65,9 +60,6 @@
   }
   h3 {
     @apply mt-8 mb-2;
-  }
-  h4 {
-    @apply mt-6 mb-2;
   }
   p,
   ul,

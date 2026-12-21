@@ -7,7 +7,7 @@ import { LABELS } from './text'
 
 const sources = import.meta.glob<string>('/content/legal/**/*.md', { query: '?raw', import: 'default', eager: true })
 
-export interface LegalDocument {
+interface LegalDocument {
   title: string
   html: string
 }
