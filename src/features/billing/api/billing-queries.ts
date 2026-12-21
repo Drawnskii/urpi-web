@@ -2,7 +2,7 @@ import { queryOptions } from '@tanstack/react-query'
 
 import { billingApi } from './billing-api'
 
-export const billingKeys = {
+const billingKeys = {
   all: ['billing'] as const,
   entitlements: () => [...billingKeys.all, 'entitlements'] as const,
 }

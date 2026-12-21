@@ -3,9 +3,9 @@ import { formatShortDate } from '@/shared/lib'
 
 // Mirrors EntitlementsOut (GET /billing/entitlements): what the plan allows and where the business stands
 
-export type SubscriptionStatus = 'PILOT' | 'ACTIVE' | 'PAST_DUE' | 'READ_ONLY' | 'CANCELED'
+type SubscriptionStatus = 'PILOT' | 'ACTIVE' | 'PAST_DUE' | 'READ_ONLY' | 'CANCELED'
 
-export interface Plan {
+interface Plan {
   code: string
   name: string
   price: string // per period, IVA included

@@ -16,8 +16,8 @@ export interface AgentUsage {
 }
 
 // Copied from the backend (agent domain: NEAR_LIMIT_SHARE, FREE_TIER_WARNING_LEFT)
-export const NEAR_LIMIT_SHARE = 0.8
-export const FREE_TIER_WARNING_LEFT = 200
+const NEAR_LIMIT_SHARE = 0.8
+const FREE_TIER_WARNING_LEFT = 200
 
 // The bar's fill, 0 to 100
 export function meterPercent({ used, limit }: MessageMeter) {
