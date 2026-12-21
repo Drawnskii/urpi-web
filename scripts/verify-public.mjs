@@ -78,6 +78,12 @@ function checkPage(page, html) {
   // Nothing is loaded from elsewhere: every stylesheet and icon is local, and exists
   for (const [, asset] of html.matchAll(/<link[^>]*rel="(?:stylesheet|icon)"[^>]*href="([^"]+)"/g)) {
     check(asset.startsWith('/') && existsSync(join(DIST, asset)), url, `bad asset ${asset}`)
+    // The fonts the stylesheet names: a build that couldn't resolve one leaves its path in the file
+    if (asset.endsWith('.css')) {
+      for (const [, font] of read(asset).matchAll(/url\(([^)]+)\)/g)) {
+        check(font.startsWith('/assets/') && existsSync(join(DIST, font)), url, `bad font ${font.slice(0, 60)}`)
+      }
+    }
   }
   check(!/WhatsApp logo|meta-logo/i.test(html), url, 'brand logo')
 }
