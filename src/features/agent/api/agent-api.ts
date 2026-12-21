@@ -2,6 +2,7 @@ import { http } from '@/shared/api'
 
 import type { AgentSettings } from '../model/agent-settings'
 import type { AgentTool } from '../model/agent-tool'
+import type { AgentUsage } from '../model/agent-usage'
 import type { TestChatMessage, TestChatReply } from '../model/test-chat'
 
 export const agentApi = {
@@ -10,6 +11,9 @@ export const agentApi = {
 
   // Whole, like the answer. 403 MissingPermissionError (needs MANAGE_AGENT); 422 a text too long
   changeSettings: (settings: AgentSettings) => http<AgentSettings>('/agent/settings', { method: 'PUT', body: settings }),
+
+  // The plan's agent messages used this period and Meta's free ones this month. Any member
+  getUsage: () => http<AgentUsage>('/agent/usage'),
 
   // Every tool the agent may use, by name, with whether it's on
   listTools: () => http<AgentTool[]>('/agent/actions'),
