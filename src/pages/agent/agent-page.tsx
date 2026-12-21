@@ -1,6 +1,8 @@
+import { useQuery } from '@tanstack/react-query'
 import { getRouteApi } from '@tanstack/react-router'
 
-import { AgentModeSetting, AgentPersonaForm, AgentToolList, TestChat } from '@/features/agent'
+import { AgentModeSetting, AgentPersonaForm, AgentToolList, MessageMeters, TestChat } from '@/features/agent'
+import { billingQueries, periodNote } from '@/features/billing'
 import { AgentUsage } from '@/features/stats'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 
@@ -9,6 +11,7 @@ const route = getRouteApi('/_app/agent')
 export function AgentPage() {
   const { tab = 'settings' } = route.useSearch()
   const navigate = route.useNavigate()
+  const { data: entitlements } = useQuery(billingQueries.entitlements())
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 p-6">
@@ -18,6 +21,7 @@ export function AgentPage() {
           When Urpi answers your clients on WhatsApp, how it writes, what it may do and what it costs. Try it before you turn it on.
         </p>
       </header>
+      <MessageMeters periodNote={entitlements && periodNote(entitlements)} />
       <Tabs
         value={tab}
         onValueChange={(value) => void navigate({ search: { tab: value === 'usage' ? 'usage' : undefined } })}

@@ -1,6 +1,8 @@
 export { agentQueries } from './api/agent-queries'
 export { AgentModeSetting } from './components/agent-mode-setting'
 export { AgentOffNotice } from './components/agent-off-notice'
+export { AgentPausedNotice } from './components/agent-paused-notice'
 export { AgentPersonaForm } from './components/agent-persona-form'
 export { AgentToolList } from './components/agent-tool-list'
+export { MessageMeters } from './components/message-meters'
 export { TestChat } from './components/test-chat'

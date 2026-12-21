@@ -1,6 +1,6 @@
 import { Outlet, useChildMatches } from '@tanstack/react-router'
 
-import { AgentOffNotice } from '@/features/agent'
+import { AgentOffNotice, AgentPausedNotice } from '@/features/agent'
 import { ChatList } from '@/features/chats'
 import { ClientDeals } from '@/features/deals'
 import { ClientPayments } from '@/features/payments'
@@ -26,6 +26,7 @@ export function ChatsPage() {
       <h1 className="sr-only">Chats</h1>
       <output className="border-b px-3 py-1 text-body-sm empty:hidden">{streamNotice}</output>
       <AgentOffNotice />
+      <AgentPausedNotice />
       {/* Fills the rest of the height, so the list's border runs top to bottom with any number of chats.
           minmax(0, 1fr): the open chat never grows past its column, so the list always stays in view.
           Below lg (the sidebar takes 13rem) one pane at a time: the list, or the open chat (with its way back to the list) */}
