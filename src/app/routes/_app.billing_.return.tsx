@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 import { BillingReturnPage } from '@/pages/billing/billing-return-page'
 
@@ -8,6 +8,10 @@ export const Route = createFileRoute('/_app/billing_/return')({
     clientTransactionId: String(search.clientTransactionId ?? ''),
     ctoken: search.ctoken === undefined ? undefined : String(search.ctoken),
   }),
+  // Opened by hand, with no payment to ask about
+  beforeLoad: ({ search }) => {
+    if (!search.clientTransactionId) throw redirect({ to: '/billing' })
+  },
   component: ReturnRoute,
 })
 
