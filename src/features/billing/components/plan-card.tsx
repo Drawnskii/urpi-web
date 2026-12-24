@@ -43,7 +43,7 @@ export function PlanCard() {
     <section aria-label="Your plan" className="flex w-full flex-col items-start gap-4 rounded-xl border bg-card p-6">
       <div className="flex w-full flex-wrap items-center justify-between gap-2">
         <h2 className="text-h1">{plan.name}</h2>
-        {status && <Badge variant={status === 'PAST_DUE' || isReadOnly(entitlements) ? 'destructive' : 'secondary'}>{STATUS_LABELS[status]}</Badge>}
+        {status && <Badge variant={isOverdue(entitlements) ? 'destructive' : 'secondary'}>{STATUS_LABELS[status]}</Badge>}
       </div>
       <p>
         <span className="font-heading text-h1">{formatMoney(plan.price, plan.currency)}</span>{' '}
@@ -52,7 +52,10 @@ export function PlanCard() {
       <ul className="flex flex-col gap-1">
         {includes.map((line) => (
           <li key={line} className="flex items-center gap-3 py-1">
-            <span aria-hidden="true" className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <span
+              aria-hidden="true"
+              className="flex size-6 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground"
+            >
               <CheckIcon className="size-3.5" />
             </span>
             <span className="text-body-sm">{line}</span>
@@ -66,12 +69,16 @@ export function PlanCard() {
           {offers_setup && (
             <div className="flex items-center gap-2">
               <Checkbox id={setupId} checked={withSetup} onCheckedChange={(checked) => setWithSetup(checked === true)} />
-              <Label htmlFor={setupId}>
-                Set it up for me, once: {formatMoney(plan.setup_price, plan.currency)}
-              </Label>
+              <Label htmlFor={setupId}>Set it up for me, once: {formatMoney(plan.setup_price, plan.currency)}</Label>
             </div>
           )}
-          <Button type="button" size="lg" variant="secondary" disabled={pay.isPending} onClick={() => pay.mutate(withSetup)}>
+          <Button
+            type="button"
+            size="lg"
+            variant="secondary"
+            disabled={pay.isPending}
+            onClick={() => pay.mutate(withSetup)}
+          >
             {pay.isPending && <LoaderCircleIcon data-icon="inline-start" aria-hidden="true" className="animate-spin" />}
             {pay.isPending ? 'Opening Payphone…' : `Pay ${formatMoney(total.toFixed(2), plan.currency)}`}
           </Button>
@@ -87,6 +94,11 @@ export function PlanCard() {
   )
 }
 
+// Money is owed: the grace is running, or the plan lapsed
+function isOverdue(entitlements: Entitlements) {
+  return entitlements.status === 'PAST_DUE' || isReadOnly(entitlements)
+}
+
 // Where the business stands, in a sentence. Nothing renews by itself, so a paid period is "paid until", not "renews"
 function standing(entitlements: Entitlements) {
   const { status, covered_until, cancel_at_period_end } = entitlements
@@ -94,7 +106,7 @@ function standing(entitlements: Entitlements) {
     return `Paid until ${formatShortDate(covered_until)}${cancel_at_period_end ? ', then cancelled' : ''}.`
   }
   if (status === 'PILOT') return periodNote(entitlements)
-  return status === 'PAST_DUE' || isReadOnly(entitlements) ? 'Pay to keep using Urpi.' : null
+  return isOverdue(entitlements) ? 'Pay to keep using Urpi.' : null
 }
 
 // Two clicks to cancel: it ends with no grace
