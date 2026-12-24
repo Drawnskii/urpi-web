@@ -1,5 +1,5 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { ChevronsUpDownIcon, LogOutIcon, UserIcon } from 'lucide-react'
+import { ActivityIcon, ChevronsUpDownIcon, LogOutIcon, UserIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar'
@@ -12,6 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/shared/components/ui/sidebar'
+import { env } from '@/shared/config'
 
 import { useLogout } from '../api/auth-mutations'
 import { authQueries } from '../api/auth-queries'
@@ -75,6 +76,14 @@ export function UserMenu() {
               <UserIcon aria-hidden="true" />
               Your profile
             </DropdownMenuItem>
+            {env.statusUrl && (
+              <DropdownMenuItem asChild>
+                <a href={env.statusUrl} target="_blank" rel="noreferrer">
+                  <ActivityIcon aria-hidden="true" />
+                  System status
+                </a>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuItem disabled={logout.isPending} onSelect={handleLogoutSelect}>
               <LogOutIcon aria-hidden="true" />
               {logout.isPending ? 'Logging out…' : 'Log out'}
