@@ -5,7 +5,11 @@ import {
 } from 'lucide-react'
 
 import { APP_LOGIN_URL } from '@/features/auth'
-import { HeroChatPreview } from '@/features/marketing'
+import {
+  CLIENTS,
+  HeroChatPreview,
+  LogoCloud,
+} from '@/features/marketing'
 import { WhatsAppIcon } from '@/shared/components/icons/whatsapp-icon'
 import { Button } from '@/shared/components/ui/button'
 
@@ -54,7 +58,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* TODO: Section 2 - Client Logos (Any real logo is better that none. If none a single quote or testimonial) */}
+      {CLIENTS.length > 0 && <LogoCloud clients={CLIENTS} />}
 
       {/* TODO: Section 3 - Video to answer objections upfront (Address customer's biggest fears and make a small list of those answers) */}
 
