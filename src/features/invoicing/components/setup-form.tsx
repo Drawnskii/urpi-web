@@ -142,7 +142,7 @@ export function SetupForm({ setup }: { setup: Setup }) {
             onChange={(payment_form) => set({ payment_form })}
           />
         </div>
-        <FormField id="setup-line" label="A payment’s line" hint="The period paid for is added after it">
+        <FormField id="setup-line" label="A payment’s line" hint="{plan} is the plan’s name. The period paid for is added after it">
           <Input
             id="setup-line"
             aria-describedby="setup-line-note"

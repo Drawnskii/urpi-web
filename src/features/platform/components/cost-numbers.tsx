@@ -46,6 +46,7 @@ export function CostNumbers() {
             <TableHeader>
               <TableRow>
                 <TableHead>Business</TableHead>
+                <TableHead>Plan</TableHead>
                 <TableHead className="text-right">AI</TableHead>
                 <TableHead className="text-right">Storage</TableHead>
                 <TableHead className="text-right">Margin</TableHead>
@@ -64,6 +65,7 @@ export function CostNumbers() {
                       {tenant.suspended && ' · Suspended'}
                     </span>
                   </TableCell>
+                  <TableCell>{tenant.plan ?? '—'}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatCost(tenant.ai_cost_usd)}</TableCell>
                   <TableCell className="text-right tabular-nums">
                     {formatBytes(tenant.storage_bytes)}
@@ -78,8 +80,9 @@ export function CostNumbers() {
         </div>
       )}
       <p className="text-body-sm text-muted-foreground">
-        This month so far (UTC). {PLATFORM_DEFINITIONS.margin} The plan is {formatMoney(plan.price_usd, 'USD')} a month,{' '}
-        {formatMoney(plan.net_usd, 'USD')} without IVA, less a {formatMoney(plan.payment_fee_usd, 'USD')} payment fee.
+        This month so far (UTC). {PLATFORM_DEFINITIONS.margin} A business with no plan counts as the cheapest on sale:{' '}
+        {formatMoney(plan.price_usd, 'USD')} a month, {formatMoney(plan.net_usd, 'USD')} without IVA, less a{' '}
+        {formatMoney(plan.payment_fee_usd, 'USD')} payment fee.
       </p>
     </div>
   )

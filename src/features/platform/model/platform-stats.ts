@@ -29,6 +29,7 @@ export interface TenantCost {
   name: string
   suspended: boolean
   business_type: BusinessType
+  plan: string | null // its name; null: none yet, worked out with the reference one
   ai_cost_usd: string
   storage_bytes: number
   storage_cost_usd: string
@@ -122,7 +123,7 @@ export const PLATFORM_DEFINITIONS = {
   failedSends: 'Messages that failed in the days: Meta refused them or they never left.',
   aiCost: 'What the AI’s paid calls cost in the days, in every business and the owners’ test chats.',
   costMonth: 'This month so far, UTC. AI is the ledger; storage is chat files and uploaded documents, at the bucket’s price.',
-  margin: 'The plan’s net price less the payment fee, the AI and the storage: as if every business paid the plan, pilots too.',
+  margin: 'Its plan’s net price less the payment fee, the AI and the storage: as if every business paid, pilots too.',
 } as const
 
 // The days a page's numbers cover, ending today in UTC

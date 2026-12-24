@@ -41,6 +41,10 @@ export type AdminAction =
   | 'FEATURE_SET'
   | 'PILOT_SET'
   | 'INVITATION_RESENT'
+  | 'PLAN_CREATED'
+  | 'PLAN_CHANGED'
+  | 'PLAN_SALE_SET'
+  | 'TENANT_PLAN_SET'
   | 'INVOICING_SETUP_CHANGED'
   | 'CERTIFICATE_UPLOADED'
   | 'INVOICING_ENVIRONMENT_SET'
@@ -72,6 +76,10 @@ export const ACTION_LABELS: Record<AdminAction, string> = {
   FEATURE_SET: 'Switched a feature',
   PILOT_SET: 'Set a pilot',
   INVITATION_RESENT: 'Sent an invitation again',
+  PLAN_CREATED: 'Created a plan',
+  PLAN_CHANGED: 'Changed a plan',
+  PLAN_SALE_SET: 'Put a plan on or off sale',
+  TENANT_PLAN_SET: 'Changed a business’s plan',
   INVOICING_SETUP_CHANGED: 'Changed the invoicing setup',
   CERTIFICATE_UPLOADED: 'Uploaded a signing certificate',
   INVOICING_ENVIRONMENT_SET: 'Switched tests or production',
