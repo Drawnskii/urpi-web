@@ -9,14 +9,14 @@ export function OnboardingPage() {
 
   // A full reload: the new business starts with an empty cache and its own live stream
   function handleAdded() {
-    window.location.assign('/whatsapp')
+    window.location.assign('/dashboard') // its checklist says what comes next
   }
 
   return (
     <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 p-6">
       <div className="flex flex-col gap-2">
         <h1>Let's set up your business</h1>
-        <p className="text-muted-foreground">You'll connect your WhatsApp number next.</p>
+        <p className="text-muted-foreground">A short checklist takes you from here to an agent that answers.</p>
       </div>
       <AddTenantForm onAdded={handleAdded} />
       {tenants.length > 0 && (

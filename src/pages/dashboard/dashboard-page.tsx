@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 
+import { OnboardingChecklist } from '@/features/onboarding'
 import { StatsDashboard } from '@/features/stats'
 import { canOpen, useCurrentTenant } from '@/features/tenants'
 import { PaymentMethodCard } from '@/features/whatsapp-connection'
@@ -42,6 +43,7 @@ export function DashboardPage() {
         <h1 className="text-display">Welcome to Urpi</h1>
         <p className="text-body-lg text-muted-foreground">Your clients' WhatsApp conversations, in one place.</p>
       </header>
+      <OnboardingChecklist />
       <PaymentMethodCard />
       <StatsDashboard />
       <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
