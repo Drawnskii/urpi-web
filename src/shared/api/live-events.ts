@@ -37,7 +37,7 @@ export function connectLiveEvents(options: {
   onFirstReady?: () => void
   onEnded?: () => void
 }) {
-  const source = new EventSource(streamUrl(options.path))
+  const source = new EventSource(streamUrl(options.path), { withCredentials: true })
   let hasSeenReady = false
   let reconnectingNotice: ReturnType<typeof setTimeout> | undefined
   setStatus('connecting')

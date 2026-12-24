@@ -58,6 +58,7 @@ describe('http', () => {
 
     const init = fetchMock.mock.calls[0][1] as RequestInit
     expect(init.headers).toMatchObject({ 'X-Tenant-ID': 'tenant-1' })
+    expect(init.credentials).toBe('include') // the API may be on another host than the app
     expect(init).not.toHaveProperty('skipUnauthorizedHandler')
   })
 

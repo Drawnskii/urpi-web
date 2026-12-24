@@ -54,6 +54,8 @@ export async function http<T>(
   const isForm = body instanceof FormData
   const response = await fetch(buildUrl(path, params), {
     ...init,
+    // In production the API is on another host (api.urpi.app): the session cookie goes there too
+    credentials: 'include',
     headers: {
       Accept: 'application/json',
       ...(body === undefined || isForm ? {} : { 'Content-Type': 'application/json' }),
