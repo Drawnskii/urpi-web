@@ -39,6 +39,7 @@ export type AdminAction =
   | 'ANNOUNCEMENT_PUBLISHED'
   | 'ANNOUNCEMENT_ENDED'
   | 'FEATURE_SET'
+  | 'PILOT_SET'
   | 'INVOICING_SETUP_CHANGED'
   | 'CERTIFICATE_UPLOADED'
   | 'INVOICING_ENVIRONMENT_SET'
@@ -68,6 +69,7 @@ export const ACTION_LABELS: Record<AdminAction, string> = {
   ANNOUNCEMENT_PUBLISHED: 'Published a notice',
   ANNOUNCEMENT_ENDED: 'Took a notice down',
   FEATURE_SET: 'Switched a feature',
+  PILOT_SET: 'Set a pilot',
   INVOICING_SETUP_CHANGED: 'Changed the invoicing setup',
   CERTIFICATE_UPLOADED: 'Uploaded a signing certificate',
   INVOICING_ENVIRONMENT_SET: 'Switched tests or production',

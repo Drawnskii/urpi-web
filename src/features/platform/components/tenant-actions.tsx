@@ -1,14 +1,16 @@
 import { useState, type ReactNode } from 'react'
 
+import { DatePicker } from '@/shared/components/date-picker'
 import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
 import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from '@/shared/components/ui/alert-dialog'
 import { Button } from '@/shared/components/ui/button'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { toLocalDay } from '@/shared/lib'
 
 import { useTenantAction } from '../api/platform-mutations'
 import { FEATURE_LABELS } from '../model/config'
-import { SUSPENSION_REASON_MAX_LENGTH, type TenantAction, type TenantPage } from '../model/tenants'
+import { pilotUntil, SUSPENSION_REASON_MAX_LENGTH, type TenantAction, type TenantPage } from '../model/tenants'
 
 interface ActionButtonProps {
   tenantId: string
@@ -92,6 +94,30 @@ function SuspendButton({ tenantId, name }: { tenantId: string; name: string }) {
   )
 }
 
+// Gives a pilot or moves its end (D-12). Not offered while the business pays
+function PilotButton({ tenant }: { tenant: TenantPage }) {
+  const [day, setDay] = useState('')
+  const running = tenant.subscription?.status === 'PILOT'
+  const label = running ? 'Move pilot end' : 'Give a pilot'
+  // A past day ends a running pilot; given to a business without a plan, it would leave it read-only at once
+  const [today] = useState(() => toLocalDay(new Date().toISOString()))
+
+  return (
+    <ActionButton
+      tenantId={tenant.tenant_id}
+      label={label}
+      title={`${label}: ${tenant.name}`}
+      description={`Free until the end of the day you pick.${running ? ' A day already past ends the pilot now.' : ''}`}
+      action={() => (day ? { kind: 'pilot', until: pilotUntil(day) } : 'Pick a day.')}
+      onClose={() => setDay('')}
+    >
+      <FormField id="pilot-until" label="Free until">
+        <DatePicker id="pilot-until" value={day} onChange={setDay} min={running ? undefined : today} />
+      </FormField>
+    </ActionButton>
+  )
+}
+
 // Template sending: the other two of on, off and following Meta
 const TEMPLATE_CHOICES = [
   { enabled: true, label: 'Force templates on', text: 'Templates send even if Meta shows no payment method.' },
@@ -112,6 +138,11 @@ export function TenantActions({ tenant }: { tenant: TenantPage }) {
           <SuspendButton tenantId={tenantId} name={name} />
         )}
       </li>
+      {tenant.subscription?.status !== 'ACTIVE' && (
+        <li>
+          <PilotButton tenant={tenant} />
+        </li>
+      )}
       {tenant.agent_mode !== 'OFF' && (
         <li>
           <ActionButton tenantId={tenantId} label="Turn agent off" title={`Turn off ${name}'s agent?`} description="Urpi stops answering its chats. The owner can turn it on again." action={() => ({ kind: 'agent-off' })} />

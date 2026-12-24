@@ -1,8 +1,10 @@
 // The businesses as Urpi's staff see them (GET /admin/tenants). Money is a decimal string of US dollars; the
 // month is UTC's, the same on the list and on a business's page
+import { PLAN_STATUS_LABELS, type Entitlements } from '@/features/billing'
 import type { UsagePurpose } from '@/features/stats'
 import type { SupportSession } from '@/features/support'
 import { BUSINESS_TYPES, type BusinessModule, type BusinessType } from '@/features/tenants'
+import { formatShortDate } from '@/shared/lib'
 
 export type ConnectionStatus = 'CONNECTING' | 'ACTIVE' | 'DISCONNECTED'
 
@@ -29,6 +31,7 @@ export interface TenantRow {
   ai_cost_usd: string
   last_activity_at: string | null
   failed_sends: number // the last 7 days
+  subscription: Entitlements | null // null: no plan yet; a pilot starts one
 }
 
 // Mirrors TenantPageOut
@@ -64,8 +67,21 @@ export type TenantAction =
   | { kind: 'retry-connection' }
   | { kind: 'agent-off' }
   | { kind: 'feature'; flag: string; enabled: boolean | null } // null: follow the default again
+  | { kind: 'pilot'; until: string }
 
 export const SUSPENSION_REASON_MAX_LENGTH = 500
+
+// A pilot runs to the end of the day picked, by the clock of whoever picks it (Urpi's staff, in Ecuador)
+export const pilotUntil = (day: string) => new Date(`${day}T23:59:59`).toISOString()
+
+// Where the business stands with its plan, and until when it is covered
+export function planLine(subscription: Entitlements | null, now = new Date()) {
+  if (!subscription?.status) return 'No plan'
+  const { status, covered_until } = subscription
+  if (!covered_until) return PLAN_STATUS_LABELS[status]
+  const verb = new Date(covered_until) > now ? 'ends' : 'ended'
+  return `${PLAN_STATUS_LABELS[status]} · ${verb} ${formatShortDate(covered_until, now)}`
+}
 
 export const TYPE_LABELS = Object.fromEntries(BUSINESS_TYPES.map(({ value, label }) => [value, label])) as Record<BusinessType, string>
 

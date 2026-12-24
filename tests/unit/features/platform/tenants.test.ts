@@ -1,7 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
+import type { Entitlements } from '@/features/billing'
 import { adminRoute } from '@/features/platform/model/location'
-import { filtersToSearch, filterTenants, healthFlags, parseFilters, type TenantRow } from '@/features/platform/model/tenants'
+import {
+  filtersToSearch,
+  filterTenants,
+  healthFlags,
+  parseFilters,
+  pilotUntil,
+  planLine,
+  type TenantRow,
+} from '@/features/platform/model/tenants'
+import { formatShortDate } from '@/shared/lib'
 
 const SHOP: TenantRow = {
   tenant_id: 't1',
@@ -22,6 +32,7 @@ const SHOP: TenantRow = {
   ai_cost_usd: '0',
   last_activity_at: null,
   failed_sends: 0,
+  subscription: null,
 }
 const SALON: TenantRow = { ...SHOP, tenant_id: 't2', name: 'Salón Sol', business_type: 'APPOINTMENTS', connection: null }
 
@@ -44,6 +55,21 @@ describe('healthFlags', () => {
       'Connection stuck',
       '3 failed sends',
     ])
+  })
+})
+
+describe('a business’s plan', () => {
+  const now = new Date(2026, 11, 24)
+  const pilot = { status: 'PILOT', covered_until: new Date(2026, 11, 31, 12).toISOString() } as Entitlements
+
+  it('says where it stands and until when it is covered', () => {
+    expect(planLine(null, now)).toBe('No plan')
+    expect(planLine(pilot, now)).toBe(`Pilot · ends ${formatShortDate(pilot.covered_until!, now)}`)
+    expect(planLine({ ...pilot, status: 'READ_ONLY' }, new Date(2027, 0, 15))).toMatch(/^Read-only · ended .*2026/)
+  })
+
+  it('gives a pilot until the end of the day picked, where whoever picks it is', () => {
+    expect(new Date(pilotUntil('2026-12-31'))).toEqual(new Date(2026, 11, 31, 23, 59, 59))
   })
 })
 

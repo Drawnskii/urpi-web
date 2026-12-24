@@ -10,15 +10,7 @@ import { formatMoney, formatShortDate } from '@/shared/lib'
 
 import { useSetRenewal, useStartCheckout } from '../api/billing-mutations'
 import { billingQueries } from '../api/billing-queries'
-import { isReadOnly, periodNote, type Entitlements } from '../model/entitlements'
-
-const STATUS_LABELS = {
-  PILOT: 'Pilot',
-  ACTIVE: 'Active',
-  PAST_DUE: 'Payment due',
-  READ_ONLY: 'Read-only',
-  CANCELED: 'Cancelled',
-} satisfies Record<NonNullable<Entitlements['status']>, string>
+import { isReadOnly, periodNote, PLAN_STATUS_LABELS, type Entitlements } from '../model/entitlements'
 
 // The plan and what it costs, drawn like the public pages' offer: the price, what it includes and one call to
 // action. Paying and cancelling never lock: they are how a read-only account comes back
@@ -43,7 +35,7 @@ export function PlanCard() {
     <section aria-label="Your plan" className="flex w-full flex-col items-start gap-4 rounded-xl border bg-card p-6">
       <div className="flex w-full flex-wrap items-center justify-between gap-2">
         <h2 className="text-h1">{plan.name}</h2>
-        {status && <Badge variant={isOverdue(entitlements) ? 'destructive' : 'secondary'}>{STATUS_LABELS[status]}</Badge>}
+        {status && <Badge variant={isOverdue(entitlements) ? 'destructive' : 'secondary'}>{PLAN_STATUS_LABELS[status]}</Badge>}
       </div>
       <p>
         <span className="font-heading text-h1">{formatMoney(plan.price, plan.currency)}</span>{' '}

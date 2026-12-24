@@ -5,6 +5,14 @@ import { formatShortDate } from '@/shared/lib'
 
 type SubscriptionStatus = 'PILOT' | 'ACTIVE' | 'PAST_DUE' | 'READ_ONLY' | 'CANCELED'
 
+export const PLAN_STATUS_LABELS: Record<SubscriptionStatus, string> = {
+  PILOT: 'Pilot',
+  ACTIVE: 'Active',
+  PAST_DUE: 'Payment due',
+  READ_ONLY: 'Read-only',
+  CANCELED: 'Cancelled',
+}
+
 interface Plan {
   code: string
   name: string

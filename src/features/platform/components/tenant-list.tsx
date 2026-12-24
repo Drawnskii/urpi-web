@@ -17,6 +17,7 @@ import {
   filterTenants,
   healthFlags,
   parseFilters,
+  planLine,
   type TenantFilters,
 } from '../model/tenants'
 import { AdminLink } from './admin-link'
@@ -62,6 +63,7 @@ export function TenantList() {
             <TableHeader>
               <TableRow>
                 <TableHead>Business</TableHead>
+                <TableHead>Plan</TableHead>
                 <TableHead>WhatsApp</TableHead>
                 <TableHead className="text-right">Agent messages</TableHead>
                 <TableHead className="text-right">AI cost</TableHead>
@@ -78,6 +80,7 @@ export function TenantList() {
                     </AdminLink>
                     <span className="block text-body-sm text-muted-foreground">{TYPE_LABELS[tenant.business_type]}</span>
                   </TableCell>
+                  <TableCell>{planLine(tenant.subscription)}</TableCell>
                   <TableCell>{CONNECTION_LABELS[tenant.connection?.status ?? 'NONE']}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatCount(tenant.agent_messages)}</TableCell>
                   <TableCell className="text-right tabular-nums">{formatCost(tenant.ai_cost_usd)}</TableCell>

@@ -5,11 +5,11 @@ import { PURPOSE_LABELS } from '@/features/stats'
 import { BUSINESS_MODULES, BUSINESS_TYPES } from '@/features/tenants'
 import { Badge } from '@/shared/components/ui/badge'
 import { Skeleton } from '@/shared/components/ui/skeleton'
-import { formatCost, formatCount, formatDateTime } from '@/shared/lib'
+import { formatCost, formatCount, formatDateTime, formatShortDate } from '@/shared/lib'
 
 import { platformQueries } from '../api/platform-queries'
 import { FEATURE_LABELS } from '../model/config'
-import { AGENT_MODE_LABELS, CONNECTION_LABELS, healthFlags, type TenantPage as Tenant } from '../model/tenants'
+import { AGENT_MODE_LABELS, CONNECTION_LABELS, healthFlags, planLine, type TenantPage as Tenant } from '../model/tenants'
 import { AdminLink } from './admin-link'
 import { SupportPanel } from './support-panel'
 import { TenantActions } from './tenant-actions'
@@ -37,7 +37,7 @@ export function TenantPage({ tenantId }: { tenantId: string }) {
 }
 
 function Details({ tenant }: { tenant: Tenant }) {
-  const { connection } = tenant
+  const { connection, subscription } = tenant
   const type = BUSINESS_TYPES.find(({ value }) => value === tenant.business_type)?.label
   const modules = BUSINESS_MODULES.filter(({ value }) => tenant.modules.includes(value)).map(({ label }) => label)
 
@@ -64,6 +64,16 @@ function Details({ tenant }: { tenant: Tenant }) {
               Created: formatDateTime(tenant.created_at),
               'Last activity': tenant.last_activity_at ? formatDateTime(tenant.last_activity_at) : '—',
               Agent: AGENT_MODE_LABELS[tenant.agent_mode],
+            }}
+          />
+        </Section>
+        <Section title="Plan">
+          <Facts
+            facts={{
+              Status: planLine(subscription),
+              Plan: subscription?.plan?.name ?? '—',
+              'Pilot until': subscription?.pilot_until ? formatShortDate(subscription.pilot_until) : '—',
+              'Paid until': subscription?.current_period_end ? formatShortDate(subscription.current_period_end) : '—',
             }}
           />
         </Section>
