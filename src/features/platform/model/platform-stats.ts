@@ -77,7 +77,20 @@ export interface Operations {
   ai_cost_per_day: { day: string; amount: string }[]
   ai: AIOperation[]
   queues: QueueState[]
+  workers: WorkerState[]
+  webhook_errors: { provider: WebhookProvider; kind: WebhookErrorKind; count: number }[] // the most frequent first
 }
+
+// Mirrors WorkerOut: one per background process, right now
+export interface WorkerState {
+  name: string
+  seconds_since_beat: number | null // null: it never said it runs
+  stopped: boolean
+}
+
+export type WebhookProvider = 'META' | 'PAYPHONE'
+
+export type WebhookErrorKind = 'SIGNATURE' | 'MALFORMED' | 'FAILED'
 
 export interface AIOperation {
   operation: string
@@ -98,6 +111,28 @@ export const QUEUE_LABELS: Record<QueueName, { label: string; help: string }> = 
   KNOWLEDGE: { label: 'Knowledge', help: 'Documents and texts owners gave, waiting to be read.' },
   NOTICES: { label: 'Notices', help: 'Events waiting to be told to the businesses’ members.' },
   ALERTS: { label: 'WhatsApp alerts', help: 'Alerts due to go to members’ WhatsApp, as nobody reacted.' },
+}
+
+// By its module in the API's app/workers; one not named here shows that name
+export const WORKER_LABELS: Record<string, string> = {
+  send_pending_messages: 'Sending',
+  answer_chat_turns: 'Agent turns',
+  process_knowledge: 'Knowledge',
+  download_incoming_media: 'Files',
+  notify_members: 'Notices',
+  sync_message_templates: 'Templates',
+  check_payment_methods: 'Payment methods',
+  renew_subscriptions: 'Renewals',
+  issue_invoices: 'Invoices',
+  monitor: 'Monitor',
+}
+
+export const WEBHOOK_LABELS: Record<WebhookProvider, string> = { META: 'WhatsApp (Meta)', PAYPHONE: 'Payphone' }
+
+export const WEBHOOK_ERROR_LABELS: Record<WebhookErrorKind, string> = {
+  SIGNATURE: 'Bad signature',
+  MALFORMED: 'Unreadable',
+  FAILED: 'Answered with an error',
 }
 
 export const AI_OPERATION_LABELS: Record<string, string> = {

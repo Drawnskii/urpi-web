@@ -14,9 +14,13 @@ import {
   formatLatency,
   PLATFORM_DEFINITIONS,
   QUEUE_LABELS,
+  WEBHOOK_ERROR_LABELS,
+  WEBHOOK_LABELS,
+  WORKER_LABELS,
   type Operations,
   type PlatformRange,
   type QueueState,
+  type WorkerState,
 } from '../model/platform-stats'
 
 // What each worker has waiting right now: a queue past its limit is marked, and said above the rest
@@ -54,6 +58,60 @@ function Queues({ queues }: { queues: QueueState[] }) {
           </li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+// The background processes, each saying every half a minute that it runs: a silent one is named
+function Workers({ workers }: { workers: WorkerState[] }) {
+  const stopped = workers.filter((worker) => worker.stopped)
+
+  return (
+    <section aria-labelledby="workers-title" className="flex flex-col gap-2">
+      <h3 id="workers-title" className="text-h4">
+        Workers
+      </h3>
+      {stopped.length > 0 ? (
+        <p role="alert" className="text-body-sm text-destructive">
+          Stopped: {stopped.map(({ name }) => WORKER_LABELS[name] ?? name).join(', ')}.
+        </p>
+      ) : (
+        <p className="text-muted-foreground">All {workers.length} are running.</p>
+      )}
+    </section>
+  )
+}
+
+function WebhookErrors({ errors }: { errors: Operations['webhook_errors'] }) {
+  return (
+    <section aria-labelledby="webhooks-title" className="flex flex-col gap-2">
+      <h3 id="webhooks-title" className="text-h4">
+        Webhook errors
+      </h3>
+      {errors.length === 0 ? (
+        <p className="text-muted-foreground">No webhook failed in these days.</p>
+      ) : (
+        <div className="overflow-hidden rounded-lg border">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>From</TableHead>
+                <TableHead>What happened</TableHead>
+                <TableHead className="text-right">Times</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {errors.map(({ provider, kind, count }) => (
+                <TableRow key={`${provider}-${kind}`}>
+                  <TableCell>{WEBHOOK_LABELS[provider]}</TableCell>
+                  <TableCell>{WEBHOOK_ERROR_LABELS[kind]}</TableCell>
+                  <TableCell className="text-right tabular-nums">{formatCount(count)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
     </section>
   )
 }
@@ -154,6 +212,7 @@ export function OperationNumbers({ range }: { range: PlatformRange }) {
   return (
     <div className="flex flex-col gap-4">
       <Queues queues={operations.queues} />
+      <Workers workers={operations.workers} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="Conversations" help={PLATFORM_DEFINITIONS.conversations} value={formatCount(operations.conversations)} />
         <StatCard label="Answered by the agent" help={PLATFORM_DEFINITIONS.repliedByAgent} value={formatPercent(operations.replied_by_agent)} />
@@ -181,9 +240,8 @@ export function OperationNumbers({ range }: { range: PlatformRange }) {
       />
       <AICalls operations={operations} />
       <Failures operations={operations} />
-      <p className="text-body-sm text-muted-foreground">
-        Days are UTC’s. Webhook errors and a worker’s own heartbeat aren’t stored yet: a late queue is how a stopped worker shows.
-      </p>
+      <WebhookErrors errors={operations.webhook_errors} />
+      <p className="text-body-sm text-muted-foreground">Days are UTC’s.</p>
     </div>
   )
 }
