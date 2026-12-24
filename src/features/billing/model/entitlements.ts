@@ -25,6 +25,7 @@ export interface Plan {
   seats: number
   modules: BusinessModule[]
   requires_meta_card: boolean // read-only while Meta shows no payment method
+  featured: boolean // shown as the most popular
 }
 
 // Why nobody in the business can save anything

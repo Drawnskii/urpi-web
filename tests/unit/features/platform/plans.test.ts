@@ -13,6 +13,7 @@ const CRM: AdminPlan = {
   seats: 10,
   modules: ['ORDERS', 'CRM'],
   requires_meta_card: true,
+  featured: true,
   ai_budget_usd: '20.00',
   on_sale: true,
   businesses: 2,
@@ -23,7 +24,7 @@ describe('the plan form', () => {
     const fields = planFields(planDraft(CRM))
 
     expect(CRM).toMatchObject(fields as object)
-    expect(Object.keys(fields)).toHaveLength(9)
+    expect(Object.keys(fields)).toHaveLength(10)
   })
 
   it('takes a comma as the decimal point', () => {
@@ -41,8 +42,8 @@ describe('the plan form', () => {
     expect(planFields({ ...planDraft(CRM), ...wrong })).toEqual(expect.any(String))
   })
 
-  it('copies a plan off sale and without its code', () => {
-    expect(copyDraft(CRM)).toMatchObject({ code: '', on_sale: false, name: 'Urpi CRM' })
+  it('copies a plan off sale, not featured and without its code', () => {
+    expect(copyDraft(CRM)).toMatchObject({ code: '', featured: false, on_sale: false, name: 'Urpi CRM' })
   })
 
   it('takes a code of small letters, numbers and dashes', () => {

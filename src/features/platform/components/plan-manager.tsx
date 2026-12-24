@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { BUSINESS_MODULES, type BusinessModule } from '@/features/tenants'
 import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
+import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Checkbox } from '@/shared/components/ui/checkbox'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
@@ -66,7 +67,10 @@ export function PlanManager() {
             {plans.map((plan) => (
               <TableRow key={plan.code}>
                 <TableCell>
-                  <span className="font-medium">{plan.name}</span>
+                  <span className="flex items-center gap-2 font-medium">
+                    {plan.name}
+                    {plan.featured && <Badge variant="secondary">Most popular</Badge>}
+                  </span>
                   <span className="block font-mono text-body-sm text-muted-foreground">{plan.code}</span>
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{formatMoney(plan.price, plan.currency)}</TableCell>
@@ -229,6 +233,12 @@ function PlanForm({ editing: { plan, draft: initial }, onDuplicate, onClose }: P
         label="Needs a payment method at Meta"
         checked={draft.requires_meta_card}
         onChange={(requires_meta_card) => set({ requires_meta_card })}
+      />
+      <Choice
+        id="plan-featured"
+        label="Shown as the most popular"
+        checked={draft.featured}
+        onChange={(featured) => set({ featured })}
       />
       <Choice id="plan-on-sale" label="On sale" checked={draft.on_sale} onChange={(on_sale) => set({ on_sale })} />
     </DialogView>

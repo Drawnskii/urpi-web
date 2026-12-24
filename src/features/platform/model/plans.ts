@@ -20,6 +20,7 @@ export type PlanFields = Pick<
   | 'modules'
   | 'ai_budget_usd'
   | 'requires_meta_card'
+  | 'featured'
   | 'on_sale'
 >
 
@@ -34,6 +35,7 @@ export interface PlanDraft {
   ai_budget_usd: string
   modules: BusinessModule[]
   requires_meta_card: boolean
+  featured: boolean
   on_sale: boolean
 }
 
@@ -47,19 +49,37 @@ const EMPTY_DRAFT: PlanDraft = {
   ai_budget_usd: '',
   modules: [],
   requires_meta_card: false,
+  featured: false,
   on_sale: false,
 }
 
 export function planDraft(plan?: AdminPlan): PlanDraft {
   if (!plan) return EMPTY_DRAFT
-  const { code, name, price, setup_price, modules, ai_budget_usd, requires_meta_card, on_sale } = plan
+  const { code, name, price, setup_price, modules, ai_budget_usd, requires_meta_card, featured, on_sale } = plan
   const messages_per_month = String(plan.messages_per_month)
   const seats = String(plan.seats)
-  return { code, name, price, setup_price, messages_per_month, seats, ai_budget_usd, modules, requires_meta_card, on_sale }
+  return {
+    code,
+    name,
+    price,
+    setup_price,
+    messages_per_month,
+    seats,
+    ai_budget_usd,
+    modules,
+    requires_meta_card,
+    featured,
+    on_sale,
+  }
 }
 
-// A copy starts off sale, with a code of its own to be given
-export const copyDraft = (plan: AdminPlan): PlanDraft => ({ ...planDraft(plan), code: '', on_sale: false })
+// A copy starts off sale and not featured, with a code of its own to be given
+export const copyDraft = (plan: AdminPlan): PlanDraft => ({
+  ...planDraft(plan),
+  code: '',
+  featured: false,
+  on_sale: false,
+})
 
 const PLAN_CODE = /^[a-z0-9][a-z0-9-]{0,39}$/
 const isCount = (value: string) => /^\d{1,7}$/.test(value) && Number(value) > 0
@@ -82,6 +102,7 @@ export function planFields(draft: PlanDraft): PlanFields | string {
     modules: draft.modules,
     ai_budget_usd,
     requires_meta_card: draft.requires_meta_card,
+    featured: draft.featured,
     on_sale: draft.on_sale,
   }
 }

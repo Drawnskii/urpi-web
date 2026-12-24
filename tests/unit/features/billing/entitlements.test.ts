@@ -41,6 +41,7 @@ const plan = (code: string, price: string): Plan => ({
   seats: 5,
   modules: [],
   requires_meta_card: false,
+  featured: false,
 })
 
 describe('the plans to choose from', () => {
