@@ -6,11 +6,11 @@ import { canOpen, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Checkbox } from '@/shared/components/ui/checkbox'
 import { Label } from '@/shared/components/ui/label'
-import { formatTime } from '@/shared/lib'
+import { formatTime, whatsappLink } from '@/shared/lib'
 
 import { useRequestAlertCode, useStopAlerts } from '../api/notification-mutations'
 import { notificationKeys, notificationQueries } from '../api/notification-queries'
-import { alertCosts, codeLink, usd, type AlertNumber } from '../model/whatsapp-alerts'
+import { alertCosts, usd, type AlertNumber } from '../model/whatsapp-alerts'
 
 // The member's own WhatsApp number for alerts: confirming it by sending a code from it to the
 // business number, or stopping; and what the alerts cost the business
@@ -118,7 +118,7 @@ function PendingCode({ code, business, expiresAt }: { code: string; business: st
       </p>
       <p className="font-mono text-title select-all">{code}</p>
       <Button asChild>
-        <a href={codeLink(business, code)} target="_blank" rel="noreferrer">
+        <a href={whatsappLink(business, code)} target="_blank" rel="noreferrer">
           Open WhatsApp
         </a>
       </Button>

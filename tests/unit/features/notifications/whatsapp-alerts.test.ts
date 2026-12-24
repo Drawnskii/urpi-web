@@ -5,7 +5,6 @@ import {
   alertCosts,
   blockNotes,
   choiceState,
-  codeLink,
   type ChannelBlock,
 } from '@/features/notifications/model/whatsapp-alerts'
 
@@ -49,12 +48,6 @@ describe('blockNotes', () => {
     const events = [event(true, 'NO_NUMBER'), event(false, 'NOT_SUPPORTED'), event(true, 'NO_NUMBER'), event(true)]
 
     expect(blockNotes(events)).toEqual(['NO_NUMBER', 'NOT_SUPPORTED'])
-  })
-})
-
-describe('codeLink', () => {
-  it('opens a chat with the business, the code written', () => {
-    expect(codeLink('+593 99 111-1111', 'URPI-123456')).toBe('https://wa.me/593991111111?text=URPI-123456')
   })
 })
 

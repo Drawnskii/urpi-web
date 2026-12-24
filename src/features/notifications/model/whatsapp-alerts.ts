@@ -75,11 +75,6 @@ export function blockNotes(events: EventSetting[]) {
   return (Object.keys(BLOCK_NOTES) as ChannelBlock[]).filter((block) => blocks.has(block))
 }
 
-// Opens WhatsApp on the member's device with the code ready to send to the business
-export function codeLink(businessPhoneNumber: string, code: string) {
-  return `https://wa.me/${businessPhoneNumber.replace(/\D/g, '')}?text=${encodeURIComponent(code)}`
-}
-
 // What a busy month might bring, until there's a real one
 const GUESSED_ALERTS_PER_PERSON = 150
 
