@@ -95,7 +95,7 @@ function CaseStudy({ result, isCopy }: CaseStudyProps) {
           variant="link"
           size="lg"
           tabIndex={isCopy ? -1 : undefined}
-          className="mt-4 self-end px-0 text-secondary has-data-[icon=inline-end]:pr-0"
+          className="relative mt-4 self-end px-0 text-secondary has-data-[icon=inline-end]:pr-0"
         >
           Case study
           <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />

@@ -35,7 +35,7 @@ export function UseCasesSection({ headline, cases, contactPhone }: UseCasesSecti
             <UseCaseArt id={useCase.id} />
             <p className="mb-6 font-heading text-h2">{useCase.outcome}</p>
             <WhatsAppButton
-              className="mt-auto"
+              className="relative mt-auto"
               tabIndex={isCopy ? -1 : undefined}
               phone={contactPhone}
               message={useCase.message}

@@ -5,6 +5,7 @@ import {
   useState,
   type CSSProperties,
   type FocusEvent,
+  type MouseEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react'
@@ -24,13 +25,14 @@ interface CardCarouselProps<Item extends { id: string }> {
   items: Item[]
   /** A card's look; where it stands is the carousel's */
   cardClassName: string
-  /** What goes in a card. A copy is clickable, but its buttons belong out of the tab order */
+  /** What goes in a card. Its buttons and links are `relative`, over the one that covers the card; a copy's belong
+      out of the tab order */
   children: (item: Item, isCopy: boolean) => ReactNode
 }
 
 /** Cards in a row that glides by on its own and has no end, their neighbors peeking in from the sides.
-    Hovering, holding a finger on it, focusing it or having a card's dialog open stops the wait for the next
-    one, and a swipe moves it by hand. With reduced motion it is a still grid */
+    Holding a finger on it, focusing it or having a card's dialog open stops the wait for the next one. Pressing
+    a card brings it to the middle, and a swipe moves the row by hand. With reduced motion it is a still grid */
 export function CardCarousel<Item extends { id: string }>({ items, cardClassName, children }: CardCarouselProps<Item>) {
   // start: the item in the first place. move: how far the last glide went, backwards if negative
   const [{ start, move }, setSlide] = useState({ start: 0, move: 1 })
@@ -67,6 +69,12 @@ export function CardCarousel<Item extends { id: string }>({ items, cardClassName
   function handleFocus(event: FocusEvent) {
     const card = event.target.closest('li')
     if (card && event.target.matches(':focus-visible')) show(card.id)
+  }
+
+  function handlePress({ currentTarget: card }: MouseEvent<HTMLButtonElement>, place: number) {
+    const rowWidth = card.closest('ul')?.offsetWidth ?? 0
+    const middle = Math.floor(rowWidth / card.offsetWidth / 2)
+    if (place !== middle) glide(place - middle)
   }
 
   function handlePointerDown(event: PointerEvent) {
@@ -114,6 +122,14 @@ export function CardCarousel<Item extends { id: string }>({ items, cardClassName
                 isCopy && 'motion-reduce:hidden',
               )}
             >
+              {/* For the pointer alone: the keyboard brings a card by its buttons */}
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-hidden="true"
+                onClick={(event) => handlePress(event, place)}
+                className="absolute inset-0 motion-reduce:hidden"
+              />
               {children(item, isCopy)}
             </li>
           )

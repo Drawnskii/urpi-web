@@ -15,8 +15,8 @@ interface TestimonialsSectionProps {
   testimonials: Testimonial[]
 }
 
-/** Testimonials that glide by on their own. Hovering, holding a finger on them or focusing them stops the
-    wait for the next one; pressing a side card brings it to the center */
+/** Testimonials that glide by on their own. Holding a finger on them or focusing them stops the wait for the
+    next one; pressing a side card brings it to the center */
 export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) {
   // Counts up without end; a position is an index into the endless row of repeated testimonials
   const [center, setCenter] = useState(0)
