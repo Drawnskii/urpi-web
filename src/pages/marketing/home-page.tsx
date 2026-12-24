@@ -13,9 +13,13 @@ import {
   ObjectionsVideoSection,
   TESTIMONIALS,
   TestimonialsSection,
+  USE_CASES,
+  UseCasesSection,
 } from '@/features/marketing'
 import { WhatsAppIcon } from '@/shared/components/icons/whatsapp-icon'
 import { Button } from '@/shared/components/ui/button'
+
+const CONTACT_PHONE = '+593 96 798 7972'
 
 export function HomePage() {
   return (
@@ -69,12 +73,16 @@ export function HomePage() {
         objections={OBJECTIONS}
         videoUrl="/videos/urpi-60s-answers.mp4"
         connectHref={APP_LOGIN_URL}
-        contactPhone="+593 96 798 7972"
+        contactPhone={CONTACT_PHONE}
       />
 
       <TestimonialsSection testimonials={TESTIMONIALS} />
 
-      {/* TODO: Section 5 - Services, Features, Or Benefits (Carrousel or list of features of URPI at a glance each use case must have its page where more detailed explanations are given. A CTA to Contact for more info ) */}
+      <UseCasesSection
+        headline="Chats That End in Bookings, Orders and Enrollments"
+        cases={USE_CASES}
+        contactPhone={CONTACT_PHONE}
+      />
 
       {/* TODO: Section 6 - Show the results (A list or Carrousel of Brands that I have worked with and the positive results / stats achieved, a study case button if more info can be shown) */}
 

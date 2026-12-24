@@ -4,7 +4,7 @@ import { WhatsAppIcon } from '@/shared/components/icons/whatsapp-icon'
 import { Button } from '@/shared/components/ui/button'
 import { whatsappLink } from '@/shared/lib'
 
-interface WhatsAppButtonProps extends Pick<ComponentProps<typeof Button>, 'className' | 'variant'> {
+interface WhatsAppButtonProps extends Pick<ComponentProps<typeof Button>, 'className' | 'variant' | 'tabIndex'> {
   /** The number to write to, written any way */
   phone: string
   /** Ready to send when the chat opens */
