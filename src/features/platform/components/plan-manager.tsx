@@ -198,7 +198,7 @@ function PlanForm({ editing: { plan, draft: initial }, onDuplicate, onClose }: P
       <FormField id="plan-name" label="Name">
         <Input id="plan-name" maxLength={100} value={draft.name} onChange={(event) => set({ name: event.target.value })} />
       </FormField>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="field-grid grid-cols-2">
         {NUMBER_FIELDS.map(({ name, label }) => (
           <FormField key={name} id={`plan-${name}`} label={label}>
             <Input

@@ -82,7 +82,7 @@ export function NewClientForm({ onAdded, onCancel, onBack }: NewClientFormProps)
             </p>
           )}
         </div>
-        <div className="grid grid-cols-2 gap-3">
+        <div className="field-grid grid-cols-2">
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="new-client-first-name">First name</Label>
             <Input

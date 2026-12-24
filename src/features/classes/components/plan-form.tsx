@@ -164,7 +164,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
         onChange={setKind}
         className="w-full"
       />
-      <div className="grid grid-cols-2 gap-3">
+      <div className="field-grid grid-cols-2">
         <LabelledSelect
           id={`${id}-period`}
           label="Paid for a"
@@ -186,7 +186,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
           </FormField>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="field-grid grid-cols-2">
         <FormField id={`${id}-price`} label="Price" error={errors.price}>
           <Input
             id={`${id}-price`}

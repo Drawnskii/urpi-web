@@ -84,6 +84,26 @@
   }
 }
 
+/* Fields side by side in a form (each child: label, control and maybe a note): they share the row's lines, so
+   their controls stay level whatever wraps */
+@utility field-grid {
+  display: grid;
+  column-gap: calc(var(--spacing) * 3);
+  row-gap: calc(var(--spacing) * 1.5);
+  margin-bottom: calc(var(--spacing) * -1.5); /* the last row's empty note line */
+  & > div {
+    display: grid;
+    grid-row: span 3;
+    grid-template-rows: subgrid;
+  }
+  & > div > :first-child {
+    align-self: end;
+  }
+  & > div > p {
+    margin-bottom: calc(var(--spacing) * 1.5);
+  }
+}
+
 /* A page with something to print (an order's ticket) prints that alone, black on white whatever the theme */
 @media print {
   body:has(> .print-sheet) > :not(.print-sheet) {

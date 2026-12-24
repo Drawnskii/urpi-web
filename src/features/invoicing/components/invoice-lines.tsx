@@ -45,7 +45,7 @@ export function InvoiceLines({ lines, ivaRate, onChange }: InvoiceLinesProps) {
                 <Trash2Icon aria-hidden="true" />
               </Button>
             </div>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="field-grid grid-cols-3">
               <FormField id={`quantity-${line.key}`} label="Quantity">
                 <Input
                   id={`quantity-${line.key}`}

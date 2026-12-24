@@ -47,7 +47,7 @@ export function DealDetailsFields({ draft, errors, onChange }: DealDetailsFields
           </p>
         )}
       </div>
-      <div className="grid grid-cols-[1fr_6rem] gap-3">
+      <div className="field-grid grid-cols-[1fr_6rem]">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${id}-value`}>Value</Label>
           <Input
@@ -77,7 +77,7 @@ export function DealDetailsFields({ draft, errors, onChange }: DealDetailsFields
         </div>
       </div>
       {errors.currency && <p className="-mt-2 text-body-sm text-destructive">{errors.currency}</p>}
-      <div className="grid grid-cols-2 gap-3 max-sm:grid-cols-1">
+      <div className="field-grid grid-cols-2 max-sm:grid-cols-1">
         <div className="flex flex-col gap-1.5">
           <Label htmlFor={`${id}-owner`}>Owner</Label>
           <Select

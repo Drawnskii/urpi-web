@@ -100,7 +100,7 @@ export function PaymentMethodsDialog({ canManage, onClose }: PaymentMethodsDialo
                   <PlusIcon /> Add a payment method
                 </Button>
               )}
-              <div className="grid gap-3 sm:grid-cols-2">
+              <div className="field-grid sm:grid-cols-2">
                 <FormField id={`${id}-enrollment`} label="Hours to pay to keep seats" hint="Then the seats are released">
                   <Input
                     id={`${id}-enrollment`}

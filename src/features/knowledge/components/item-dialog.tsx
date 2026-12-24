@@ -125,38 +125,40 @@ export function ItemDialog({ type, item, categories, save, isPending, onClose }:
               />
               <FieldError id={`${id}-description-error`} message={errors.description} />
             </div>
-            <div className="grid grid-cols-[1fr_5rem_1fr] gap-3">
-              <div className="flex flex-col gap-1">
-                <Label htmlFor={`${id}-price`}>Price</Label>
-                <Input
-                  id={`${id}-price`}
-                  inputMode="decimal"
-                  placeholder="On request"
-                  value={draft.price}
-                  onChange={(event) => set({ price: event.target.value })}
-                  aria-invalid={Boolean(errors.price)}
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <Label htmlFor={`${id}-currency`}>Currency</Label>
-                <Input
-                  id={`${id}-currency`}
-                  value={draft.currency}
-                  maxLength={3}
-                  onChange={(event) => set({ currency: event.target.value.toUpperCase() })}
-                  aria-invalid={Boolean(errors.currency)}
-                />
-              </div>
-              <div className="flex flex-col gap-1">
-                <Label htmlFor={`${id}-unit`}>Sold by</Label>
-                <Input
-                  id={`${id}-unit`}
-                  placeholder={isService ? 'per hour' : 'per dozen'}
-                  value={draft.unit}
-                  maxLength={ITEM_UNIT_MAX_LENGTH}
-                  onChange={(event) => set({ unit: event.target.value })}
-                  aria-invalid={Boolean(errors.unit)}
-                />
+            <div className="flex flex-col gap-1">
+              <div className="field-grid grid-cols-[1fr_5rem_1fr]">
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor={`${id}-price`}>Price</Label>
+                  <Input
+                    id={`${id}-price`}
+                    inputMode="decimal"
+                    placeholder="On request"
+                    value={draft.price}
+                    onChange={(event) => set({ price: event.target.value })}
+                    aria-invalid={Boolean(errors.price)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor={`${id}-currency`}>Currency</Label>
+                  <Input
+                    id={`${id}-currency`}
+                    value={draft.currency}
+                    maxLength={3}
+                    onChange={(event) => set({ currency: event.target.value.toUpperCase() })}
+                    aria-invalid={Boolean(errors.currency)}
+                  />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <Label htmlFor={`${id}-unit`}>Sold by</Label>
+                  <Input
+                    id={`${id}-unit`}
+                    placeholder={isService ? 'per hour' : 'per dozen'}
+                    value={draft.unit}
+                    maxLength={ITEM_UNIT_MAX_LENGTH}
+                    onChange={(event) => set({ unit: event.target.value })}
+                    aria-invalid={Boolean(errors.unit)}
+                  />
+                </div>
               </div>
               <FieldError id={`${id}-price-error`} message={errors.price ?? errors.currency ?? errors.unit} />
             </div>

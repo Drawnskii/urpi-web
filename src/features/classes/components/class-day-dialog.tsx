@@ -95,7 +95,7 @@ export function ClassDayDialog({ slot, day, change, className, onClose }: ClassD
           />
           {action === 'MOVED' && (
             <>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="field-grid grid-cols-2">
                 <FormField id={`${id}-start`} label="Starts">
                   <TimeSelect id={`${id}-start`} className="w-full" step={15} value={start} onChange={setStart} />
                 </FormField>

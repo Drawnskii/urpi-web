@@ -161,7 +161,7 @@ export function SlotView({ timetable, plans, slot, initial, onClose }: SlotViewP
           className="w-full"
         />
       )}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="field-grid grid-cols-2">
         <FormField id={`${id}-start`} label="Starts" error={errors.start}>
           <TimeSelect id={`${id}-start`} className="w-full" step={15} value={start} onChange={setStart} />
         </FormField>
