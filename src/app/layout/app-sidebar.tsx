@@ -5,6 +5,7 @@ import {
   BookOpenIcon,
   BotIcon,
   CalendarDaysIcon,
+  CreditCardIcon,
   FileTextIcon,
   HandshakeIcon,
   MessageSquareTextIcon,
@@ -61,6 +62,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/saved-replies', label: 'Saved replies', icon: MessageSquareTextIcon },
   { to: '/notifications', label: 'Notifications', icon: BellIcon },
   { to: '/business', label: 'Business', icon: StoreIcon },
+  { to: '/billing', label: 'Billing', icon: CreditCardIcon },
 ]
 
 // Every cached chat and template is the old business's, and the stream is per business: a reload

@@ -1,5 +1,6 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 
+import { billingQueries } from '@/features/billing'
 import { supportKeys } from '@/features/support'
 import { tenantQueries } from '@/features/tenants'
 import { isApiError, queryDefaults } from '@/shared/api'
@@ -10,6 +11,10 @@ import { isApiError, queryDefaults } from '@/shared/api'
 function handleError(error: Error) {
   if (isApiError(error) && (error.code === 'MissingPermissionError' || error.code === 'TenantSuspendedError')) {
     void queryClient.invalidateQueries({ queryKey: tenantQueries.list().queryKey })
+  }
+  // The plan lapsed while the page was open: the app reads where it stands and locks
+  if (isApiError(error) && error.code === 'SubscriptionReadOnlyError') {
+    void queryClient.invalidateQueries({ queryKey: billingQueries.entitlements().queryKey })
   }
   // The support session stopped writing (another tab switched it): the banner and the write lock catch up
   if (isApiError(error) && error.code === 'SupportViewOnlyError') {

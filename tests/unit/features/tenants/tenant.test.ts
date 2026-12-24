@@ -65,6 +65,14 @@ describe('permissions', () => {
     expect(canOpen(null, '/orders')).toBe(false)
   })
 
+  it('opens billing to the owner, never to a support visit', () => {
+    const owner: UserTenant = { ...pizza, permissions: ['MANAGE_BILLING'] }
+
+    expect(['/billing', '/billing/return'].every((path) => canOpen(owner, path))).toBe(true)
+    expect(canOpen(pizza, '/billing')).toBe(false)
+    expect(canOpen({ ...owner, role: 'SUPPORT' }, '/billing')).toBe(false)
+  })
+
   it('opens every other page to any member', () => {
     expect(['/chats', '/chats/c1', '/notifications', '/saved-replies'].every((path) => canOpen(pizza, path))).toBe(true)
   })

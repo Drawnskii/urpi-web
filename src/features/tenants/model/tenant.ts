@@ -12,6 +12,7 @@ export type Permission =
   | 'MANAGE_WHATSAPP'
   | 'MANAGE_TEMPLATES'
   | 'MANAGE_TEAM'
+  | 'MANAGE_BILLING'
 
 // Mirrors UserTenantOut: one of the signed-in user's businesses, for the picker.
 // member_id is informative: the backend takes the member from the session, never from the browser
@@ -56,6 +57,8 @@ export function can(tenant: UserTenant | null, permission: Permission) {
 // The pages only some members open: the sidebar, the route guard and links to them ask canOpen
 const PAGE_PERMISSIONS: Partial<Record<string, Permission>> = {
   '/agent': 'MANAGE_AGENT',
+  '/billing': 'MANAGE_BILLING',
+  '/billing/return': 'MANAGE_BILLING',
   '/business': 'MANAGE_BUSINESS',
   '/templates': 'MANAGE_TEMPLATES',
   '/whatsapp': 'MANAGE_WHATSAPP',
@@ -68,8 +71,8 @@ const PAGE_MODULES: Partial<Record<string, BusinessModule[]>> = {
 }
 
 export function canOpen(tenant: UserTenant | null, path: string) {
-  // A member's own alerts: a support session has none
-  if (path === '/notifications' && isSupport(tenant)) return false
+  // A member's own alerts: a support session has none. Money is the owner's, never staff's
+  if ((path === '/notifications' || path.startsWith('/billing')) && isSupport(tenant)) return false
   const needed = PAGE_PERMISSIONS[path]
   const modules = PAGE_MODULES[path]
   return (!needed || can(tenant, needed)) && (!modules || modules.some((module) => tenant?.modules.includes(module)))
