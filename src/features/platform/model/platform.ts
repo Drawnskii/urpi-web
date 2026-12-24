@@ -39,6 +39,15 @@ export type AdminAction =
   | 'ANNOUNCEMENT_PUBLISHED'
   | 'ANNOUNCEMENT_ENDED'
   | 'FEATURE_SET'
+  | 'INVOICING_SETUP_CHANGED'
+  | 'CERTIFICATE_UPLOADED'
+  | 'INVOICING_ENVIRONMENT_SET'
+  | 'INVOICE_ISSUED'
+  | 'INVOICE_SENT'
+  | 'INVOICE_RETRIED'
+  | 'INVOICE_DISCARDED'
+  | 'INVOICE_ANNULLED'
+  | 'BILLING_DETAILS_SET'
 
 export const ACTION_LABELS: Record<AdminAction, string> = {
   STAFF_GRANTED: 'Given access',
@@ -59,6 +68,15 @@ export const ACTION_LABELS: Record<AdminAction, string> = {
   ANNOUNCEMENT_PUBLISHED: 'Published a notice',
   ANNOUNCEMENT_ENDED: 'Took a notice down',
   FEATURE_SET: 'Switched a feature',
+  INVOICING_SETUP_CHANGED: 'Changed the invoicing setup',
+  CERTIFICATE_UPLOADED: 'Uploaded a signing certificate',
+  INVOICING_ENVIRONMENT_SET: 'Switched tests or production',
+  INVOICE_ISSUED: 'Issued a voucher',
+  INVOICE_SENT: 'Emailed a voucher',
+  INVOICE_RETRIED: 'Sent a refused voucher again',
+  INVOICE_DISCARDED: 'Discarded a refused voucher',
+  INVOICE_ANNULLED: 'Marked a voucher annulled',
+  BILLING_DETAILS_SET: 'Set a business’s tax data',
 }
 
 // Mirrors AuditEntryOut
