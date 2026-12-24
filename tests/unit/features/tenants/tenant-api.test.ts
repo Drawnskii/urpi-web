@@ -44,6 +44,30 @@ describe('tenantApi', () => {
     expect(JSON.parse(init.body as string)).toEqual({ role: 'OWNER' })
   })
 
+  it('removes a member and takes back an invitation with DELETE', async () => {
+    fetchMock.mockImplementation(async () => new Response(null, { status: 204 }))
+
+    await tenantApi.removeMember('member-2')
+    await tenantApi.revokeInvitation('invitation-1')
+
+    const calls = fetchMock.mock.calls as [string, RequestInit][]
+    expect(calls.map(([url, init]) => `${init.method} ${new URL(url, 'http://api').pathname}`)).toEqual([
+      expect.stringMatching(/^DELETE .*\/members\/member-2$/),
+      expect.stringMatching(/^DELETE .*\/invitations\/invitation-1$/),
+    ])
+  })
+
+  it('invites by email with a role, and accepts with the link’s token in the body', async () => {
+    await tenantApi.invite({ email: 'ana@example.com', role: 'MEMBER' })
+    await tenantApi.acceptInvitation('secret-token')
+
+    const [[inviteUrl, invite], [acceptUrl, accept]] = fetchMock.mock.calls as [string, RequestInit][]
+    expect(inviteUrl).toMatch(/\/invitations$/)
+    expect(JSON.parse(invite.body as string)).toEqual({ email: 'ana@example.com', role: 'MEMBER' })
+    expect(acceptUrl).toMatch(/\/invitations\/accept$/)
+    expect(JSON.parse(accept.body as string)).toEqual({ token: 'secret-token' })
+  })
+
   it('adds a business with its name, time zone and kind, never an owner', async () => {
     const input = { name: 'Pizza', timezone: 'America/Guayaquil', business_type: 'ORDERS' as const }
 

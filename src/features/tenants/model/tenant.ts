@@ -1,8 +1,12 @@
 // Mirrors app/modules/tenant/api/schemas.py. The user's word for a tenant is "business": say that in the UI
 import type { Business, BusinessModule, BusinessType } from './business'
 
-// SUPPORT: Urpi's staff inside the business, only through a support session. Never one of the team
-export type TenantMemberRole = 'OWNER' | 'MEMBER' | 'SUPPORT'
+// SUPPORT: Urpi's staff inside the business, only through a support session. REMOVED: taken out of it. Neither is
+// one of the team: they are listed so that what they wrote has a name
+export type TenantMemberRole = 'OWNER' | 'MEMBER' | 'SUPPORT' | 'REMOVED'
+
+// What a person can be made
+export type AssignableRole = Extract<TenantMemberRole, 'OWNER' | 'MEMBER'>
 
 // What a role may do beyond the daily work. Which role may do which is the backend's (ROLE_PERMISSIONS):
 // it answers each business's list, and 403 MissingPermissionError to whoever lacks one
@@ -37,7 +41,29 @@ export interface TenantMember {
 // Mirrors ChangeMemberRoleIn, with whose role it is
 export interface MemberRoleChange {
   member_id: string
-  role: TenantMemberRole
+  role: AssignableRole
+}
+
+// Mirrors InvitationOut: someone invited who hasn't joined
+export interface Invitation {
+  invitation_id: string
+  email: string
+  role: AssignableRole
+  expires_at: string
+  expired: boolean // its link opens nothing: send it again
+}
+
+// Mirrors InviteMemberIn
+export interface InviteMemberInput {
+  email: string
+  role: AssignableRole
+}
+
+export const EMAIL_MAX_LENGTH = 254
+
+// Only what is plainly not an address: the backend has the last word
+export function checkInviteEmail(email: string): string | undefined {
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Write their email address, like ana@example.com.'
 }
 
 // Mirrors AddTenantIn. The owner comes from the session, never the body
@@ -88,19 +114,24 @@ export function signalsClient(tenant: UserTenant | null) {
   return !tenant?.suspended && !isSupport(tenant)
 }
 
-// The people of the business: Urpi's support rows name what staff wrote, and are not listed or picked
+// The people of the business: Urpi's support rows and those removed name what they wrote, and are not listed or picked
 export function teamOf(members: TenantMember[]) {
-  return members.filter((member) => member.role !== 'SUPPORT')
+  return members.filter((member) => member.role === 'OWNER' || member.role === 'MEMBER')
 }
 
-const ROLE_LABELS: Record<TenantMemberRole, string> = { OWNER: 'Owner', MEMBER: 'Member', SUPPORT: 'Urpi Support' }
+const ROLE_LABELS: Record<TenantMemberRole, string> = {
+  OWNER: 'Owner',
+  MEMBER: 'Member',
+  SUPPORT: 'Urpi Support',
+  REMOVED: 'Removed',
+}
 
 export function roleLabel(role: TenantMemberRole) {
   return ROLE_LABELS[role]
 }
 
 // The role a member can be given instead of theirs
-export function otherRole(role: TenantMemberRole): TenantMemberRole {
+export function otherRole(role: TenantMemberRole): AssignableRole {
   return role === 'OWNER' ? 'MEMBER' : 'OWNER'
 }
 

@@ -46,6 +46,36 @@ export function useChangeMemberRole() {
   return useBusinessMutation(tenantApi.changeMemberRole)
 }
 
+export function useRemoveMember() {
+  return useBusinessMutation(tenantApi.removeMember)
+}
+
+// Refetched however it ends: a refusal may mean the list on screen is old (accepted meanwhile)
+function useInvitationMutation<Input, Result>(mutationFn: (input: Input) => Promise<Result>) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: tenantKeys.invitations() }),
+  })
+}
+
+export function useInviteMember() {
+  return useInvitationMutation(tenantApi.invite)
+}
+
+export function useRevokeInvitation() {
+  return useInvitationMutation(tenantApi.revokeInvitation)
+}
+
+// The business joined becomes the current one. The page then reloads into it
+export function useAcceptInvitation() {
+  return useMutation({
+    mutationFn: tenantApi.acceptInvitation,
+    onSuccess: ({ tenant_id }) => setCurrentTenant(tenant_id),
+  })
+}
+
 export function useSetScheduleOverrides() {
   return useBusinessMutation(tenantApi.setScheduleOverrides)
 }

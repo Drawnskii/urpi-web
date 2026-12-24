@@ -2,11 +2,19 @@ import { http } from '@/shared/api'
 
 import type { Business, BusinessModule, BusinessType } from '../model/business'
 import type { ScheduleOverrideDay, ScheduleOverridesInput } from '../model/schedule-override'
-import type { AddTenantInput, MemberRoleChange, TenantMember, UserTenant } from '../model/tenant'
+import type {
+  AddTenantInput,
+  Invitation,
+  InviteMemberInput,
+  MemberRoleChange,
+  TenantMember,
+  UserTenant,
+} from '../model/tenant'
 
 // Named after the backend's use cases: ListUserTenants, AddTenant, ListTenantMembers,
-// ChangeMemberRole, ChangeBusinessType, SwitchBusinessModule, ListScheduleOverrides, ReplaceScheduleOverrides.
-// No X-Tenant-ID needed for /tenants:
+// ChangeMemberRole, RemoveMember, ListInvitations, InviteMember, RevokeInvitation, AcceptInvitation,
+// ChangeBusinessType, SwitchBusinessModule, ListScheduleOverrides, ReplaceScheduleOverrides.
+// No X-Tenant-ID needed for /tenants nor to accept an invitation:
 // those routes are how the user gets one to send
 export const tenantApi = {
   // The current business's members (X-Tenant-ID), oldest first, with their names and roles
@@ -15,6 +23,24 @@ export const tenantApi = {
   // 204. 409 LastOwnerError: the business keeps an owner
   changeMemberRole: ({ member_id, role }: MemberRoleChange) =>
     http<void>(`/members/${member_id}/role`, { method: 'PUT', body: { role } }),
+
+  // 204. 409 LastOwnerError
+  removeMember: (memberId: string) => http<void>(`/members/${memberId}`, { method: 'DELETE' }),
+
+  // The current business's, the expired ones too
+  invitations: () => http<Invitation[]>('/invitations'),
+
+  // Again for one invited: a new link, the old one stops working. 409 AlreadyMemberError or SeatLimitReachedError,
+  // 503 InvitationEmailUnavailableError
+  invite: (input: InviteMemberInput) => http<Invitation>('/invitations', { method: 'POST', body: input }),
+
+  // 204. 404 TenantInvitationNotFoundError: accepted or revoked already
+  revokeInvitation: (invitationId: string) => http<void>(`/invitations/${invitationId}`, { method: 'DELETE' }),
+
+  // Joins the business the emailed link names. 404 once it expired or was taken back, 403
+  // InvitationForAnotherEmailError: signed in with another address
+  acceptInvitation: (token: string) =>
+    http<{ tenant_id: string }>('/invitations/accept', { method: 'POST', body: { token } }),
 
   // The signed-in user's businesses, oldest first. Empty: they have none yet (onboarding)
   list: () => http<UserTenant[]>('/tenants'),

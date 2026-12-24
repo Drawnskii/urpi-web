@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   can,
   canOpen,
+  checkInviteEmail,
   describeRoleChange,
   isSupport,
   memberFullName,
@@ -94,6 +95,13 @@ describe('changing a role', () => {
   })
 })
 
+describe('inviting', () => {
+  it('stops only what is plainly not an email address', () => {
+    expect(checkInviteEmail('ana+shop@example.com.ec')).toBeUndefined()
+    for (const wrong of ['', 'ana', 'ana@example', 'ana @example.com']) expect(checkInviteEmail(wrong)).toMatch(/email address/)
+  })
+})
+
 describe('member names', () => {
   const ana = { member_id: 'm1', role: 'MEMBER' as const, first_name: 'Ana', last_name: 'García' }
 
@@ -131,10 +139,11 @@ describe('a support visit', () => {
     ])
   })
 
-  it('is not one of the team', () => {
+  it('is not one of the team, and neither is someone removed', () => {
     const member = { member_id: 'm1', role: 'MEMBER', first_name: 'Ana', last_name: null } as const
     const support = { member_id: 's1', role: 'SUPPORT', first_name: 'Urpi Support', last_name: null } as const
+    const removed = { member_id: 'm2', role: 'REMOVED', first_name: 'Luis', last_name: null } as const
 
-    expect(teamOf([member, support])).toEqual([member])
+    expect(teamOf([member, support, removed])).toEqual([member])
   })
 })
