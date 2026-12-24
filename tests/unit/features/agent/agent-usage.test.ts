@@ -4,6 +4,7 @@ import {
   freeTierWarning,
   isNearLimit,
   meterPercent,
+  pausedBy,
   type AgentUsage,
   type MessageMeter,
 } from '@/features/agent/model/agent-usage'
@@ -29,6 +30,15 @@ describe('a meter', () => {
 
   it('is near its limit from 80 percent', () => {
     expect([799, 800, 1000].map((used) => isNearLimit(meter(used)))).toEqual([false, true, true])
+  })
+})
+
+describe('a paused agent', () => {
+  it('is out of plan messages, or else out of the month’s AI budget', () => {
+    const paused = (messages: MessageMeter | null): AgentUsage => ({ ...usage(null), messages, paused: true })
+
+    expect(pausedBy(usage(null))).toBeNull()
+    expect([paused(meter(1000)), paused(meter(5)), paused(null)].map(pausedBy)).toEqual(['PLAN', 'BUDGET', 'BUDGET'])
   })
 })
 

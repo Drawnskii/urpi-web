@@ -12,8 +12,17 @@ export interface AgentUsage {
   messages: MessageMeter | null // the plan's agent messages this period; null: no plan yet, so no limit
   free_tier: MessageMeter | null // Meta's free messages this month, the agent's and the team's together; null: no number
   has_card: boolean // a payment method at Meta: past the free messages it bills, it doesn't stop
-  paused: boolean // the plan's messages are used: the team answers until the next period
+  paused: boolean // the plan's messages or the month's AI budget are used: the team answers
 }
+
+// Why the agent stopped; null: it hasn't. Paused with plan messages left, or with no plan, is the AI budget
+export function pausedBy({ paused, messages }: AgentUsage): 'PLAN' | 'BUDGET' | null {
+  if (!paused) return null
+  return messages?.left === 0 ? 'PLAN' : 'BUDGET'
+}
+
+export const BUDGET_PAUSE_NOTICE =
+  'Urpi reached this month’s AI usage limit and stopped answering: your team answers every chat until next month.'
 
 // Copied from the backend (agent domain: NEAR_LIMIT_SHARE, FREE_TIER_WARNING_LEFT)
 const NEAR_LIMIT_SHARE = 0.8

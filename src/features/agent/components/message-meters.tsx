@@ -10,7 +10,15 @@ import { formatCount } from '@/shared/lib'
 
 import { useChangeAgentSettings } from '../api/agent-mutations'
 import { agentQueries } from '../api/agent-queries'
-import { freeTierWarning, isNearLimit, meterPercent, type AgentUsage, type MessageMeter } from '../model/agent-usage'
+import {
+  BUDGET_PAUSE_NOTICE,
+  freeTierWarning,
+  isNearLimit,
+  meterPercent,
+  pausedBy,
+  type AgentUsage,
+  type MessageMeter,
+} from '../model/agent-usage'
 
 interface MessageMetersProps {
   // What ends or renews, for the line under the plan's meter ("Renews 4 Jan"): the page knows it from the plan
@@ -35,18 +43,19 @@ export function MessageMeters({ periodNote }: MessageMetersProps) {
   return (
     <section aria-labelledby="meters-title" className="flex flex-col gap-3">
       <h2 id="meters-title">Messages</h2>
+      {pausedBy(usage) === 'BUDGET' && <output className="block text-body-sm font-medium">{BUDGET_PAUSE_NOTICE}</output>}
       <div className="grid items-start gap-4 md:grid-cols-2">
-        {usage.messages && <PlanMeter meter={usage.messages} paused={usage.paused} periodNote={periodNote} />}
+        {usage.messages && <PlanMeter meter={usage.messages} periodNote={periodNote} />}
         {usage.free_tier && <FreeTierMeter usage={usage} meter={usage.free_tier} />}
       </div>
     </section>
   )
 }
 
-function PlanMeter({ meter, paused, periodNote }: { meter: MessageMeter; paused: boolean; periodNote?: string | null }) {
+function PlanMeter({ meter, periodNote }: { meter: MessageMeter; periodNote?: string | null }) {
   return (
     <MeterCard title="Agent messages this period" meter={meter} note={periodNote}>
-      {paused ? (
+      {meter.left === 0 ? (
         <output className="block text-body-sm font-medium">
           They are used up: your team answers every chat until the next period. Incoming messages are still kept.
         </output>
