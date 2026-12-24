@@ -1,3 +1,4 @@
+export { CtaSection } from './components/cta-section'
 export { FaqSection } from './components/faq-section'
 export { HeroChatPreview } from './components/hero-chat-preview'
 export { HowItWorksSection } from './components/how-it-works-section'

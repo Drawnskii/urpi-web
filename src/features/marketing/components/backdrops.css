@@ -1,7 +1,8 @@
 /* The landing page's drawn backdrops. The colors are the theme's: only shapes and light are drawn here */
 
 /* The grain is one small image, drawn once and tiled */
-.step-tile {
+.step-tile,
+.cta-panel {
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E");
 }
 
@@ -37,4 +38,38 @@ li:nth-child(4) > .step-tile {
   --bright: 88% 90%;
   --middle: 70% 8%;
   --deep: 4% 60%;
+}
+
+/* The closing call: deep teal crossed by strokes of lime light, the middle left calm for the words */
+.cta-panel {
+  --ring: var(--secondary); /* a focus ring that shows on teal */
+  background-color: var(--primary);
+  background-image:
+    radial-gradient(circle at 0% 100%, var(--secondary-foreground), transparent 55%),
+    radial-gradient(circle at 75% 120%, var(--secondary-foreground), transparent 50%),
+    radial-gradient(circle at 100% 0%, var(--chart-3), transparent 45%);
+}
+
+.cta-panel::before,
+.cta-panel::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.cta-panel::before {
+  background-color: var(--secondary);
+  mask-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 480' width='1200' height='480' preserveAspectRatio='xMidYMid slice'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.002 .016' numOctaves='3' seed='11'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 3.4 0 0 0 -1.35'/%3E%3C/filter%3E%3Cg transform='rotate(-16 600 240)'%3E%3Crect x='-200' y='-300' width='1600' height='1080' filter='url(%23s)'/%3E%3C/g%3E%3C/svg%3E"),
+    radial-gradient(ellipse at center, rgb(0 0 0 / 0.15) 20%, black 80%);
+  mask-size: cover, auto;
+  mask-composite: intersect;
+  opacity: 0.6;
+}
+
+.cta-panel::after {
+  background-image: var(--grain);
+  background-size: 10rem 10rem;
+  mix-blend-mode: overlay;
 }
