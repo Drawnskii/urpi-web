@@ -1,9 +1,13 @@
+import { useQuery } from '@tanstack/react-query'
+
+import { billingQueries } from '@/features/billing'
 import { BookingSettingsList } from '@/features/bookings'
 import { SecuritySection } from '@/features/support'
 import { BusinessModuleList, BusinessTypeForm, can, isSupport, TeamList, useCurrentTenant } from '@/features/tenants'
 
 export function BusinessPage() {
   const tenant = useCurrentTenant()
+  const { data: entitlements } = useQuery(billingQueries.entitlements())
   // The backend answers booking settings only while the business takes appointments or orders
   const takesBookings = tenant?.modules.some((module) => module === 'APPOINTMENTS' || module === 'ORDERS')
 
@@ -31,7 +35,7 @@ export function BusinessPage() {
         {can(tenant, 'MANAGE_TEAM') && (
           <section className="flex min-w-0 flex-col gap-3">
             <h2>Team</h2>
-            <TeamList />
+            <TeamList seats={entitlements?.seats ?? null} />
           </section>
         )}
         <section className="flex min-w-0 flex-col gap-3 md:col-span-2">
