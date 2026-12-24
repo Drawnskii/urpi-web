@@ -7,11 +7,13 @@ import {
 import { APP_LOGIN_URL } from '@/features/auth'
 import {
   CLIENTS,
+  FaqSection,
   HeroChatPreview,
   HowItWorksSection,
   LogoCloud,
   OBJECTIONS,
   ObjectionsVideoSection,
+  QUESTIONS,
   RESULTS,
   ResultsSection,
   STEPS,
@@ -111,7 +113,7 @@ export function HomePage() {
         contactPhone={CONTACT_PHONE}
       />
 
-      {/* TODO: Section 8 - FAQ (Try adding the questions that client's can came up with)  */}
+      <FaqSection headline="Frequently Asked Questions" questions={QUESTIONS} contactPhone={CONTACT_PHONE} />
 
       {/* TODO: Section 9 - CTA for users to register */}
     </main>
