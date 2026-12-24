@@ -33,6 +33,7 @@ const SHOP: TenantRow = {
   last_activity_at: null,
   failed_sends: 0,
   subscription: null,
+  country: 'EC',
 }
 const SALON: TenantRow = { ...SHOP, tenant_id: 't2', name: 'Salón Sol', business_type: 'APPOINTMENTS', connection: null }
 

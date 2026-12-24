@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
 import { PURPOSE_LABELS } from '@/features/stats'
-import { BUSINESS_MODULES, BUSINESS_TYPES, roleLabel } from '@/features/tenants'
+import { BUSINESS_MODULES, BUSINESS_TYPES, COUNTRIES, roleLabel } from '@/features/tenants'
 import { Badge } from '@/shared/components/ui/badge'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 import { formatCost, formatCount, formatDateTime, formatShortDate } from '@/shared/lib'
@@ -60,6 +60,7 @@ function Details({ tenant }: { tenant: Tenant }) {
           <Facts
             facts={{
               Type: type,
+              Country: COUNTRIES[tenant.country],
               Modules: modules.join(', ') || 'None',
               Created: formatDateTime(tenant.created_at),
               'Last activity': tenant.last_activity_at ? formatDateTime(tenant.last_activity_at) : '—',

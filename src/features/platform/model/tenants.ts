@@ -32,6 +32,7 @@ export interface TenantRow {
   last_activity_at: string | null
   failed_sends: number // the last 7 days
   subscription: Entitlements | null // null: no plan yet; a pilot starts one
+  country: string // ISO 3166-1, one of COUNTRIES
 }
 
 // Mirrors TenantPageOut

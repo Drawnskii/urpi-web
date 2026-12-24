@@ -17,6 +17,7 @@ export { getCurrentTenantId, resetCurrentTenant, setCurrentTenant, useCurrentTen
 export {
   can,
   canOpen,
+  COUNTRIES,
   isSupport,
   memberFullName,
   memberShortName,
