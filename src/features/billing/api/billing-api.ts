@@ -1,5 +1,6 @@
 import { http } from '@/shared/api'
 
+import type { BillingDetails } from '../model/buyer'
 import type { Charge, Entitlements } from '../model/entitlements'
 
 export const billingApi = {
@@ -16,5 +17,9 @@ export const billingApi = {
       body: { client_transaction_id: clientTransactionId, card_token: cardToken },
     }),
   listCharges: () => http<Charge[]>('/billing/charges'),
+  // The tax data the invoices are made out to. null: none given, so they go to consumidor final
+  getDetails: () => http<BillingDetails | null>('/billing/details'),
+  // 422 InvalidBuyerError
+  setDetails: (details: BillingDetails) => http<BillingDetails>('/billing/details', { method: 'PUT', body: details }),
   setRenewal: (renews: boolean) => http<void>('/billing/renewal', { method: 'PUT', body: { renews } }),
 }

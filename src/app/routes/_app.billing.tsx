@@ -9,6 +9,7 @@ export const Route = createFileRoute('/_app/billing')({
     Promise.all([
       context.queryClient.ensureQueryData(billingQueries.entitlements()),
       context.queryClient.ensureQueryData(billingQueries.charges()),
+      context.queryClient.ensureQueryData(billingQueries.details()),
     ]),
   component: BillingPage,
 })
