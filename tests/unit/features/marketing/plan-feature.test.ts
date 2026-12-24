@@ -21,7 +21,7 @@ const featureOf = (plan: Plan, name: string) => PLAN_FEATURES.find((feature) => 
 
 it('compares plans by their own numbers and terms', () => {
   expect(featureOf(BASIC, 'People on your team')).toBe('5')
-  expect(featureOf(BASIC, 'CRM')).toBe(false)
-  expect(featureOf({ ...BASIC, modules: ['CRM'] }, 'CRM')).toBe(true)
+  expect(featureOf(BASIC, 'Agent opens leads from chats')).toBe(false)
+  expect(featureOf({ ...BASIC, modules: ['CRM'] }, 'Agent opens leads from chats')).toBe(true)
   expect(featureOf({ ...BASIC, requires_meta_card: true }, 'Payment method at Meta')).toBe('Required')
 })

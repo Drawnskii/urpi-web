@@ -1,4 +1,4 @@
-import { CheckIcon, XIcon } from 'lucide-react'
+import { CheckIcon } from 'lucide-react'
 
 import type { Plan } from '@/features/billing'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table'
@@ -11,7 +11,7 @@ interface PlanComparisonSectionProps {
   plans: Plan[]
 }
 
-/** What each plan has, a row each. A featured plan's column is tinted */
+/** What each plan has, a row each. A featured plan's column is a step deeper than the rest */
 export function PlanComparisonSection({ headline, plans }: PlanComparisonSectionProps) {
   return (
     <section
@@ -25,14 +25,14 @@ export function PlanComparisonSection({ headline, plans }: PlanComparisonSection
 
         <div className="mt-10 overflow-hidden rounded-lg border bg-card">
           <Table>
-            <TableHeader>
+            <TableHeader className="not-dark:bg-muted/50">
               <TableRow>
                 <TableHead className="h-12 px-3 sm:px-4">Feature</TableHead>
                 {plans.map(({ code, name, featured }) => (
                   <TableHead
                     key={code}
                     scope="col"
-                    className={cn('px-2 text-center sm:px-4', featured && 'bg-primary/10 dark:bg-primary/30')}
+                    className={cn('px-2 text-center sm:px-4', featured && 'bg-muted dark:bg-primary/30')}
                   >
                     {name}
                   </TableHead>
@@ -41,14 +41,17 @@ export function PlanComparisonSection({ headline, plans }: PlanComparisonSection
             </TableHeader>
             <TableBody>
               {PLAN_FEATURES.map((feature) => (
-                <TableRow key={feature.name}>
-                  <TableHead scope="row" className="h-12 px-3 sm:px-4 whitespace-normal">
+                <TableRow key={feature.name} className="even:not-dark:bg-muted/20">
+                  <TableHead scope="row" className="h-12 px-3 whitespace-normal sm:px-4">
                     {feature.name}
                   </TableHead>
                   {plans.map((plan) => (
                     <TableCell
                       key={plan.code}
-                      className={cn('px-2 text-center sm:px-4 tabular-nums', plan.featured && 'bg-muted/50')}
+                      className={cn(
+                        'px-2 text-center tabular-nums sm:px-4',
+                        plan.featured && 'not-dark:in-[tr:nth-child(even)]:bg-muted/40 dark:bg-muted/50',
+                      )}
                     >
                       <FeatureValue value={feature.of(plan)} />
                     </TableCell>
@@ -69,12 +72,12 @@ interface FeatureValueProps {
 
 function FeatureValue({ value }: FeatureValueProps) {
   if (typeof value === 'string') return value
+  if (!value) return <span className="sr-only">Not included</span>
 
-  const Icon = value ? CheckIcon : XIcon
   return (
     <>
-      <Icon className={cn('mx-auto size-4', !value && 'text-muted-foreground')} aria-hidden="true" />
-      <span className="sr-only">{value ? 'Included' : 'Not included'}</span>
+      <CheckIcon className="mx-auto size-4" aria-hidden="true" />
+      <span className="sr-only">Included</span>
     </>
   )
 }
