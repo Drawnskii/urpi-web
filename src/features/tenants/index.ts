@@ -1,3 +1,4 @@
+export { useAcceptInvitation } from './api/tenant-mutations'
 export { tenantKeys, tenantQueries } from './api/tenant-queries'
 export { AddTenantForm } from './components/add-tenant-form'
 export { BusinessModuleList } from './components/business-module-list'

@@ -30,6 +30,7 @@ import { Route as AppSavedRepliesRouteImport } from './routes/_app.saved-replies
 import { Route as AppTemplatesRouteImport } from './routes/_app.templates'
 import { Route as AppWhatsappRouteImport } from './routes/_app.whatsapp'
 import { Route as MarketingIndexRouteImport } from './routes/_marketing.index'
+import { Route as InvitationsTokenRouteImport } from './routes/invitations.$token'
 import { Route as AppBillingReturnRouteImport } from './routes/_app.billing_.return'
 import { Route as AppChatsChatIdRouteImport } from './routes/_app.chats.$chatId'
 import { Route as AppClientsIndexRouteImport } from './routes/_app.clients.index'
@@ -138,6 +139,11 @@ const MarketingIndexRoute = MarketingIndexRouteImport.update({
   path: '/',
   getParentRoute: () => MarketingRoute,
 } as any)
+const InvitationsTokenRoute = InvitationsTokenRouteImport.update({
+  id: '/invitations/$token',
+  path: '/invitations/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppBillingReturnRoute = AppBillingReturnRouteImport.update({
   id: '/billing_/return',
   path: '/billing/return',
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
+  '/invitations/$token': typeof InvitationsTokenRoute
   '/billing/return': typeof AppBillingReturnRoute
   '/chats/$chatId': typeof AppChatsChatIdRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
@@ -204,6 +211,7 @@ export interface FileRoutesByTo {
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
+  '/invitations/$token': typeof InvitationsTokenRoute
   '/billing/return': typeof AppBillingReturnRoute
   '/chats/$chatId': typeof AppChatsChatIdRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
@@ -231,6 +239,7 @@ export interface FileRoutesById {
   '/_app/saved-replies': typeof AppSavedRepliesRoute
   '/_app/templates': typeof AppTemplatesRoute
   '/_app/whatsapp': typeof AppWhatsappRoute
+  '/invitations/$token': typeof InvitationsTokenRoute
   '/_marketing/': typeof MarketingIndexRoute
   '/_app/billing_/return': typeof AppBillingReturnRoute
   '/_app/chats/$chatId': typeof AppChatsChatIdRoute
@@ -259,6 +268,7 @@ export interface FileRouteTypes {
     | '/saved-replies'
     | '/templates'
     | '/whatsapp'
+    | '/invitations/$token'
     | '/billing/return'
     | '/chats/$chatId'
     | '/clients/$clientId'
@@ -284,6 +294,7 @@ export interface FileRouteTypes {
     | '/saved-replies'
     | '/templates'
     | '/whatsapp'
+    | '/invitations/$token'
     | '/billing/return'
     | '/chats/$chatId'
     | '/clients/$clientId'
@@ -310,6 +321,7 @@ export interface FileRouteTypes {
     | '/_app/saved-replies'
     | '/_app/templates'
     | '/_app/whatsapp'
+    | '/invitations/$token'
     | '/_marketing/'
     | '/_app/billing_/return'
     | '/_app/chats/$chatId'
@@ -322,6 +334,7 @@ export interface RootRouteChildren {
   MarketingRoute: typeof MarketingRouteWithChildren
   SignedOutRoute: typeof SignedOutRoute
   SupportRoute: typeof SupportRoute
+  InvitationsTokenRoute: typeof InvitationsTokenRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -473,6 +486,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketingIndexRouteImport
       parentRoute: typeof MarketingRoute
     }
+    '/invitations/$token': {
+      id: '/invitations/$token'
+      path: '/invitations/$token'
+      fullPath: '/invitations/$token'
+      preLoaderRoute: typeof InvitationsTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app/billing_/return': {
       id: '/_app/billing_/return'
       path: '/billing/return'
@@ -579,6 +599,7 @@ const rootRouteChildren: RootRouteChildren = {
   MarketingRoute: MarketingRouteWithChildren,
   SignedOutRoute: SignedOutRoute,
   SupportRoute: SupportRoute,
+  InvitationsTokenRoute: InvitationsTokenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

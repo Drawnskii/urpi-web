@@ -46,15 +46,20 @@ export function redirectToLogin(returnTo: string = currentPath()): Promise<never
   return new Promise<never>(() => {})
 }
 
-// Every page but /signed-out: a signed-in user, and the business they work in.
-// Choosing the business here means the page's first request already sends X-Tenant-ID
-export async function requireSession(queryClient: QueryClient, location: ParsedLocation) {
+// A signed-in user, or off to sign in and back here
+export async function requireUser(queryClient: QueryClient, location: ParsedLocation) {
   try {
     await queryClient.ensureQueryData(authQueries.me())
   } catch (error) {
     if (isApiError(error) && error.isUnauthorized) return redirectToLogin(location.href)
     throw error
   }
+}
+
+// Every page of the app: a signed-in user, and the business they work in.
+// Choosing the business here means the page's first request already sends X-Tenant-ID
+export async function requireSession(queryClient: QueryClient, location: ParsedLocation) {
+  await requireUser(queryClient, location)
 
   const tenants = await queryClient.ensureQueryData(tenantQueries.list())
   const chosen = chooseTenant(tenants, getCurrentTenantId())
@@ -67,11 +72,13 @@ export async function requireSession(queryClient: QueryClient, location: ParsedL
   setCurrentTenant(chosen.tenant_id)
 }
 
-// The live stream closed for good. Signed out (the session ended elsewhere)? Then sign in again.
-// Otherwise (no longer a member of the business) the pages say the stream ended
+// The live stream closed for good. Signed out (the session ended elsewhere)? Then sign in again. Removed from
+// the business? The app reloads into another of theirs, or into creating one
 export async function checkSessionAfterStreamEnded(queryClient: QueryClient) {
   try {
     await queryClient.fetchQuery({ ...authQueries.me(), staleTime: 0 })
+    const tenants = await queryClient.fetchQuery({ ...tenantQueries.list(), staleTime: 0 })
+    if (!tenants.some((tenant) => tenant.tenant_id === getCurrentTenantId())) leavePage('/chats')
   } catch (error) {
     if (isApiError(error) && error.isUnauthorized) await redirectToLogin()
   }
