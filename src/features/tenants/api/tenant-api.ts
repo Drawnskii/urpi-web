@@ -4,6 +4,8 @@ import type { Business, BusinessModule, BusinessType } from '../model/business'
 import type { ScheduleOverrideDay, ScheduleOverridesInput } from '../model/schedule-override'
 import type {
   AddTenantInput,
+  BusinessDetails,
+  BusinessDetailsInput,
   Invitation,
   InviteMemberInput,
   MemberRoleChange,
@@ -13,7 +15,8 @@ import type {
 
 // Named after the backend's use cases: ListUserTenants, AddTenant, ListTenantMembers,
 // ChangeMemberRole, RemoveMember, ListInvitations, InviteMember, RevokeInvitation, AcceptInvitation,
-// ChangeBusinessType, SwitchBusinessModule, ListScheduleOverrides, ReplaceScheduleOverrides.
+// ChangeBusinessType, SwitchBusinessModule, ListScheduleOverrides, ReplaceScheduleOverrides,
+// GetBusinessDetails, ChangeBusinessDetails, SetBusinessLogo, DeleteBusiness, and the export.
 // No X-Tenant-ID needed for /tenants nor to accept an invitation:
 // those routes are how the user gets one to send
 export const tenantApi = {
@@ -47,6 +50,25 @@ export const tenantApi = {
 
   // 201: the business, with the user as its OWNER. 409 TenantLimitReachedError: they own the most allowed
   add: (input: AddTenantInput) => http<UserTenant>('/tenants', { method: 'POST', body: input }),
+
+  details: () => http<BusinessDetails>('/business/details'),
+
+  // 204. 422 InvalidTenantError
+  changeDetails: (input: BusinessDetailsInput) => http<void>('/business/details', { method: 'PUT', body: input }),
+
+  // 204. A PNG or JPEG of 200 KB at most (422 InvalidImageError); null removes it
+  setLogo: (logo: File | null) => {
+    if (!logo) return http<void>('/business/logo', { method: 'DELETE' })
+    const body = new FormData()
+    body.set('file', logo)
+    return http<void>('/business/logo', { method: 'PUT', body })
+  },
+
+  // 204: nobody opens the current business again. name: its own, typed (422 BusinessNameMismatchError)
+  deleteBusiness: (name: string) => http<void>('/business/delete', { method: 'POST', body: { name } }),
+
+  // A ZIP of the current business's data
+  exportData: () => http<Blob>('/business/export', { asFile: true }),
 
   // The current business's. The new type's modules go on
   changeBusinessType: (business_type: BusinessType) =>

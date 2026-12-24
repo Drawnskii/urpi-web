@@ -76,6 +76,26 @@ export interface AddTenantInput {
 // Limits copied from the backend (TENANT_NAME_MAX_LENGTH), for client-side checks
 export const TENANT_NAME_MAX_LENGTH = 255
 
+// Mirrors BusinessDetailsOut
+export interface BusinessDetails {
+  name: string
+  timezone: string // IANA ("America/Guayaquil")
+  logo: string | null // a data: URL
+}
+
+export type BusinessDetailsInput = Pick<BusinessDetails, 'name' | 'timezone'>
+
+export function checkBusinessDetails({ name, timezone }: BusinessDetailsInput) {
+  const errors: Partial<BusinessDetailsInput> = {}
+  if (!name.trim()) errors.name = 'Write the business’s name.'
+  try {
+    Intl.DateTimeFormat('en', { timeZone: timezone }) // throws for one it doesn't know
+  } catch {
+    errors.timezone = 'Pick a time zone from the list, like America/Guayaquil.'
+  }
+  return errors
+}
+
 export function can(tenant: UserTenant | null, permission: Permission) {
   return tenant?.permissions.includes(permission) ?? false
 }
@@ -163,7 +183,7 @@ export function memberShortName(member: TenantMember) {
   return member.first_name || member.last_name || null
 }
 
-// One letter standing in for the business's logo (businesses have none yet)
+// One letter standing in for the business's logo
 export function tenantInitial(tenant: UserTenant) {
   return tenant.name.trim().charAt(0).toUpperCase()
 }

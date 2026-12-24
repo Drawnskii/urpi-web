@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   can,
   canOpen,
+  checkBusinessDetails,
   checkInviteEmail,
   describeRoleChange,
   isSupport,
@@ -145,5 +146,18 @@ describe('a support visit', () => {
     const removed = { member_id: 'm2', role: 'REMOVED', first_name: 'Luis', last_name: null } as const
 
     expect(teamOf([member, support, removed])).toEqual([member])
+  })
+})
+
+describe('checkBusinessDetails', () => {
+  it('takes a name and a time zone the browser knows', () => {
+    expect(checkBusinessDetails({ name: 'La Espiga', timezone: 'America/Guayaquil' })).toEqual({})
+    expect(checkBusinessDetails({ name: 'La Espiga', timezone: 'UTC' })).toEqual({})
+  })
+
+  it('says which of the two is wrong', () => {
+    const errors = checkBusinessDetails({ name: '  ', timezone: 'Mars/Olympus' })
+
+    expect(Object.keys(errors).sort()).toEqual(['name', 'timezone'])
   })
 })

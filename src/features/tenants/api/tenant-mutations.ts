@@ -1,6 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import { setCurrentTenant } from '../model/current-tenant-store'
+import { leavePage } from '@/shared/api'
+import { downloadFile, resizeImage } from '@/shared/lib'
+
+import { resetCurrentTenant, setCurrentTenant } from '../model/current-tenant-store'
 import { tenantApi } from './tenant-api'
 import { tenantKeys } from './tenant-queries'
 
@@ -73,6 +76,41 @@ export function useAcceptInvitation() {
   return useMutation({
     mutationFn: tenantApi.acceptInvitation,
     onSuccess: ({ tenant_id }) => setCurrentTenant(tenant_id),
+  })
+}
+
+// The name shows in the switcher, and the time zone moves what the calendar offers
+export function useChangeBusinessDetails() {
+  return useBusinessMutation(tenantApi.changeDetails)
+}
+
+// Shrunk here first: the backend keeps a small picture only
+export function useSetBusinessLogo() {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async (file: File | null) =>
+      tenantApi.setLogo(file && (await resizeImage(file, { size: 256, type: 'image/png' }))),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: tenantKeys.details() }),
+  })
+}
+
+export function useExportData() {
+  return useMutation({
+    mutationFn: tenantApi.exportData,
+    onSuccess: (file) => downloadFile(file, 'urpi-export.zip'),
+  })
+}
+
+// A full page load afterwards: everything cached was the deleted business's. The app then opens another of the
+// user's businesses, or asks for a new one
+export function useDeleteBusiness() {
+  return useMutation({
+    mutationFn: tenantApi.deleteBusiness,
+    onSuccess: () => {
+      resetCurrentTenant()
+      leavePage('/dashboard')
+    },
   })
 }
 
