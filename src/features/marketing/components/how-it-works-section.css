@@ -1,0 +1,33 @@
+/* Each step's picture sits on the brand's tones under a film grain. The tones never change, only where the light falls
+   (bright, middle, deep), so the row is a set. The grain is one small image, drawn once and tiled */
+.step-tile {
+  --bright: 12% 8%;
+  --middle: 88% 30%;
+  --deep: 60% 100%;
+  background-color: var(--chart-4);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E"),
+    radial-gradient(circle at var(--bright), var(--secondary), transparent 55%),
+    radial-gradient(circle at var(--deep), var(--primary), transparent 65%),
+    radial-gradient(circle at var(--middle), var(--chart-2), transparent 60%);
+  background-size: 10rem 10rem, auto, auto, auto;
+  background-blend-mode: overlay, normal, normal, normal;
+}
+
+li:nth-child(2) > .step-tile {
+  --bright: 90% 6%;
+  --middle: 10% 45%;
+  --deep: 80% 100%;
+}
+
+li:nth-child(3) > .step-tile {
+  --bright: 14% 92%;
+  --middle: 20% 10%;
+  --deep: 96% 40%;
+}
+
+li:nth-child(4) > .step-tile {
+  --bright: 88% 90%;
+  --middle: 70% 8%;
+  --deep: 4% 60%;
+}
