@@ -94,7 +94,7 @@ export function CardCarousel<Item extends { id: string }>({ items, cardClassName
       onFocus={handleFocus}
       onPointerDown={handlePointerDown}
       onPointerUp={handlePointerUp}
-      className="group/carousel relative mt-8 touch-pan-y overflow-clip [--gap:--spacing(4)] [--peek:--spacing(20)] sm:max-lg:[--gap:--spacing(6)] lg:mask-x-from-[calc(100%-var(--peek))]"
+      className="group/carousel relative mt-8 touch-pan-y overflow-clip [--gap:--spacing(4)] [--peek:--spacing(20)] sm:max-lg:[--gap:--spacing(6)]"
     >
       {/* From lg, three cards in the page's column, narrower if needed to leave the neighbors room */}
       <ul className="mx-4 grid grid-cols-1 gap-(--gap) sm:mx-6 lg:mx-auto lg:w-[min(var(--container-6xl)-(--spacing(12)),100%-2*var(--peek))] motion-reduce:lg:grid-cols-3">
