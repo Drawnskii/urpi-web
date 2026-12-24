@@ -15,6 +15,7 @@ dist-ssr/
 .eslintcache
 .cache/
 coverage/
+test-results/
 
 # Environment (keep the template, and the builds' public values)
 .env

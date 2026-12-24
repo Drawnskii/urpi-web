@@ -75,6 +75,7 @@ export default defineConfig(({ mode }) => {
         ],
     // Its own cache: two dev servers sharing one re-optimize over each other and serve 504s (a white page)
     ...(isAdmin && { cacheDir: 'node_modules/.vite-admin' }),
+    ...(mode === 'e2e' && { cacheDir: 'node_modules/.vite-e2e' }), // the smoke test's server (playwright.config.ts)
     ...(isAdmin && { build: { outDir: 'dist-admin', rolldownOptions: { input: 'admin.html' } } }),
     // Its pages are files, found by their own names (/privacy → privacy.html); the build script copies the one file they need
     ...(isPublic && {
