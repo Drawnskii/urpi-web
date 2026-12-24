@@ -1,10 +1,6 @@
-import { ArrowRightIcon } from 'lucide-react'
-
-import { Button } from '@/shared/components/ui/button'
-
 import type { ObjectionAnswer } from '../model/objection'
+import { ContactActions } from './contact-actions'
 import { VideoPlayer } from './video-player'
-import { WhatsAppButton } from './whatsapp-button'
 
 interface ObjectionsVideoSectionProps {
   headline: string
@@ -47,18 +43,7 @@ export function ObjectionsVideoSection({
             ))}
           </ul>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <Button asChild size="lg" variant="secondary">
-              <a href={connectHref}>
-                Connect your WhatsApp
-                <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
-              </a>
-            </Button>
-
-            <WhatsAppButton variant="outline" phone={contactPhone}>
-              {contactPhone}
-            </WhatsAppButton>
-          </div>
+          <ContactActions className="mt-8" connectHref={connectHref} contactPhone={contactPhone} />
         </div>
 
         <div className="lg:col-span-6">
