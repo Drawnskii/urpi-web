@@ -12,7 +12,7 @@ export function PricingPage() {
   return (
     <main className="relative -mt-16 overflow-x-clip pt-16">
       <GodRays />
-      <section className="mx-auto max-w-4xl px-4 pt-12 pb-16 sm:px-6 lg:pt-18 lg:pb-24">
+      <section className="mx-auto max-w-6xl px-4 pt-12 pb-16 sm:px-6 lg:pt-18 lg:pb-24">
         <h1 className="mx-auto max-w-2xl text-center text-h1 text-balance text-foreground sm:text-display">
           Choose the Right Plan for Your Business
         </h1>

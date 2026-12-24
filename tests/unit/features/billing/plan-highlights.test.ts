@@ -24,3 +24,10 @@ it('lists the modules a plan has and the ones it lacks', () => {
 
   expect(missing.map(({ name }) => name)).toEqual(['Classes and courses', 'CRM'])
 })
+
+it('gives no numbers for a plan sold by contact', () => {
+  const names = planHighlights({ ...BASIC, contact_only: true }).map(({ name }) => name)
+
+  expect(names).toContain('Connects to your ERP or CRM')
+  expect(names.join()).not.toMatch(/\d/)
+})

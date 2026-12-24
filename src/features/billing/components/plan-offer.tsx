@@ -2,6 +2,8 @@ import { useId, type ReactNode } from 'react'
 import { CheckIcon, XIcon } from 'lucide-react'
 
 import { Badge } from '@/shared/components/ui/badge'
+import { WhatsAppButton } from '@/shared/components/whatsapp-button'
+import { CONTACT_PHONE } from '@/shared/config'
 import { formatPrice } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
 
@@ -17,12 +19,14 @@ interface PlanOffersProps {
 /** The plans side by side, in a column where they don't fit */
 export function PlanOffers({ children }: PlanOffersProps) {
   return (
-    <ul
-      aria-label="Plans"
-      className="flex w-full flex-col items-center justify-center gap-6 lg:flex-row lg:items-stretch"
-    >
-      {children}
-    </ul>
+    <div className="@container w-full">
+      <ul
+        aria-label="Plans"
+        className="flex flex-col items-center justify-center gap-6 @4xl:flex-row @4xl:items-stretch"
+      >
+        {children}
+      </ul>
+    </div>
   )
 }
 
@@ -30,7 +34,7 @@ interface PlanOfferProps {
   plan: Plan
   /** Where the business stands with the plan. One it already has is not advertised as the most popular */
   badge?: ReactNode
-  /** What can be done with it, at the bottom */
+  /** What can be done with it, at the bottom. A plan sold by contact has only its own button */
   children: ReactNode
 }
 
@@ -44,11 +48,11 @@ export function PlanOffer({ plan, badge, children }: PlanOfferProps) {
       aria-labelledby={nameId}
       data-lit={isLit || undefined}
       className={cn(
-        'lit-card relative isolate flex w-full max-w-md flex-col rounded-xl border p-6 xl:p-8',
+        'lit-card relative isolate flex w-full max-w-md flex-col rounded-xl border p-6 @4xl:flex-1 @5xl:p-8',
         isLit
           ? // dark: deep teal in both themes, with a focus ring and boxes that show on it. Taller at both ends, so
             // what is inside stays in line with the other cards
-            'dark border-primary bg-primary text-primary-foreground shadow-xl *:[--input:var(--primary-foreground)] *:[--ring:var(--secondary)] lg:-my-4 lg:py-10 xl:py-12'
+            'dark border-primary bg-primary text-primary-foreground shadow-xl *:[--input:var(--primary-foreground)] *:[--ring:var(--secondary)] @4xl:-my-4 @4xl:py-10 @5xl:py-12'
           : 'bg-card text-card-foreground shadow-sm',
       )}
     >
@@ -57,11 +61,16 @@ export function PlanOffer({ plan, badge, children }: PlanOfferProps) {
           {plan.name}
         </h2>
         {isLit ? <Badge variant="secondary">Most Popular</Badge> : badge}
+        {plan.coming_soon && <Badge variant="outline">Coming Soon</Badge>}
       </div>
 
-      <p className="mt-4 flex items-baseline gap-2">
-        <span className="font-heading text-display">{formatPrice(plan.price, plan.currency)}</span>
-        <span className="text-body-sm opacity-80">a month, tax included</span>
+      <p className="mt-4 flex flex-col gap-1">
+        <span className="font-heading text-display">
+          {plan.contact_only ? 'Custom' : formatPrice(plan.price, plan.currency)}
+        </span>
+        <span className="text-body-sm opacity-80">
+          {plan.contact_only ? 'priced for your company' : 'a month, tax included'}
+        </span>
       </p>
 
       <ul className="mt-6 mb-8 flex flex-col gap-3">
@@ -78,7 +87,19 @@ export function PlanOffer({ plan, badge, children }: PlanOfferProps) {
         ))}
       </ul>
 
-      <div className="mt-auto flex flex-col gap-4">{children}</div>
+      <div className="mt-auto flex flex-col gap-4">
+        {plan.contact_only ? (
+          <WhatsAppButton
+            variant="outline"
+            phone={CONTACT_PHONE}
+            message={`Hi! I'd like to know more about ${plan.name} for my company.`}
+          >
+            Contact Us
+          </WhatsAppButton>
+        ) : (
+          children
+        )}
+      </div>
     </li>
   )
 }

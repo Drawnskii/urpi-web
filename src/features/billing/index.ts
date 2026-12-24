@@ -15,3 +15,4 @@ export {
   type Entitlements,
   type Plan,
 } from './model/entitlements'
+export { PLAN_INTEGRATIONS } from './model/plan-highlights'
