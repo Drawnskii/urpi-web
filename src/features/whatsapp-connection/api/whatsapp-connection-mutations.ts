@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { isApiError } from '@/shared/api'
+import { resizeImage } from '@/shared/lib'
 
-import type { WhatsAppConnection } from '../model/whatsapp-connection'
+import type { WhatsAppConnection, WhatsAppProfileInput } from '../model/whatsapp-connection'
 import { whatsAppConnectionApi } from './whatsapp-connection-api'
 import { whatsAppConnectionKeys } from './whatsapp-connection-queries'
 
@@ -34,6 +35,19 @@ export function useFinishWhatsAppConnection() {
 
 export function useCheckPaymentMethod() {
   return useMutation({ mutationFn: whatsAppConnectionApi.checkPaymentMethod, ...useSaveConnection() })
+}
+
+// The photo goes square and small, as WhatsApp shows it
+export function useChangeWhatsAppProfile() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ photo, ...texts }: WhatsAppProfileInput) =>
+      whatsAppConnectionApi.changeProfile({
+        ...texts,
+        photo: photo && (await resizeImage(photo, { size: 640, type: 'image/jpeg', square: true })),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: whatsAppConnectionKeys.profile() }),
+  })
 }
 
 // The tenant has no live number afterwards: null, as GET's 404 would say, without a refetch.
