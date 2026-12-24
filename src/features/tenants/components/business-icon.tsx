@@ -1,19 +1,27 @@
-import { CalendarDaysIcon, GraduationCapIcon, LayersIcon, ShoppingBagIcon, type LucideIcon } from 'lucide-react'
+import {
+  CalendarDaysIcon,
+  GraduationCapIcon,
+  HandshakeIcon,
+  LayersIcon,
+  ShoppingBagIcon,
+  type LucideIcon,
+} from 'lucide-react'
 
 import { cn } from '@/shared/lib/utils'
 
-import type { BusinessType } from '../model/business'
+import type { BusinessModule, BusinessType } from '../model/business'
 
 // A module and the type named after it share an icon
-const ICONS: Record<BusinessType, LucideIcon> = {
+const ICONS: Record<BusinessType | BusinessModule, LucideIcon> = {
   APPOINTMENTS: CalendarDaysIcon,
   ORDERS: ShoppingBagIcon,
   CLASSES: GraduationCapIcon,
   MIXED: LayersIcon,
+  CRM: HandshakeIcon,
 }
 
 interface BusinessIconProps {
-  kind: BusinessType // a module's value too
+  kind: BusinessType | BusinessModule
   className?: string
 }
 

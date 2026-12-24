@@ -3,7 +3,7 @@
 
 export type BusinessType = 'APPOINTMENTS' | 'ORDERS' | 'CLASSES' | 'MIXED'
 
-export type BusinessModule = 'APPOINTMENTS' | 'ORDERS' | 'CLASSES'
+export type BusinessModule = 'APPOINTMENTS' | 'ORDERS' | 'CLASSES' | 'CRM'
 
 // Mirrors BusinessOut: what PUT /business/type and /business/modules/{module} answer
 export interface Business {
@@ -30,4 +30,5 @@ export const BUSINESS_MODULES: { value: BusinessModule; label: string; descripti
     label: 'Classes and courses',
     description: 'Timetables, plans and enrollments. Coming soon: the agent can’t manage them yet.',
   },
+  { value: 'CRM', label: 'CRM', description: 'A board of your chances of a sale: the agent opens and moves them.' },
 ]
