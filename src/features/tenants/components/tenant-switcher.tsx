@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { CheckIcon, ChevronsUpDownIcon, PlusIcon } from 'lucide-react'
 
 import {
@@ -25,14 +25,15 @@ interface TenantSwitcherProps {
 
 interface TenantMarkProps {
   tenant: UserTenant
+  logo?: string | null
   className: string
 }
 
-// The business's initial in a square: its logo, until businesses have one
-function TenantMark({ tenant, className }: TenantMarkProps) {
+// The business's logo in a square, or its initial
+function TenantMark({ tenant, logo, className }: TenantMarkProps) {
   return (
     <span aria-hidden="true" className={className}>
-      {tenantInitial(tenant)}
+      {logo ? <img src={logo} alt="" className="size-full rounded-[inherit] bg-background object-contain" /> : tenantInitial(tenant)}
     </span>
   )
 }
@@ -43,6 +44,8 @@ export function TenantSwitcher({ onTenantChange, onNewBusiness }: TenantSwitcher
   const { data: tenants } = useSuspenseQuery(tenantQueries.list())
   const current = useCurrentTenant()
   const { isMobile } = useSidebar()
+  // The current business's only: the others show their initial
+  const { data: details } = useQuery({ ...tenantQueries.details(), enabled: current !== null })
 
   function handleSelect(selectedId: string) {
     if (selectedId === current?.tenant_id) return
@@ -64,6 +67,7 @@ export function TenantSwitcher({ onTenantChange, onNewBusiness }: TenantSwitcher
               {current ? (
                 <TenantMark
                   tenant={current}
+                  logo={details?.logo}
                   className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-sidebar-primary font-heading text-sidebar-primary-foreground"
                 />
               ) : (

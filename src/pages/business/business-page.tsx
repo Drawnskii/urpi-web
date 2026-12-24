@@ -1,13 +1,24 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 
 import { billingQueries } from '@/features/billing'
 import { BookingSettingsList } from '@/features/bookings'
+import { knowledgeQueries, ProfileSection } from '@/features/knowledge'
 import { SecuritySection } from '@/features/support'
-import { BusinessModuleList, BusinessTypeForm, can, isSupport, TeamList, useCurrentTenant } from '@/features/tenants'
+import {
+  BusinessDetailsForm,
+  BusinessModuleList,
+  BusinessTypeForm,
+  can,
+  DangerZone,
+  isSupport,
+  TeamList,
+  useCurrentTenant,
+} from '@/features/tenants'
 
 export function BusinessPage() {
   const tenant = useCurrentTenant()
   const { data: entitlements } = useQuery(billingQueries.entitlements())
+  const { data: knowledge } = useSuspenseQuery(knowledgeQueries.document())
   // The backend answers booking settings only while the business takes appointments or orders
   const takesBookings = tenant?.modules.some((module) => module === 'APPOINTMENTS' || module === 'ORDERS')
 
@@ -18,6 +29,14 @@ export function BusinessPage() {
         <p className="text-muted-foreground">What {tenant?.name} does, and what the agent can do for it.</p>
       </header>
       <div className="grid gap-10 md:grid-cols-2">
+        <section className="flex min-w-0 flex-col gap-3 md:col-span-2">
+          <h2>Details</h2>
+          <BusinessDetailsForm />
+        </section>
+        {/* The address and how to reach it: the same profile the agent answers from */}
+        <div className="min-w-0 md:col-span-2">
+          <ProfileSection profile={knowledge.profile} canManage={can(tenant, 'MANAGE_AGENT')} />
+        </div>
         <section className="flex min-w-0 flex-col gap-3">
           <h2>Modules</h2>
           <BusinessModuleList />
@@ -42,6 +61,12 @@ export function BusinessPage() {
           <h2>Security</h2>
           <SecuritySection canChange={!isSupport(tenant)} /> {/* support reads it and changes none of it */}
         </section>
+        {tenant && !isSupport(tenant) && (
+          <section className="flex min-w-0 flex-col gap-3 md:col-span-2">
+            <h2>Danger zone</h2>
+            <DangerZone businessName={tenant.name} />
+          </section>
+        )}
       </div>
     </div>
   )
