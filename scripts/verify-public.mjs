@@ -80,8 +80,10 @@ function checkPage(page, html) {
     check(asset.startsWith('/') && existsSync(join(DIST, asset)), url, `bad asset ${asset}`)
     // The fonts the stylesheet names: a build that couldn't resolve one leaves its path in the file
     if (asset.endsWith('.css')) {
-      for (const [, font] of read(asset).matchAll(/url\(([^)]+)\)/g)) {
-        check(font.startsWith('/assets/') && existsSync(join(DIST, font)), url, `bad font ${font.slice(0, 60)}`)
+      for (const [face] of read(asset).matchAll(/@font-face\{[^}]*\}/g)) {
+        for (const [, font] of face.matchAll(/url\(([^)]+)\)/g)) {
+          check(font.startsWith('/assets/') && existsSync(join(DIST, font)), url, `bad font ${font.slice(0, 60)}`)
+        }
       }
     }
   }
