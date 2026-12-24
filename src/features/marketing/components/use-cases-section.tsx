@@ -12,6 +12,7 @@ import { cn } from '@/shared/lib/utils'
 
 import type { UseCase } from '../model/use-case'
 import { DwellTimer } from './dwell-timer'
+import { UseCaseArt } from './use-case-art'
 import { WhatsAppButton } from './whatsapp-button'
 
 // How far a finger travels across the cards to move them
@@ -150,7 +151,7 @@ function UseCaseCard({ useCase, contactPhone, place, isCopy, isJumping }: UseCas
       aria-hidden={isCopy || undefined}
       style={{ '--place': place } as CSSProperties}
       className={cn(
-        'flex scroll-mt-24 flex-col items-start overflow-hidden rounded-xl border border-border bg-card p-6 text-card-foreground xl:p-8',
+        'flex scroll-mt-24 flex-col items-start rounded-xl border border-border bg-card p-6 text-card-foreground xl:p-8',
         // The carousel: every card in the same cell, each moved to its place
         'motion-safe:col-start-1 motion-safe:row-start-1 motion-safe:w-[min(80vw,--spacing(96))] motion-safe:lg:w-[calc((100%-2*var(--gap))/3)]',
         'motion-safe:transform-[translateX(calc(var(--place)*(100%+var(--gap))))] motion-safe:transition-transform motion-safe:duration-(--duration-glide) motion-safe:ease-glide',
@@ -160,11 +161,7 @@ function UseCaseCard({ useCase, contactPhone, place, isCopy, isJumping }: UseCas
     >
       <h3 className="text-h4 text-muted-foreground">{useCase.title}</h3>
 
-      {/* TODO: the illustration goes in here. It may be wider than the card, which cuts it at its edges */}
-      <div
-        aria-hidden="true"
-        className="my-6 flex h-60 w-full items-center justify-center rounded-lg border border-dashed border-border bg-muted/50"
-      />
+      <UseCaseArt id={useCase.id} />
 
       <p className="mb-6 font-heading text-h2">{useCase.outcome}</p>
 

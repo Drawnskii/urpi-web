@@ -1,6 +1,8 @@
+export type UseCaseId = 'client-support' | 'bookings' | 'orders' | 'enrollments' | 'payments' | 'leads'
+
 export interface UseCase {
   /** Its address on the page: the header's Features menu links to it */
-  id: string
+  id: UseCaseId
   title: string
   /** What the agent gets done, in about 50 characters */
   outcome: string
