@@ -20,6 +20,7 @@ export interface BusinessStats {
   signups: number
   previous_signups: number
   signups_per_day: { day: string; count: number }[]
+  onboarding: Count[] // every step of the checklist, in its order
 }
 
 // Mirrors CostsOut

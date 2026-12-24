@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
+import { ONBOARDING_STEPS, type OnboardingStepKey } from '@/features/onboarding'
 import { changeOf, DayBars, StatCard } from '@/features/stats'
 import type { BusinessType } from '@/features/tenants'
 import { Skeleton } from '@/shared/components/ui/skeleton'
@@ -63,6 +64,10 @@ export function BusinessNumbers({ range }: { range: PlatformRange }) {
         />
       </div>
       <DayBars title="Signups per day" days={stats.signups_per_day.map(({ day, count }) => ({ day, value: count }))} format={formatCount} />
+      <Counts
+        title="Onboarding: businesses that did each step"
+        counts={stats.onboarding.map(({ key, count }) => ({ label: ONBOARDING_STEPS[key as OnboardingStepKey].title, count }))}
+      />
       <p className="text-body-sm text-muted-foreground">
         Plans, subscriptions, pilots, MRR and churn arrive with billing: nothing stores them yet.
       </p>
