@@ -1,6 +1,6 @@
 export { whatsAppConnectionLiveEvents } from './api/whatsapp-connection-events'
 export { whatsAppConnectionQueries } from './api/whatsapp-connection-queries'
 export { ConnectWhatsApp } from './components/connect-whatsapp'
-export { PaymentMethodCard } from './components/payment-method-card'
+export { CardNeededBanner, PaymentMethodCard } from './components/payment-method-card'
 export { PaymentMethodDialog } from './components/payment-method-dialog'
 export { WhatsAppProfile } from './components/whatsapp-profile'

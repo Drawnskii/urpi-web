@@ -6,4 +6,11 @@ export { OwnerTaxData } from './components/owner-tax-data'
 export { PlanCard } from './components/plan-card'
 export { TaxDataForm } from './components/tax-data-form'
 export { buyerInput, checkBuyer, emptyBuyer, type BillingDetails, type BuyerErrors } from './model/buyer'
-export { billingNotice, isReadOnly, periodNote, PLAN_STATUS_LABELS, type Entitlements } from './model/entitlements'
+export {
+  billingNotice,
+  periodNote,
+  PLAN_STATUS_LABELS,
+  type BusinessLock,
+  type Entitlements,
+  type Plan,
+} from './model/entitlements'

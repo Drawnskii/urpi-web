@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
+import { Link } from '@tanstack/react-router'
 import { CircleCheckIcon, LoaderCircleIcon } from 'lucide-react'
 import { useId } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
+import { useConnectionLock, WriteLockContext } from '@/shared/hooks'
 import { formatDateTime } from '@/shared/lib'
 
 import { useCheckPaymentMethod } from '../api/whatsapp-connection-mutations'
@@ -46,21 +48,11 @@ export function PaymentMethodCard() {
         here.
       </p>
       <div className="flex flex-wrap gap-2">
-        <Button asChild>
-          <a href={WHATSAPP_MANAGER_URL} target="_blank" rel="noreferrer">
-            Open WhatsApp Manager
-          </a>
-        </Button>
-        <Button writes type="button" variant="outline" onClick={() => check.mutate()} disabled={check.isPending}>
-          {check.isPending && <LoaderCircleIcon data-icon="inline-start" aria-hidden="true" className="animate-spin" />}
-          {check.isPending ? 'Checking…' : 'Check again'}
-        </Button>
+        <PaymentMethodActions check={check} />
       </div>
       {/* What this check answered, not the card's state: a refused send can bring the card back later */}
       {check.data?.payment_method_ready === false ? (
-        <output className="text-body-sm">
-          Meta shows no payment method yet. If you just added it, check again in a few minutes.
-        </output>
+        <NoneYet />
       ) : (
         checkedAt && (
           <small className="text-muted-foreground">
@@ -68,11 +60,74 @@ export function PaymentMethodCard() {
           </small>
         )
       )}
-      {check.error && (
-        <p role="alert" className="text-body-sm text-destructive">
-          Couldn't check: {check.error.message}
-        </p>
-      )}
+      {check.error && <CheckFailed error={check.error} />}
     </section>
+  )
+}
+
+// Above every page while the plan needs a payment method at Meta and Meta shows none: nothing is saved or sent
+// until it does. canConnect: whether this person may connect the number
+export function CardNeededBanner({ canConnect }: { canConnect: boolean }) {
+  const { data: connection } = useQuery(whatsAppConnectionQueries.detail())
+  const check = useCheckPaymentMethod()
+  const isConnected = connection?.status === 'ACTIVE'
+
+  return (
+    <div role="alert" className="flex flex-wrap items-center gap-2 border-b bg-destructive/10 px-4 py-2">
+      <p className="text-body-sm text-destructive">
+        Your plan needs a payment method at Meta. Until there is one, you can read, but nothing is saved or sent.
+      </p>
+      {isConnected ? (
+        <>
+          <PaymentMethodActions check={check} size="sm" />
+          {check.data?.payment_method_ready === false && <NoneYet />}
+          {check.error && <CheckFailed error={check.error} />}
+        </>
+      ) : (
+        connection &&
+        canConnect && (
+          <Button asChild size="sm" variant="outline">
+            <Link to="/whatsapp">Connect your number</Link>
+          </Button>
+        )
+      )}
+    </div>
+  )
+}
+
+// Where a payment method is added, and the check once it is. The check works while the card lock holds the rest
+function PaymentMethodActions({ check, size }: { check: ReturnType<typeof useCheckPaymentMethod>; size?: 'sm' }) {
+  const lock = useConnectionLock()
+
+  return (
+    <>
+      <Button asChild size={size}>
+        <a href={WHATSAPP_MANAGER_URL} target="_blank" rel="noreferrer">
+          Open WhatsApp Manager
+        </a>
+      </Button>
+      <WriteLockContext value={lock}>
+        <Button writes type="button" size={size} variant="outline" onClick={() => check.mutate()} disabled={check.isPending}>
+          {check.isPending && <LoaderCircleIcon data-icon="inline-start" aria-hidden="true" className="animate-spin" />}
+          {check.isPending ? 'Checking…' : 'Check again'}
+        </Button>
+      </WriteLockContext>
+    </>
+  )
+}
+
+function NoneYet() {
+  return (
+    <output className="text-body-sm">
+      Meta shows no payment method yet. If you just added it, check again in a few minutes.
+    </output>
+  )
+}
+
+function CheckFailed({ error }: { error: Error }) {
+  return (
+    <p role="alert" className="text-body-sm text-destructive">
+      Couldn't check: {error.message}
+    </p>
   )
 }

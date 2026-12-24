@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 
+import { billingQueries } from '@/features/billing'
 import { orderLiveEvents } from '@/features/bookings'
 import { chatLiveEvents } from '@/features/chats'
 import { templateLiveEvents } from '@/features/message-templates'
@@ -30,6 +31,13 @@ export function useLiveEvents() {
         whatsAppConnectionLiveEvents(queryClient),
         notificationLiveEvents(queryClient),
         orderLiveEvents(queryClient),
+        // A card found or gone at Meta locks or unlocks a plan that needs one
+        {
+          events: {
+            'whatsapp_connection.updated': () =>
+              void queryClient.invalidateQueries({ queryKey: billingQueries.entitlements().queryKey }),
+          },
+        },
       ],
       onFirstReady: () => {
         const readyAt = Date.now()

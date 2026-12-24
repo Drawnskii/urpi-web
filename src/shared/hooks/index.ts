@@ -2,4 +2,4 @@ export { subscribeToVisibility, useDocumentVisible } from './use-document-visibl
 export { useDebouncedValue } from './use-debounced-value'
 export { useHoverPopover } from './use-hover-popover'
 export { isMobileScreen, useIsMobile } from './use-mobile'
-export { lockedProps, useWriteLock, WriteLockContext } from './write-lock'
+export { ConnectionLockContext, lockedProps, useConnectionLock, useWriteLock, WriteLockContext } from './write-lock'
