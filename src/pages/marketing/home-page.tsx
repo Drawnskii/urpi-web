@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import {
   ArrowRightIcon,
   Bookmark,
@@ -9,6 +10,7 @@ import {
   CLIENTS,
   CONTACT_PHONE,
   FaqSection,
+  GodRays,
   HeroChatPreview,
   HowItWorksSection,
   LogoCloud,
@@ -37,7 +39,7 @@ const STEP_IMAGES = { connect: stepConnectImage, teach: stepTeachImage, try: ste
 export function HomePage() {
   return (
     <main className="relative -mt-16 overflow-x-clip pt-16">
-      <HeroGodRays />
+      <GodRays />
       {/* 1. HERO SECTION */}
       <section className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-10 pt-12 pb-20 lg:grid-cols-2 lg:gap-8 lg:pt-18 lg:pb-6">
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
@@ -69,7 +71,7 @@ export function HomePage() {
             </Button>
 
             <Button size="lg" variant="outline" asChild>
-              <a href="#pricing">See Prices</a>
+              <Link to="/pricing">See Prices</Link>
             </Button>
           </div>
         </div>
@@ -114,22 +116,5 @@ export function HomePage() {
 
       <FaqSection headline="Frequently Asked Questions" questions={QUESTIONS} contactPhone={CONTACT_PHONE} />
     </main>
-  )
-}
-
-function HeroGodRays() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 -z-10 overflow-hidden"
-    >
-      <div className="absolute -top-32 right-[8%] h-140 w-52 motion-safe:animate-[ray-drift_10s_linear_infinite] bg-linear-to-b from-primary/35 via-chart-3/18 to-transparent blur-2xl dark:from-secondary/28 dark:via-chart-3/16" />
-
-      <div className="absolute -top-24 right-[24%] h-125 w-40 motion-safe:animate-[ray-drift_13s_linear_-4s_infinite] bg-linear-to-b from-chart-3/30 via-primary/15 to-transparent blur-2xl dark:from-chart-2/22 dark:via-chart-3/12" />
-
-      <div className="absolute -top-20 right-[40%] h-110 w-28 motion-safe:animate-[ray-drift_9s_linear_-7s_infinite] bg-linear-to-b from-primary/25 via-chart-3/10 to-transparent blur-xl dark:from-secondary/18 dark:via-chart-2/10" />
-
-      <div className="absolute -top-28 left-[20%] h-120 w-36 motion-safe:animate-[ray-drift_15s_linear_-10s_infinite] bg-linear-to-b from-primary/28 via-chart-3/14 to-transparent blur-2xl dark:from-secondary/22 dark:via-chart-3/12" />
-    </div>
   )
 }

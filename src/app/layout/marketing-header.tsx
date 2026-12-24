@@ -36,25 +36,25 @@ interface NavLink {
 const featureLinks: NavLink[] = [
   {
     title: 'Client Support',
-    href: '#client-support',
+    href: '/#client-support',
     description: 'Automate inquiries and assist clients 24/7 via WhatsApp.',
     icon: SparklesIcon,
   },
   {
     title: 'Orders',
-    href: '#orders',
+    href: '/#orders',
     description: 'Manage and track customer orders effortlessly.',
     icon: Package,
   },
   {
     title: 'Bookings',
-    href: '#bookings',
+    href: '/#bookings',
     description: 'Manage appointments and schedules with your clients.',
     icon: Calendar,
   },
   {
     title: 'Enrollments',
-    href: '#enrollments',
+    href: '/#enrollments',
     description: 'Handle your courses, registrations, and students.',
     icon: GraduationCap,
   },
@@ -113,9 +113,9 @@ export function MarketingHeader() {
 
             <NavigationMenuItem>
               <NavigationMenuLink asChild>
-                <a href="#pricing" className="rounded-md px-3 py-2 text-body-sm hover:bg-accent">
+                <Link to="/pricing" className="rounded-md px-3 py-2 text-body-sm hover:bg-accent">
                   Pricing
-                </a>
+                </Link>
               </NavigationMenuLink>
             </NavigationMenuItem>
           </NavigationMenuList>
@@ -172,6 +172,13 @@ function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
             </li>
           ))}
         </ul>
+        <Link
+          to="/pricing"
+          onClick={onClose}
+          className="mt-2 rounded-md p-2 text-body-sm font-medium transition-colors hover:bg-muted"
+        >
+          Pricing
+        </Link>
       </div>
 
       <div className="mt-6">
