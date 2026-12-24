@@ -6,6 +6,14 @@ export interface User {
   last_name: string | null
 }
 
+// Mirrors ChangeNameIn
+export interface ChangeNameInput {
+  first_name: string
+  last_name: string | null
+}
+
+export const NAME_MAX_LENGTH = 100
+
 // Mirrors LogoutOut: where the browser goes so WorkOS ends its session too, then back to /signed-out
 export interface LogoutResult {
   logout_url: string

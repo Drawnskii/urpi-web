@@ -1,5 +1,6 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { ChevronsUpDownIcon, LogOutIcon } from 'lucide-react'
+import { ChevronsUpDownIcon, LogOutIcon, UserIcon } from 'lucide-react'
+import { useState } from 'react'
 
 import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar'
 import {
@@ -15,6 +16,7 @@ import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/s
 import { useLogout } from '../api/auth-mutations'
 import { authQueries } from '../api/auth-queries'
 import { userDisplayName, userInitial, type User } from '../model/user'
+import { ProfileDialog } from './profile-dialog'
 
 interface UserSummaryProps {
   user: User
@@ -40,6 +42,7 @@ export function UserMenu() {
   const { data: user } = useSuspenseQuery(authQueries.me())
   const logout = useLogout()
   const { isMobile } = useSidebar()
+  const [isEditing, setIsEditing] = useState(false)
 
   function handleLogoutSelect(event: Event) {
     // Keep the menu open: it says "Logging out…" until the browser leaves for WorkOS
@@ -68,6 +71,10 @@ export function UserMenu() {
               </div>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <DropdownMenuItem onSelect={() => setIsEditing(true)}>
+              <UserIcon aria-hidden="true" />
+              Your profile
+            </DropdownMenuItem>
             <DropdownMenuItem disabled={logout.isPending} onSelect={handleLogoutSelect}>
               <LogOutIcon aria-hidden="true" />
               {logout.isPending ? 'Logging out…' : 'Log out'}
@@ -79,6 +86,7 @@ export function UserMenu() {
             )}
           </DropdownMenuContent>
         </DropdownMenu>
+        <ProfileDialog user={user} isOpen={isEditing} onClose={() => setIsEditing(false)} />
       </SidebarMenuItem>
     </SidebarMenu>
   )
