@@ -1,3 +1,4 @@
+export { ClosingPanel } from './components/closing-panel'
 export { CtaSection } from './components/cta-section'
 export { FaqSection } from './components/faq-section'
 export { HeroChatPreview } from './components/hero-chat-preview'

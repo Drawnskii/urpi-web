@@ -1,15 +1,26 @@
 import { Outlet } from '@tanstack/react-router'
 
+import { APP_LOGIN_URL } from '@/features/auth'
+import { ClosingPanel, CONTACT_PHONE, CtaSection } from '@/features/marketing'
+
 import { MarketingFooter } from './marketing-footer'
 import { MarketingHeader } from './marketing-header'
 
-// Every marketing page: a header navigation bar over it, and the footer with less relevant pages
+// Every marketing page: a header navigation bar over it, and under it the last call and the footer with less relevant
+// pages, on one backdrop
 export function MarketingLayout() {
   return (
     <>
       <MarketingHeader />
       <Outlet />
-      <MarketingFooter />
+      <ClosingPanel>
+        <CtaSection
+          headline="Your Next Client Is Already on WhatsApp"
+          connectHref={APP_LOGIN_URL}
+          contactPhone={CONTACT_PHONE}
+        />
+        <MarketingFooter />
+      </ClosingPanel>
     </>
   )
 }

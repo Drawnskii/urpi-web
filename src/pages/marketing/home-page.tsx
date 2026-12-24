@@ -8,7 +8,6 @@ import { APP_LOGIN_URL } from '@/features/auth'
 import {
   CLIENTS,
   CONTACT_PHONE,
-  CtaSection,
   FaqSection,
   HeroChatPreview,
   HowItWorksSection,
@@ -114,12 +113,6 @@ export function HomePage() {
       />
 
       <FaqSection headline="Frequently Asked Questions" questions={QUESTIONS} contactPhone={CONTACT_PHONE} />
-
-      <CtaSection
-        headline="Your Next Client Is Already on WhatsApp"
-        connectHref={APP_LOGIN_URL}
-        contactPhone={CONTACT_PHONE}
-      />
     </main>
   )
 }
