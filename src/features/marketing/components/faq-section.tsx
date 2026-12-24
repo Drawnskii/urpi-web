@@ -17,10 +17,10 @@ export function FaqSection({ headline, questions, contactPhone }: FaqSectionProp
       {/* items-start: the headline stays put while the list changes */}
       <div className="mx-auto grid max-w-6xl items-start gap-8 px-4 sm:px-6 lg:grid-cols-5 lg:gap-12">
         <div className="text-center lg:col-span-2 lg:text-left">
-          <h2 id="faq-section-heading" className="mx-auto max-w-xs text-h1 text-balance text-foreground lg:mx-0">
+          <h2 id="faq-section-heading" className="text-h1 text-foreground">
             {headline}
           </h2>
-          <p className="mx-auto mt-4 max-w-sm text-body-sm text-balance text-muted-foreground lg:mx-0">
+          <p className="mt-4 text-body-sm text-muted-foreground">
             Can’t find what you’re looking for?{' '}
             <WhatsAppButton
               variant="link"
