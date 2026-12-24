@@ -5,6 +5,7 @@ import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar'
 import { cn } from '@/shared/lib/utils'
 
 import type { Testimonial } from '../model/testimonial'
+import { DwellTimer } from './dwell-timer'
 import { MockPortrait } from './mock-portrait'
 
 // Cards drawn on each side of the center one: enough to come in and leave out of sight on a wide screen
@@ -52,18 +53,7 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
           })}
         </ul>
 
-        {/* The wait before the next card, never seen. Its end moves the row, so pausing it pauses the carousel */}
-        <span
-          key={center}
-          aria-hidden="true"
-          onAnimationEnd={() => setCenter((current) => current + 1)}
-          className={cn(
-            'absolute size-0 motion-safe:animate-dwell',
-            'group-hover/carousel:[animation-play-state:paused]',
-            'group-has-focus-visible/carousel:[animation-play-state:paused]',
-            'group-active/carousel:[animation-play-state:paused]',
-          )}
-        />
+        <DwellTimer key={center} onEnd={() => setCenter((current) => current + 1)} />
       </div>
     </section>
   )

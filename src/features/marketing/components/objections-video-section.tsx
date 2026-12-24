@@ -1,10 +1,10 @@
 import { ArrowRightIcon } from 'lucide-react'
 
-import { WhatsAppIcon } from '@/shared/components/icons/whatsapp-icon'
 import { Button } from '@/shared/components/ui/button'
 
 import type { ObjectionAnswer } from '../model/objection'
 import { VideoPlayer } from './video-player'
+import { WhatsAppButton } from './whatsapp-button'
 
 interface ObjectionsVideoSectionProps {
   headline: string
@@ -55,16 +55,9 @@ export function ObjectionsVideoSection({
               </a>
             </Button>
 
-            <Button asChild variant="outline" size="lg">
-              <a
-                href={`https://wa.me/${contactPhone.replace(/\D/g, '')}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {contactPhone}
-                <WhatsAppIcon data-icon="inline-end" aria-hidden="true" />
-              </a>
-            </Button>
+            <WhatsAppButton variant="outline" phone={contactPhone}>
+              {contactPhone}
+            </WhatsAppButton>
           </div>
         </div>
 
