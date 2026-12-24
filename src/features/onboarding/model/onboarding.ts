@@ -10,6 +10,7 @@ export type OnboardingStepKey =
   | 'TRY_AGENT'
   | 'NOTIFICATIONS'
   | 'GO_LIVE'
+  | 'INVITE_TEAM'
 
 export type OnboardingTask = 'CATALOG' | 'HOURS' | 'FAQS' | 'TEST_CHAT' | 'PHONE'
 
@@ -70,6 +71,12 @@ export const ONBOARDING_STEPS = {
     description: 'From then on it answers your clients, always or only while you are closed.',
     to: '/agent',
     action: 'Turn it on',
+  },
+  INVITE_TEAM: {
+    title: 'Invite your team',
+    description: 'Whoever answers with you signs in with their own email.',
+    to: '/business',
+    action: 'Invite someone',
   },
 } as const satisfies Record<OnboardingStepKey, { title: string; description: string; to: string; action: string }>
 
