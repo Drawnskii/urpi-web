@@ -6,7 +6,8 @@ RUN npm install --global pnpm@12.14.0
 COPY package.json pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY . .
-# No .env here (.dockerignore): the admin app calls /api on its own host
+# No .env here (.dockerignore): the admin app calls /api on its own host. Its errors' address in Sentry is handed in
+ARG VITE_SENTRY_DSN
 RUN pnpm build:admin
 
 FROM caddy:2.11
