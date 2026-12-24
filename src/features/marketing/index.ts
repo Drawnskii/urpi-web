@@ -1,5 +1,7 @@
 export { HeroChatPreview } from './components/hero-chat-preview'
 export { LogoCloud } from './components/logo-cloud'
 export { ObjectionsVideoSection } from './components/objections-video-section'
+export { TestimonialsSection } from './components/testimonials-section'
 export { CLIENTS } from './data/clients'
+export { TESTIMONIALS } from './data/testimonials'
 export { OBJECTIONS } from './model/objection'

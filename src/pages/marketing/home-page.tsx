@@ -11,6 +11,8 @@ import {
   LogoCloud,
   OBJECTIONS,
   ObjectionsVideoSection,
+  TESTIMONIALS,
+  TestimonialsSection,
 } from '@/features/marketing'
 import { WhatsAppIcon } from '@/shared/components/icons/whatsapp-icon'
 import { Button } from '@/shared/components/ui/button'
@@ -70,7 +72,7 @@ export function HomePage() {
         contactPhone="+593 96 798 7972"
       />
 
-      {/* TODO: Section 4 - More testimonials (Videos testimonials are the best or text and image. If no image quote from an external provider like google reviews) */}
+      <TestimonialsSection testimonials={TESTIMONIALS} />
 
       {/* TODO: Section 5 - Services, Features, Or Benefits (Carrousel or list of features of URPI at a glance each use case must have its page where more detailed explanations are given. A CTA to Contact for more info ) */}
 
