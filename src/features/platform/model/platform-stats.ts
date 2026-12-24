@@ -60,6 +60,7 @@ export interface QueueState {
   oldest_seconds: number | null
   late_after_seconds: number
   late: boolean
+  gave_up: number // jobs that kept failing and aren't tried again
 }
 
 export interface Operations {

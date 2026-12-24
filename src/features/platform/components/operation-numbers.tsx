@@ -53,6 +53,7 @@ function Queues({ queues }: { queues: QueueState[] }) {
             </div>
             <div className="flex items-center gap-2">
               {queue.late && <Badge variant="destructive">Late</Badge>}
+              {queue.gave_up > 0 && <Badge variant="destructive">{formatCount(queue.gave_up)} gave up</Badge>}
               <span className="text-h3 tabular-nums">{formatCount(queue.waiting)}</span>
             </div>
           </li>
