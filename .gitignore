@@ -16,11 +16,13 @@ dist-ssr/
 .cache/
 coverage/
 
-# Environment (keep the template)
+# Environment (keep the template, and the builds' public values)
 .env
 .env.*
 *.local
 !.env.example
+!.env.production
+!.env.staging
 
 # Logs
 logs/
