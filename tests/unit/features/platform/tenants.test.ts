@@ -34,6 +34,7 @@ const SHOP: TenantRow = {
   failed_sends: 0,
   subscription: null,
   country: 'EC',
+  lock: null,
 }
 const SALON: TenantRow = { ...SHOP, tenant_id: 't2', name: 'Salón Sol', business_type: 'APPOINTMENTS', connection: null }
 
@@ -56,6 +57,15 @@ describe('healthFlags', () => {
       'Connection stuck',
       '3 failed sends',
     ])
+  })
+})
+
+describe('a locked business', () => {
+  const connection = { ...SHOP.connection!, payment_method_ready: false }
+
+  it('says why, once', () => {
+    expect(healthFlags({ ...SHOP, connection, lock: 'CARD_NEEDED' })).toEqual(['Read-only: no payment method at Meta'])
+    expect(healthFlags({ ...SHOP, lock: 'PLAN_LAPSED' })).toEqual(['Read-only: plan lapsed'])
   })
 })
 

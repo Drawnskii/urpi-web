@@ -1,9 +1,10 @@
 import { AgentCatalog } from './agent-catalog'
 import { AnnouncementManager } from './announcement-manager'
 import { ModelPrices } from './model-prices'
+import { PlanManager } from './plan-manager'
 
-// What Urpi's staff configure, and what they only read: the notice every business sees is theirs to write; plans, the
-// AI's prices and Urpi's own intentions and tools are shown, since they are billing, settings and seed data
+// What Urpi's staff configure, and what they only read: the notice every business sees and the plans are theirs to
+// write; the AI's prices and Urpi's own intentions and tools are shown, since they are settings and seed data
 export function PlatformConfig() {
   return (
     <div className="flex flex-col gap-8">
@@ -35,9 +36,9 @@ export function PlatformConfig() {
       </section>
       <section aria-labelledby="plans-title" className="flex flex-col gap-3">
         <h2 id="plans-title" className="text-h3">
-          Plans and prices
+          Plans
         </h2>
-        <p className="text-body-sm text-muted-foreground">Arrive with billing: there are no plans to configure yet.</p>
+        <PlanManager />
       </section>
     </div>
   )

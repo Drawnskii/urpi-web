@@ -23,6 +23,7 @@ export const platformQueries = {
       placeholderData: keepPreviousData,
     }),
   tenants: () => queryOptions({ queryKey: [...platformQueries.all(), 'tenants'], queryFn: platformApi.tenants }),
+  plans: () => queryOptions({ queryKey: [...platformQueries.all(), 'plans'], queryFn: platformApi.plans }),
   // The numbers move all day but are read, not watched: a minute of staleness is fine
   announcements: () => queryOptions({ queryKey: [...platformQueries.all(), 'announcements'], queryFn: platformApi.announcements }),
   // Settings and seed data: they change with a deploy

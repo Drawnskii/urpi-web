@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { leavePage } from '@/shared/api'
 
 import type { PublishAnnouncementInput } from '../model/config'
+import type { PlanFields } from '../model/plans'
 import type { TenantAction } from '../model/tenants'
 import { platformApi } from './platform-api'
 import { platformQueries } from './platform-queries'
@@ -63,6 +64,19 @@ export function useEndAnnouncement() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (announcementId: string) => platformApi.endAnnouncement(announcementId),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: platformQueries.all() }),
+  })
+}
+
+// isNew: a plan is added under that code, else the one with it is changed. However it went, the plans and the audit
+// log are read again
+export function useSavePlan() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ code, isNew, fields }: { code: string; isNew?: boolean; fields: PlanFields }) => {
+      if (isNew) await platformApi.createPlan({ ...fields, code })
+      else await platformApi.updatePlan(code, fields)
+    },
     onSettled: () => queryClient.invalidateQueries({ queryKey: platformQueries.all() }),
   })
 }

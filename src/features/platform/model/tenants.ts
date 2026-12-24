@@ -1,6 +1,6 @@
 // The businesses as Urpi's staff see them (GET /admin/tenants). Money is a decimal string of US dollars; the
 // month is UTC's, the same on the list and on a business's page
-import { PLAN_STATUS_LABELS, type Entitlements } from '@/features/billing'
+import { PLAN_STATUS_LABELS, type BusinessLock, type Entitlements } from '@/features/billing'
 import type { UsagePurpose } from '@/features/stats'
 import type { SupportSession } from '@/features/support'
 import { BUSINESS_TYPES, type BusinessModule, type BusinessType, type Invitation } from '@/features/tenants'
@@ -33,6 +33,7 @@ export interface TenantRow {
   failed_sends: number // the last 7 days
   subscription: Entitlements | null // null: no plan yet; a pilot starts one
   country: string // ISO 3166-1, one of COUNTRIES
+  lock: BusinessLock | null // why nobody in it can save anything
 }
 
 // Mirrors TenantPageOut
@@ -69,7 +70,8 @@ export type TenantAction =
   | { kind: 'retry-connection' }
   | { kind: 'agent-off' }
   | { kind: 'feature'; flag: string; enabled: boolean | null } // null: follow the default again
-  | { kind: 'pilot'; until: string }
+  | { kind: 'pilot'; until: string; plan: string }
+  | { kind: 'plan'; plan: string } // at once, without charging
   | { kind: 'resend-invitation'; invitationId: string }
 
 export const SUSPENSION_REASON_MAX_LENGTH = 500
@@ -102,12 +104,15 @@ export const AGENT_MODE_LABELS: Record<TenantPage['agent_mode'], string> = {
 }
 
 // What needs a person's eye, the worst first
-export function healthFlags({ suspended_at, connection, failed_sends }: TenantRow): string[] {
+export function healthFlags({ suspended_at, connection, failed_sends, lock }: TenantRow): string[] {
+  const noCard = connection?.status === 'ACTIVE' && !connection.payment_method_ready
   return [
     suspended_at && 'Suspended',
+    lock === 'PLAN_LAPSED' && 'Read-only: plan lapsed',
+    lock === 'CARD_NEEDED' && 'Read-only: no payment method at Meta',
     connection?.status === 'DISCONNECTED' && 'Number disconnected',
     connection?.status === 'CONNECTING' && 'Connection stuck',
-    connection?.status === 'ACTIVE' && !connection.payment_method_ready && 'No payment method at Meta',
+    noCard && lock !== 'CARD_NEEDED' && 'No payment method at Meta',
     failed_sends > 0 && `${failed_sends} failed ${failed_sends === 1 ? 'send' : 'sends'}`,
   ].filter((flag): flag is string => Boolean(flag))
 }

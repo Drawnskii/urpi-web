@@ -1,16 +1,20 @@
+import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 
 import { roleLabel } from '@/features/tenants'
 import { DatePicker } from '@/shared/components/date-picker'
 import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
+import { LabelledSelect } from '@/shared/components/labelled-select'
 import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from '@/shared/components/ui/alert-dialog'
 import { Button } from '@/shared/components/ui/button'
 import { Textarea } from '@/shared/components/ui/textarea'
 import { toLocalDay } from '@/shared/lib'
 
 import { useTenantAction } from '../api/platform-mutations'
+import { platformQueries } from '../api/platform-queries'
 import { FEATURE_LABELS } from '../model/config'
+import { moveWarnings } from '../model/plans'
 import { pilotUntil, SUSPENSION_REASON_MAX_LENGTH, type TenantAction, type TenantPage } from '../model/tenants'
 
 interface ActionButtonProps {
@@ -96,9 +100,50 @@ function SuspendButton({ tenantId, name }: { tenantId: string; name: string }) {
   )
 }
 
+// The plans staff may put a business on, those off sale too, and the one picked
+function usePlanChoice(tenant: TenantPage) {
+  const { data: plans = [] } = useQuery(platformQueries.plans())
+  const own = tenant.subscription?.plan?.code ?? ''
+  const [code, setCode] = useState(own)
+  return {
+    code,
+    setCode,
+    reset: () => setCode(own),
+    picked: plans.find((plan) => plan.code === code),
+    options: Object.fromEntries(plans.map((plan) => [plan.code, plan.name])),
+  }
+}
+
+// Now and without charging
+function ChangePlanButton({ tenant }: { tenant: TenantPage }) {
+  const choice = usePlanChoice(tenant)
+  const { members, invitations, connection } = tenant
+  const people = members.length + invitations.filter((invitation) => !invitation.expired).length
+  const warnings = choice.picked ? moveWarnings(choice.picked, people, Boolean(connection?.payment_method_ready)) : []
+
+  return (
+    <ActionButton
+      tenantId={tenant.tenant_id}
+      label="Change plan"
+      title={`Change ${tenant.name}'s plan?`}
+      description="It has the new plan at once, and nothing is charged. A downgrade it paid ahead is dropped."
+      action={() => (choice.code ? { kind: 'plan', plan: choice.code } : 'Pick a plan.')}
+      onClose={choice.reset}
+    >
+      <LabelledSelect id="tenant-plan" label="Plan" value={choice.code} options={choice.options} onChange={choice.setCode} />
+      {warnings.map((line) => (
+        <p key={line} className="text-body-sm text-destructive">
+          {line}
+        </p>
+      ))}
+    </ActionButton>
+  )
+}
+
 // Gives a pilot or moves its end (D-12). Not offered while the business pays
 function PilotButton({ tenant }: { tenant: TenantPage }) {
   const [day, setDay] = useState('')
+  const choice = usePlanChoice(tenant)
   const running = tenant.subscription?.status === 'PILOT'
   const label = running ? 'Move pilot end' : 'Give a pilot'
   // A past day ends a running pilot; given to a business without a plan, it would leave it read-only at once
@@ -110,9 +155,16 @@ function PilotButton({ tenant }: { tenant: TenantPage }) {
       label={label}
       title={`${label}: ${tenant.name}`}
       description={`Free until the end of the day you pick.${running ? ' A day already past ends the pilot now.' : ''}`}
-      action={() => (day ? { kind: 'pilot', until: pilotUntil(day) } : 'Pick a day.')}
-      onClose={() => setDay('')}
+      action={() => {
+        if (!choice.code) return 'Pick a plan.'
+        return day ? { kind: 'pilot', until: pilotUntil(day), plan: choice.code } : 'Pick a day.'
+      }}
+      onClose={() => {
+        setDay('')
+        choice.reset()
+      }}
     >
+      <LabelledSelect id="pilot-plan" label="Plan" value={choice.code} options={choice.options} onChange={choice.setCode} />
       <FormField id="pilot-until" label="Free until">
         <DatePicker id="pilot-until" value={day} onChange={setDay} min={running ? undefined : today} />
       </FormField>
@@ -173,6 +225,11 @@ export function TenantActions({ tenant }: { tenant: TenantPage }) {
       {tenant.subscription?.status !== 'ACTIVE' && (
         <li>
           <PilotButton tenant={tenant} />
+        </li>
+      )}
+      {tenant.subscription?.status && (
+        <li>
+          <ChangePlanButton tenant={tenant} />
         </li>
       )}
       {tenant.agent_mode !== 'OFF' && (

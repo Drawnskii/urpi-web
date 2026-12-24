@@ -4,6 +4,7 @@ import { http } from '@/shared/api'
 
 import type { AuditEntry, Enrollment, Staff } from '../model/platform'
 import type { Announcement, AgentCatalog, ModelPrice, PublishAnnouncementInput } from '../model/config'
+import type { AdminPlan, PlanFields } from '../model/plans'
 import type { BusinessStats, Costs, Operations, PlatformRange } from '../model/platform-stats'
 import type { TenantAction, TenantPage, TenantRow } from '../model/tenants'
 
@@ -25,7 +26,9 @@ function actionRequest(action: TenantAction): [path: string, method: string, bod
     case 'feature':
       return [`features/${action.flag}`, 'PUT', { enabled: action.enabled }]
     case 'pilot':
-      return ['pilot', 'PUT', { until: action.until }]
+      return ['pilot', 'PUT', { until: action.until, plan: action.plan }]
+    case 'plan':
+      return ['plan', 'PUT', { plan: action.plan }]
     case 'resend-invitation':
       return [`invitations/${action.invitationId}/resend`, 'POST']
   }
@@ -56,6 +59,9 @@ export const platformApi = {
   agentCatalog: () => http<AgentCatalog>('/admin/config/agent-catalog'),
   businessStats: ({ from, to }: PlatformRange) => http<BusinessStats>('/admin/stats/business', { params: { from, to } }),
   costs: () => http<Costs>('/admin/stats/costs'),
+  plans: () => http<AdminPlan[]>('/admin/plans'),
+  createPlan: (body: PlanFields & { code: string }) => http<AdminPlan>('/admin/plans', { method: 'POST', body }),
+  updatePlan: (code: string, body: PlanFields) => http<void>(`/admin/plans/${code}`, { method: 'PUT', body }),
   operations: ({ from, to }: PlatformRange) => http<Operations>('/admin/stats/operations', { params: { from, to } }),
   act: (tenantId: string, action: TenantAction) => {
     const [path, method, body] = actionRequest(action)
