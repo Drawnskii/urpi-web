@@ -8,6 +8,7 @@ export const Route = createFileRoute('/_app/billing')({
   loader: ({ context }) =>
     Promise.all([
       context.queryClient.ensureQueryData(billingQueries.entitlements()),
+      context.queryClient.ensureQueryData(billingQueries.plans()),
       context.queryClient.ensureQueryData(billingQueries.charges()),
       context.queryClient.ensureQueryData(billingQueries.details()),
     ]),

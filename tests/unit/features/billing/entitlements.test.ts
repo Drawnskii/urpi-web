@@ -1,10 +1,22 @@
 import { describe, expect, it } from 'vitest'
 
-import { billingNotice, isReadOnly, periodNote, type Entitlements } from '@/features/billing/model/entitlements'
+import {
+  billingNotice,
+  choosablePlans,
+  isReadOnly,
+  periodNote,
+  renewalPlan,
+  type Entitlements,
+  type Plan,
+} from '@/features/billing/model/entitlements'
 
 const entitlements = (fields: Partial<Entitlements>): Entitlements => ({
   status: 'ACTIVE',
   plan: null,
+  next_plan: null,
+  next_plan_from: null,
+  lock: null,
+  requires_meta_card: false,
   modules: [],
   messages_per_month: 1000,
   seats: 5,
@@ -16,6 +28,39 @@ const entitlements = (fields: Partial<Entitlements>): Entitlements => ({
   takes_payment: false,
   offers_setup: false,
   ...fields,
+})
+
+const plan = (code: string, price: string): Plan => ({
+  code,
+  name: code,
+  price,
+  currency: 'USD',
+  period_months: 1,
+  setup_price: '10.00',
+  messages_per_month: 1000,
+  seats: 5,
+  modules: [],
+  requires_meta_card: false,
+})
+
+describe('the plans to choose from', () => {
+  const basic = plan('basic', '20.00')
+  const crm = plan('crm', '40.00')
+  const old = plan('old', '30.00')
+
+  it('adds to those on sale the one the business holds, cheapest first', () => {
+    expect(choosablePlans([basic, crm], entitlements({ plan: old }))).toEqual([basic, old, crm])
+    expect(choosablePlans([basic, crm], entitlements({ plan: crm }))).toEqual([basic, crm])
+  })
+
+  it('holds nothing without a subscription', () => {
+    expect(choosablePlans([crm], entitlements({ status: null, plan: basic }))).toEqual([crm])
+  })
+
+  it('renews at the plan paid furthest', () => {
+    expect(renewalPlan({ plan: crm, next_plan: basic })).toBe(basic)
+    expect(renewalPlan({ plan: crm, next_plan: null })).toBe(crm)
+  })
 })
 
 describe('what the line under the meter says', () => {

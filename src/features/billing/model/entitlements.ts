@@ -13,7 +13,8 @@ export const PLAN_STATUS_LABELS: Record<SubscriptionStatus, string> = {
   CANCELED: 'Cancelled',
 }
 
-interface Plan {
+// Mirrors PlanOut (GET /billing/plans)
+export interface Plan {
   code: string
   name: string
   price: string // per period, IVA included
@@ -22,11 +23,20 @@ interface Plan {
   setup_price: string // the one-time setup service, IVA included
   messages_per_month: number // the plan's; the limits in force are the entitlements'
   seats: number
+  modules: BusinessModule[]
+  requires_meta_card: boolean // read-only while Meta shows no payment method
 }
+
+// Why nobody in the business can save anything
+export type BusinessLock = 'SUSPENDED' | 'PLAN_LAPSED' | 'CARD_NEEDED'
 
 export interface Entitlements {
   status: SubscriptionStatus | null // null: no subscription, so no plan and no limit
   plan: Plan | null // the one it is on, or would start on
+  next_plan: Plan | null // a cheaper one paid ahead, and when it starts
+  next_plan_from: string | null
+  lock: BusinessLock | null
+  requires_meta_card: boolean
   modules: BusinessModule[] // those the plan includes
   messages_per_month: number | null // the agent's; null: no limit
   seats: number | null // people in the business; null: no limit
@@ -37,6 +47,26 @@ export interface Entitlements {
   covered_until: string | null // the end of its paid period or pilot, whichever is last
   takes_payment: boolean // whether a checkout would be accepted now
   offers_setup: boolean // whether it may include the one-time setup
+}
+
+// Mirrors CheckoutOut: what Payphone's form will ask for
+export interface Checkout {
+  kind: 'PERIOD' | 'UPGRADE' // UPGRADE: only the difference for the days left of what was paid
+  amount: string // IVA included
+  currency: string
+  pay_url: string
+}
+
+// The plan paid furthest, or the first on sale: what a payment asks for when nothing else is chosen
+export function renewalPlan({ plan, next_plan }: Pick<Entitlements, 'plan' | 'next_plan'>) {
+  return next_plan ?? plan
+}
+
+// The plans to choose from: those on sale and the business's own, which it keeps even once off sale
+export function choosablePlans(onSale: Plan[], { plan, next_plan, status }: Entitlements) {
+  const held = status === null ? [] : [plan, next_plan].filter((each) => each !== null)
+  const listed = [...onSale.filter((each) => !held.some((own) => own.code === each.code)), ...held]
+  return listed.sort((a, b) => Number(a.price) - Number(b.price))
 }
 
 // Mirrors ChargeOut: one payment asked of Payphone, and what became of it

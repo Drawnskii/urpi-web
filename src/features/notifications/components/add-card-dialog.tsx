@@ -1,8 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 
-import { PaymentMethodCard } from '@/features/whatsapp-connection'
-import { DialogView } from '@/shared/components/dialog-view'
-import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
+import { PaymentMethodDialog } from '@/features/whatsapp-connection'
 
 import { notificationKeys } from '../api/notification-queries'
 import { usd } from '../model/whatsapp-alerts'
@@ -24,16 +22,11 @@ export function AddCardDialog({ open, onOpenChange, price }: AddCardDialogProps)
   }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-h-[85dvh] grid-cols-1 overflow-y-auto sm:max-w-md">
-        <DialogView
-          title="WhatsApp alerts need a payment method"
-          description={`WhatsApp charges each alert straight to your business, about ${usd(price, 3)}. In-app and push notifications work without it.`}
-          onCancel={() => handleOpenChange(false)}
-        >
-          <PaymentMethodCard />
-        </DialogView>
-      </DialogContent>
-    </Dialog>
+    <PaymentMethodDialog
+      title="WhatsApp alerts need a payment method"
+      description={`WhatsApp charges each alert straight to your business, about ${usd(price, 3)}. In-app and push notifications work without it.`}
+      open={open}
+      onOpenChange={handleOpenChange}
+    />
   )
 }

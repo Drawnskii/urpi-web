@@ -5,12 +5,9 @@ import { billingKeys } from './billing-queries'
 
 // Named after the backend's use cases
 
-// Payphone's form takes the whole window: it refuses a frame, and sends the owner back to /billing/return
+// The caller sends the owner to Payphone, at once or after showing what another plan costs
 export function useStartCheckout() {
-  return useMutation({
-    mutationFn: billingApi.startCheckout,
-    onSuccess: ({ pay_url }) => window.location.assign(pay_url),
-  })
+  return useMutation({ mutationFn: billingApi.startCheckout })
 }
 
 export function useSetBillingDetails() {
