@@ -129,6 +129,21 @@
   --text-caption--line-height: 1.4;
 }
 
+/* Motion: a glide is a large surface moving across the page; a dwell is the wait before it moves again */
+@theme {
+  --ease-glide: cubic-bezier(0.65, 0, 0.35, 1);
+  --duration-glide: 900ms;
+  --duration-dwell: 4500ms;
+  --animate-dwell: dwell var(--duration-dwell) linear forwards;
+
+  /* Nothing to see: a dwell only has to end */
+  @keyframes dwell {
+    to {
+      opacity: 0;
+    }
+  }
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
