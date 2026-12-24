@@ -9,6 +9,8 @@ import {
   CLIENTS,
   HeroChatPreview,
   LogoCloud,
+  OBJECTIONS,
+  ObjectionsVideoSection,
 } from '@/features/marketing'
 import { WhatsAppIcon } from '@/shared/components/icons/whatsapp-icon'
 import { Button } from '@/shared/components/ui/button'
@@ -60,7 +62,13 @@ export function HomePage() {
 
       {CLIENTS.length > 0 && <LogoCloud clients={CLIENTS} />}
 
-      {/* TODO: Section 3 - Video to answer objections upfront (Address customer's biggest fears and make a small list of those answers) */}
+      <ObjectionsVideoSection
+        headline="Watch This Video To Learn:"
+        objections={OBJECTIONS}
+        videoUrl="/videos/urpi-60s-answers.mp4"
+        connectHref={APP_LOGIN_URL}
+        contactPhone="+593 96 798 7972"
+      />
 
       {/* TODO: Section 4 - More testimonials (Videos testimonials are the best or text and image. If no image quote from an external provider like google reviews) */}
 
