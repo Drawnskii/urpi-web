@@ -139,7 +139,7 @@ export const EVENT_INFO: Record<ChoosableNoticeType, { label: string; hint: stri
   },
   PLAN_ENDING: {
     label: 'The plan ends soon',
-    hint: 'Five days and one day before the period ends, when it isn’t renewed by itself.',
+    hint: 'Five days and one day before the period or pilot ends, when it isn’t renewed by itself.',
   },
   PAYMENT_DUE: {
     label: 'The plan’s payment is due',
@@ -207,8 +207,8 @@ const PAGES = {
   USAGE_NEAR_LIMIT: '/agent',
   USAGE_LIMIT_REACHED: '/agent',
   FREE_TIER_LOW: '/agent',
-  PLAN_ENDING: '/dashboard',
-  PAYMENT_DUE: '/dashboard',
+  PLAN_ENDING: '/billing',
+  PAYMENT_DUE: '/billing',
   ALERT_NUMBER_REMOVED: '/notifications',
   TEST: '/notifications',
   DAILY_DIGEST: '/chats',

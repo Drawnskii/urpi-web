@@ -128,8 +128,8 @@ describe('notificationTarget', () => {
     ['USAGE_NEAR_LIMIT', '/agent'],
     ['USAGE_LIMIT_REACHED', '/agent'],
     ['FREE_TIER_LOW', '/agent'],
-    ['PLAN_ENDING', '/dashboard'],
-    ['PAYMENT_DUE', '/dashboard'],
+    ['PLAN_ENDING', '/billing'],
+    ['PAYMENT_DUE', '/billing'],
     ['TEST', '/notifications'],
   ] as const)('%s opens %s', (type, to) => {
     expect(notificationTarget({ type, chat_id: null })).toEqual({ to })
