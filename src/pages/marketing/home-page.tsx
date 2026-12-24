@@ -7,6 +7,7 @@ import {
 import { APP_LOGIN_URL } from '@/features/auth'
 import {
   CLIENTS,
+  CONTACT_PHONE,
   CtaSection,
   FaqSection,
   HeroChatPreview,
@@ -30,8 +31,6 @@ import stepConnectImage from './assets/step-connect.png'
 import stepLiveImage from './assets/step-live.png'
 import stepTeachImage from './assets/step-teach.png'
 import stepTryImage from './assets/step-try.png'
-
-const CONTACT_PHONE = '+593 96 798 7972'
 
 // Square, transparent around what they show: replace a file and the section follows
 const STEP_IMAGES = { connect: stepConnectImage, teach: stepTeachImage, try: stepTryImage, live: stepLiveImage }
