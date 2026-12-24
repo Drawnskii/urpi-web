@@ -2,7 +2,9 @@
 
 /* The grain is one small image, drawn once and tiled */
 .step-tile,
+.testimonial-card,
 .use-case-card,
+.result-card,
 .closing-panel {
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='.5'/%3E%3C/svg%3E");
 }
@@ -42,7 +44,10 @@ li:nth-child(4) > .step-tile {
 }
 
 /* Layers under a surface's words: its light, then one grain over the light and any drawing */
+.testimonial-card::before,
+.testimonial-card::after,
 .use-case-card::after,
+.result-card::after,
 .closing-panel::before,
 .closing-panel::after {
   content: '';
@@ -52,16 +57,54 @@ li:nth-child(4) > .step-tile {
   border-radius: inherit;
 }
 
+.testimonial-card::after,
 .use-case-card::after,
+.result-card::after,
 .closing-panel::after {
   background-image: var(--grain);
   background-size: 10rem 10rem;
   mix-blend-mode: overlay;
 }
 
-/* How a drawing ends in its card. It eases at both ends: a straight fade shows a line where it stops */
-.use-case-card {
+.testimonial-card,
+.use-case-card,
+.result-card {
   --shade: color-mix(in oklch, var(--primary), black 40%);
+}
+
+/* A testimonial: a breath of green in a corner, and the light on it when it is in the center, above its words */
+.testimonial-card {
+  background-image: radial-gradient(circle at 100% 100%, color-mix(in oklch, var(--chart-3), transparent 50%), transparent 60%);
+}
+
+.testimonial-card::before {
+  background-color: var(--primary);
+  background-image:
+    radial-gradient(
+      ellipse 20rem 5rem at 100% 0%,
+      var(--secondary),
+      color-mix(in oklch, var(--secondary), transparent 65%) 35%,
+      color-mix(in oklch, var(--secondary), transparent 92%) 65%,
+      transparent
+    ),
+    radial-gradient(circle at 100% 0%, color-mix(in oklch, var(--chart-5), var(--primary) 65%), transparent 80%),
+    linear-gradient(transparent, var(--shade));
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .testimonial-card::before {
+    transition: opacity var(--duration-glide) var(--ease-glide);
+  }
+}
+
+.testimonial-card[data-center]::before {
+  opacity: 1;
+}
+
+/* How a drawing ends in its card. It eases at both ends: a straight fade shows a line where it stops */
+.use-case-card,
+.result-card {
   --ring: var(--secondary); /* a focus ring that shows on teal */
   --fade-out: black 40%, rgb(0 0 0 / 0.93) 50%, rgb(0 0 0 / 0.75) 59%, rgb(0 0 0 / 0.5) 67%, rgb(0 0 0 / 0.25) 75%,
     rgb(0 0 0 / 0.07) 84%, transparent 94%;
@@ -91,6 +134,16 @@ li:nth-child(4) > .step-tile {
 
 .use-case-card:nth-child(3n) > .use-case-art {
   --light: 50% 30%;
+}
+
+/* A result's is cut out in the card's own color, so what is behind it stays plain */
+.result-card {
+  background-color: var(--primary);
+  background-image: linear-gradient(transparent 50%, var(--shade));
+}
+
+.result-art {
+  mask-image: linear-gradient(var(--fade-out));
 }
 
 /* The closing call and the footer under it: deep teal crossed by strokes of lime light, calm behind the words and

@@ -10,6 +10,7 @@ import type { Result } from '../model/result'
 import { CardCarousel } from './card-carousel'
 import { ContactActions } from './contact-actions'
 import { ResultArt } from './result-art'
+import './backdrops.css'
 
 interface ResultsSectionProps {
   headline: string
@@ -35,7 +36,7 @@ export function ResultsSection({ headline, results, connectHref, contactPhone }:
 
       <CardCarousel
         items={results}
-        cardClassName="flex flex-col rounded-xl bg-primary p-6 text-primary-foreground xl:p-8"
+        cardClassName="result-card relative isolate flex flex-col overflow-hidden rounded-xl p-6 text-primary-foreground xl:p-8"
       >
         {(result, isCopy) => (
           <>
@@ -48,7 +49,7 @@ export function ResultsSection({ headline, results, connectHref, contactPhone }:
             </div>
 
             {/* Edge to edge, fading into the card before the numbers */}
-            <div className="-mx-6 my-4 self-stretch mask-b-from-60% xl:-mx-8">
+            <div className="result-art relative -z-10 -mx-6 my-4 self-stretch xl:-mx-8">
               <ResultArt variant={results.indexOf(result)} />
             </div>
 

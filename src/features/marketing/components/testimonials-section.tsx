@@ -7,6 +7,7 @@ import { cn } from '@/shared/lib/utils'
 import type { Testimonial } from '../model/testimonial'
 import { DwellTimer } from './dwell-timer'
 import { MockPortrait } from './mock-portrait'
+import './backdrops.css'
 
 // Cards drawn on each side of the center one: enough to come in and leave out of sight on a wide screen
 const CARDS_PER_SIDE = 5
@@ -81,9 +82,10 @@ function TestimonialCard({
   return (
     <li
       aria-hidden={isRepeat || undefined}
+      data-center={isCenter || undefined}
       style={{ '--offset': offset } as CSSProperties}
       className={cn(
-        'absolute top-1/2 left-1/2 h-72 w-72 rounded-xl border p-6 sm:w-88',
+        'testimonial-card absolute top-1/2 left-1/2 h-72 w-72 rounded-xl border p-6 sm:w-88',
         'transform-[translate(calc(-50%+var(--offset)*var(--card-step)),calc(-50%+var(--card-shift)))_rotate(var(--card-tilt))]',
         'transition-[transform,background-color,border-color,color,box-shadow] duration-(--duration-glide) ease-glide motion-reduce:transition-none',
         isCenter
