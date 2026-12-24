@@ -11,6 +11,8 @@ import {
   LogoCloud,
   OBJECTIONS,
   ObjectionsVideoSection,
+  RESULTS,
+  ResultsSection,
   TESTIMONIALS,
   TestimonialsSection,
   USE_CASES,
@@ -84,7 +86,12 @@ export function HomePage() {
         contactPhone={CONTACT_PHONE}
       />
 
-      {/* TODO: Section 6 - Show the results (A list or Carrousel of Brands that I have worked with and the positive results / stats achieved, a study case button if more info can be shown) */}
+      <ResultsSection
+        headline="What Changes When Urpi Answers"
+        results={RESULTS}
+        connectHref={APP_LOGIN_URL}
+        contactPhone={CONTACT_PHONE}
+      />
 
       {/* TODO: Section 7 - How Urpi works / Urpi's methodoly (A maximum of 5 steps to explain how urpi creates success what i gonna do for you to overcome hesitation. A video if possible)  */}
 
