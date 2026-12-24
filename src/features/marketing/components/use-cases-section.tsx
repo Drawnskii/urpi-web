@@ -1,7 +1,11 @@
+import { ArrowRightIcon } from 'lucide-react'
+
 import type { UseCase } from '../model/use-case'
 import { CardCarousel } from './card-carousel'
 import { UseCaseArt } from './use-case-art'
+import { UseCasePreview } from './use-case-preview'
 import { WhatsAppButton } from './whatsapp-button'
+import './backdrops.css'
 
 interface UseCasesSectionProps {
   headline: string
@@ -27,18 +31,21 @@ export function UseCasesSection({ headline, cases, contactPhone }: UseCasesSecti
 
       <CardCarousel
         items={cases}
-        cardClassName="flex flex-col items-start rounded-xl border border-border bg-card p-6 text-card-foreground xl:p-8"
+        cardClassName="use-case-card group/use-case relative isolate flex flex-col items-start overflow-hidden rounded-xl p-6 text-primary-foreground xl:p-8"
       >
         {(useCase, isCopy) => (
           <>
-            <h3 className="text-h4 text-muted-foreground">{useCase.title}</h3>
+            <h3 className="text-h4">{useCase.title}</h3>
             <UseCaseArt id={useCase.id} />
+            <UseCasePreview id={useCase.id} />
             <p className="mb-6 font-heading text-h2">{useCase.outcome}</p>
             <WhatsAppButton
+              variant="secondary"
               className="relative mt-auto"
               tabIndex={isCopy ? -1 : undefined}
               phone={contactPhone}
               message={useCase.message}
+              icon={ArrowRightIcon}
             >
               {useCase.action}
             </WhatsAppButton>
