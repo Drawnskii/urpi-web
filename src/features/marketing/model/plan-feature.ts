@@ -1,4 +1,4 @@
-import type { Plan } from '@/features/billing'
+import { PLAN_INTEGRATIONS, type Plan } from '@/features/billing'
 import { BUSINESS_MODULES, type BusinessModule } from '@/features/tenants'
 import { formatCount, formatPrice } from '@/shared/lib'
 
@@ -24,15 +24,22 @@ const CRM_FEATURES = [
   'Lead numbers on your dashboard',
 ]
 
+// A plan sold by contact has its numbers agreed with each company
+const agreed = (name: string, of: (plan: Plan) => string): PlanFeature => ({
+  name,
+  of: (plan) => (plan.contact_only ? 'Custom' : of(plan)),
+})
+
 /** The comparison's rows, those every plan has included */
 export const PLAN_FEATURES: PlanFeature[] = [
-  { name: 'Agent messages a month', of: (plan) => formatCount(plan.messages_per_month) },
-  { name: 'People on your team', of: (plan) => String(plan.seats) },
+  agreed('Agent messages a month', (plan) => formatCount(plan.messages_per_month)),
+  agreed('People on your team', (plan) => String(plan.seats)),
   ...BUSINESS_MODULES.filter(({ value }) => value !== 'CRM').map(({ value, label }) => inModule(value, label)),
   { name: 'Unlimited replies by your team', of: () => true },
   { name: 'Hands chats to your team', of: () => true },
   { name: 'Cancel anytime', of: () => true },
   ...CRM_FEATURES.map((name) => inModule('CRM', name)),
+  ...PLAN_INTEGRATIONS.map((name) => ({ name, of: (plan: Plan) => plan.contact_only })),
   { name: 'Payment method at Meta', of: (plan) => (plan.requires_meta_card ? 'Required' : 'Optional') },
-  { name: 'One-time setup, if you want it', of: (plan) => formatPrice(plan.setup_price, plan.currency) },
+  agreed('One-time setup, if you want it', (plan) => formatPrice(plan.setup_price, plan.currency)),
 ]

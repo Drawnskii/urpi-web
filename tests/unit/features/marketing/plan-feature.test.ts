@@ -27,3 +27,11 @@ it('compares plans by their own numbers and terms', () => {
   expect(featureOf({ ...BASIC, modules: ['CRM'] }, 'Agent opens leads from chats')).toBe(true)
   expect(featureOf({ ...BASIC, requires_meta_card: true }, 'Payment method at Meta')).toBe('Required')
 })
+
+it('has the integrations, and no numbers, only for a plan sold by contact', () => {
+  const contact = { ...BASIC, contact_only: true }
+
+  expect(featureOf(contact, 'People on your team')).toBe('Custom')
+  expect(featureOf(contact, 'Works with your MCP server')).toBe(true)
+  expect(featureOf(BASIC, 'Works with your MCP server')).toBe(false)
+})

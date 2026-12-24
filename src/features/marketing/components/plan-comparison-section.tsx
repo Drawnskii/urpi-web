@@ -32,7 +32,10 @@ export function PlanComparisonSection({ headline, plans }: PlanComparisonSection
                   <TableHead
                     key={code}
                     scope="col"
-                    className={cn('px-2 text-center sm:px-4', featured && 'bg-muted dark:bg-primary/30')}
+                    className={cn(
+                      'w-26 min-w-26 px-2 text-center whitespace-normal sm:w-40 sm:min-w-40 sm:px-4',
+                      featured && 'bg-muted dark:bg-primary/30',
+                    )}
                   >
                     {name}
                   </TableHead>
