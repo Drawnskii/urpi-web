@@ -41,13 +41,14 @@ type QueryParams = Record<string, string | number | boolean | null | undefined |
 export interface RequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown // sent as JSON; a FormData (a file) goes as it is
   params?: QueryParams
+  asFile?: boolean // the answer is a file: it comes as a Blob
   // A 401 is this call's answer, not a lost session: the caller handles it (GET /auth/me asks "signed in?")
   skipUnauthorizedHandler?: boolean
 }
 
 export async function http<T>(
   path: string,
-  { body, params, headers, skipUnauthorizedHandler = false, ...init }: RequestOptions = {},
+  { body, params, headers, asFile = false, skipUnauthorizedHandler = false, ...init }: RequestOptions = {},
 ): Promise<T> {
   // A FormData sets its own Content-Type, with the boundary: never ours
   const isForm = body instanceof FormData
@@ -62,7 +63,13 @@ export async function http<T>(
     body: body === undefined || isForm ? (body as FormData | undefined) : JSON.stringify(body),
   })
 
-  const data: unknown = response.status === 204 ? undefined : await response.json().catch(() => undefined)
+  // A refusal is JSON even where a file was asked for
+  const data: unknown =
+    response.status === 204
+      ? undefined
+      : asFile && response.ok
+        ? await response.blob()
+        : await response.json().catch(() => undefined)
 
   if (!response.ok) {
     if (response.status === 401 && !skipUnauthorizedHandler && !isLeaving) handleUnauthorized()

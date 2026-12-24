@@ -28,6 +28,14 @@ describe('http', () => {
     expect(onUnauthorized).toHaveBeenCalledTimes(1)
   })
 
+  it('answers a file as a Blob, and its refusal as the ApiError', async () => {
+    vi.stubGlobal('fetch', respond(200, { rows: 1 }))
+    await expect(http<Blob>('/business/export', { asFile: true })).resolves.toBeInstanceOf(Blob)
+
+    vi.stubGlobal('fetch', respond(403, { detail: 'no', error: 'SupportNotAllowedError' }))
+    await expect(http('/business/export', { asFile: true })).rejects.toMatchObject({ code: 'SupportNotAllowedError' })
+  })
+
   it('leaves a 401 to the caller when it opts out', async () => {
     vi.stubGlobal('fetch', respond(401, { detail: 'not signed in', error: 'InvalidSessionError' }))
 

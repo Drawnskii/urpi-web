@@ -3,7 +3,7 @@ import { DownloadIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/shared/components/ui/button'
-import { toLocalDay } from '@/shared/lib'
+import { downloadFile, toLocalDay } from '@/shared/lib'
 
 import { bookingApi } from '../api/booking-api'
 import type { ListedOrder } from '../model/booking'
@@ -30,15 +30,6 @@ async function fetchAll(search: OrdersSearch) {
   return { orders, isComplete: false }
 }
 
-function download(csv: string) {
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `orders-${toLocalDay(new Date().toISOString())}.csv`
-  link.click()
-  URL.revokeObjectURL(url)
-}
-
 interface ExportOrdersButtonProps {
   search: OrdersSearch
 }
@@ -49,7 +40,8 @@ export function ExportOrdersButton({ search }: ExportOrdersButtonProps) {
     mutationFn: () => fetchAll(search),
     onSuccess: ({ orders, isComplete }) => {
       if (orders.length === 0) return toast.info('There are no orders to export')
-      download(ordersCsv(orders))
+      const file = new Blob([ordersCsv(orders)], { type: 'text/csv;charset=utf-8' })
+      downloadFile(file, `orders-${toLocalDay(new Date().toISOString())}.csv`)
       if (!isComplete) toast.info(`The file has the first ${MAX_ORDERS.toLocaleString()} orders: narrow the filters for the rest`)
     },
     onError: (error) => toast.error(error.message),
