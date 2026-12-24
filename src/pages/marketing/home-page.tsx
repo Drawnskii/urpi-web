@@ -8,11 +8,13 @@ import { APP_LOGIN_URL } from '@/features/auth'
 import {
   CLIENTS,
   HeroChatPreview,
+  HowItWorksSection,
   LogoCloud,
   OBJECTIONS,
   ObjectionsVideoSection,
   RESULTS,
   ResultsSection,
+  STEPS,
   TESTIMONIALS,
   TestimonialsSection,
   USE_CASES,
@@ -21,7 +23,15 @@ import {
 import { WhatsAppIcon } from '@/shared/components/icons/whatsapp-icon'
 import { Button } from '@/shared/components/ui/button'
 
+import stepConnectImage from './assets/step-connect.png'
+import stepLiveImage from './assets/step-live.png'
+import stepTeachImage from './assets/step-teach.png'
+import stepTryImage from './assets/step-try.png'
+
 const CONTACT_PHONE = '+593 96 798 7972'
+
+// Square, transparent around what they show: replace a file and the section follows
+const STEP_IMAGES = { connect: stepConnectImage, teach: stepTeachImage, try: stepTryImage, live: stepLiveImage }
 
 export function HomePage() {
   return (
@@ -93,7 +103,13 @@ export function HomePage() {
         contactPhone={CONTACT_PHONE}
       />
 
-      {/* TODO: Section 7 - How Urpi works / Urpi's methodoly (A maximum of 5 steps to explain how urpi creates success what i gonna do for you to overcome hesitation. A video if possible)  */}
+      <HowItWorksSection
+        headline="How Urpi Works"
+        steps={STEPS}
+        images={STEP_IMAGES}
+        connectHref={APP_LOGIN_URL}
+        contactPhone={CONTACT_PHONE}
+      />
 
       {/* TODO: Section 8 - FAQ (Try adding the questions that client's can came up with)  */}
 
