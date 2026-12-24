@@ -163,12 +163,12 @@ describe('COUNTRIES', () => {
 
 describe('checkBusinessDetails', () => {
   it('takes a name and a time zone the browser knows', () => {
-    expect(checkBusinessDetails({ name: 'La Espiga', timezone: 'America/Guayaquil' })).toEqual({})
-    expect(checkBusinessDetails({ name: 'La Espiga', timezone: 'UTC' })).toEqual({})
+    expect(checkBusinessDetails({ name: 'La Espiga', timezone: 'America/Guayaquil', country: 'EC' })).toEqual({})
+    expect(checkBusinessDetails({ name: 'La Espiga', timezone: 'UTC', country: 'EC' })).toEqual({})
   })
 
   it('says which of the two is wrong', () => {
-    const errors = checkBusinessDetails({ name: '  ', timezone: 'Mars/Olympus' })
+    const errors = checkBusinessDetails({ name: '  ', timezone: 'Mars/Olympus', country: 'EC' })
 
     expect(Object.keys(errors).sort()).toEqual(['name', 'timezone'])
   })

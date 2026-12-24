@@ -97,8 +97,7 @@ export interface BusinessDetails {
 
 export type BusinessDetailsInput = Pick<BusinessDetails, 'name' | 'timezone' | 'country'>
 
-// The country is picked from a list, so there is nothing to check
-export function checkBusinessDetails({ name, timezone }: Omit<BusinessDetailsInput, 'country'>) {
+export function checkBusinessDetails({ name, timezone }: BusinessDetailsInput) {
   const errors: Partial<BusinessDetailsInput> = {}
   if (!name.trim()) errors.name = 'Write the business’s name.'
   try {
