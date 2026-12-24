@@ -4,6 +4,7 @@ export { BuyerFields } from './components/buyer-fields'
 export { ChargeHistory } from './components/charge-history'
 export { OwnerTaxData } from './components/owner-tax-data'
 export { PlanCard } from './components/plan-card'
+export { PlanOffer, PlanOffers } from './components/plan-offer'
 export { TaxDataForm } from './components/tax-data-form'
 export { buyerInput, checkBuyer, emptyBuyer, type BillingDetails, type BuyerErrors } from './model/buyer'
 export {

@@ -2,7 +2,7 @@ export { addDays, isoWeekday, isRealDay, rangeLabel, stepDay, todayIn, visibleRa
 export { downloadFile } from './download'
 export { formatDateTime, formatDayLabel, formatListTime, formatShortDate, formatTime, toLocalDay } from './format-date'
 export { formatCount } from './format-count'
-export { formatCost, formatMoney, isAmount, normalizeAmount } from './format-money'
+export { formatCost, formatMoney, formatPrice, isAmount, normalizeAmount } from './format-money'
 export { patchOrRefetch } from './patch-or-refetch'
 export { resizeImage } from './resize-image'
 export { safeLocalStorage } from './safe-local-storage'

@@ -4,6 +4,16 @@ export function formatMoney(amount: string, currency: string) {
   return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(amount))
 }
 
+// "$20", "$19.50": a price on offer, as short as it is said
+export function formatPrice(amount: string, currency: string) {
+  return new Intl.NumberFormat(undefined, {
+    style: 'currency',
+    currency,
+    currencyDisplay: 'narrowSymbol',
+    trailingZeroDisplay: 'stripIfInteger',
+  }).format(Number(amount))
+}
+
 // What the backend takes for an amount of money: digits, at most two decimals
 export function isAmount(value: string) {
   return /^\d{1,8}(\.\d{1,2})?$/.test(value)
