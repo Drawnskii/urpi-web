@@ -18,7 +18,9 @@ const SCOPES = { all: 'The whole invoice', part: 'Part of it' }
 export function CreditNoteDialog({ invoice, onClose }: { invoice: AdminInvoice; onClose: () => void }) {
   const ivaRate = invoice.lines[0]?.iva_rate ?? 0
   const [reason, setReason] = useState('')
-  const [scope, setScope] = useState<keyof typeof SCOPES>('all')
+  // Once something was credited, the whole invoice is more than what is left
+  const isUncredited = Number(invoice.creditable) === Number(invoice.total)
+  const [scope, setScope] = useState<keyof typeof SCOPES>(isUncredited ? 'all' : 'part')
   const [lines, setLines] = useState(() =>
     invoice.lines.map((line) => ({ ...newLine(line.iva_rate), ...line, iva_rate: String(line.iva_rate) })),
   )
@@ -54,7 +56,9 @@ export function CreditNoteDialog({ invoice, onClose }: { invoice: AdminInvoice; 
               onChange={(event) => setReason(event.target.value)}
             />
           </FormField>
-          <LabelledSelect id="credit-scope" label="Credit" className="w-full" value={scope} options={SCOPES} onChange={setScope} />
+          {isUncredited && (
+            <LabelledSelect id="credit-scope" label="Credit" className="w-full" value={scope} options={SCOPES} onChange={setScope} />
+          )}
           {scope === 'part' && <InvoiceLines lines={lines} ivaRate={ivaRate} onChange={setLines} />}
         </DialogView>
       </DialogContent>
