@@ -4,6 +4,7 @@ import { AgentOffNotice, AgentPausedNotice } from '@/features/agent'
 import { ChatList } from '@/features/chats'
 import { ClientDeals } from '@/features/deals'
 import { ClientPayments } from '@/features/payments'
+import { useCurrentTenant } from '@/features/tenants'
 import { useLiveEventsStatus, type LiveEventsStatus } from '@/shared/api'
 import { cn } from '@/shared/lib/utils'
 
@@ -15,6 +16,7 @@ const STREAM_NOTICES: Partial<Record<LiveEventsStatus, string>> = {
 export function ChatsPage() {
   // The app opens the stream (app/live-events.ts); this page only shows when it's down
   const streamStatus = useLiveEventsStatus()
+  const hasCrm = useCurrentTenant()?.modules.includes('CRM')
 
   // No child route matched: /chats without a chat selected
   const hasSelectedChat = useChildMatches().length > 0
@@ -36,7 +38,7 @@ export function ChatsPage() {
             renderClientDetails={(chat) =>
               chat.client_phone_number && (
                 <>
-                  <ClientDeals clientId={chat.client_id} phoneNumber={chat.client_phone_number} />
+                  {hasCrm && <ClientDeals clientId={chat.client_id} phoneNumber={chat.client_phone_number} />}
                   <section aria-label="Payments" className="flex flex-col gap-1">
                     <h4 className="text-body-sm font-medium">Payments</h4>
                     <ClientPayments clientId={chat.client_id} />

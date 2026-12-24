@@ -115,7 +115,7 @@ export const EVENT_INFO: Record<ChoosableNoticeType, { label: string; hint: stri
   },
   PAYMENT_METHOD_MISSING: {
     label: 'Payment method missing',
-    hint: 'Meta has no payment method for your number, so templates stop.',
+    hint: 'Meta has no payment method for your number, so templates stop. On a plan that needs one, everything stops.',
   },
   SUPPORT_APPROVAL_NEEDED: {
     label: 'Urpi support asks to enter',

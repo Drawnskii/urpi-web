@@ -12,6 +12,7 @@ import {
   type ClientsSearch,
 } from '@/features/clients'
 import { dealQueries } from '@/features/deals'
+import { useCurrentTenant } from '@/features/tenants'
 
 const route = getRouteApi('/_app/clients/')
 
@@ -24,7 +25,8 @@ export function ClientsPage() {
   const clientIds = clients.map((client) => client.id)
   // What the chats and the deals know of these clients: they arrive after the page and fill its columns
   const { data: chats } = useQuery(chatQueries.newestOfClients(clientIds))
-  const { data: openDeals } = useQuery(dealQueries.openCounts(clientIds))
+  const hasCrm = useCurrentTenant()?.modules.includes('CRM')
+  const { data: openDeals } = useQuery(dealQueries.openCounts(hasCrm ? clientIds : []))
 
   function handleSearchChange(next: Partial<ClientsSearch>) {
     void navigate({ search: (previous) => ({ ...previous, ...next }), replace: true })
@@ -47,7 +49,7 @@ export function ClientsPage() {
       <ClientsTable
         clients={clients}
         lastContactAt={(clientId) => chats?.get(clientId)?.last_message?.created_at}
-        openDeals={(clientId) => (openDeals ? (openDeals[clientId] ?? 0) : undefined)}
+        openDeals={hasCrm ? (clientId) => (openDeals ? (openDeals[clientId] ?? 0) : undefined) : undefined}
         page={search.page}
         hasNext={found.length > CLIENTS_PAGE_SIZE}
         isFetching={isFetching}

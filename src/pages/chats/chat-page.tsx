@@ -4,6 +4,7 @@ import { ArrowLeftIcon } from 'lucide-react'
 
 import { ChatConversation, chatDisplayName, chatQueries, ChatResponderBadge } from '@/features/chats'
 import { CreateLeadButton } from '@/features/deals'
+import { useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 
 const route = getRouteApi('/_app/chats/$chatId')
@@ -12,6 +13,7 @@ export function ChatPage() {
   const { chatId } = route.useParams()
   // The chat itself (its client and whether it's closed), loaded with its messages by the route
   const { data: chat } = useSuspenseQuery(chatQueries.detail(chatId))
+  const hasCrm = useCurrentTenant()?.modules.includes('CRM')
 
   return (
     <>
@@ -25,11 +27,13 @@ export function ChatPage() {
         </Button>
         <h2 className="mr-auto truncate text-h4 lg:pl-2">{chatDisplayName(chat)}</h2>
         <ChatResponderBadge status={chat.status} />
-        <CreateLeadButton
-          chatId={chat.id}
-          clientId={chat.client_id}
-          clientLabel={chat.client_name ?? chat.client_phone_number ?? 'The client'}
-        />
+        {hasCrm && (
+          <CreateLeadButton
+            chatId={chat.id}
+            clientId={chat.client_id}
+            clientLabel={chat.client_name ?? chat.client_phone_number ?? 'The client'}
+          />
+        )}
       </header>
       {/* Keyed: this page stays mounted between chats, and a draft or a file must never follow to
           another client */}

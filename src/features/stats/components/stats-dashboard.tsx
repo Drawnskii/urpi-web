@@ -97,15 +97,17 @@ function StatsCards({ summary }: { summary: StatsSummary }) {
           value={formatDuration(chats.current.median_first_reply_seconds)}
           change={moved(chats, (each) => each.median_first_reply_seconds)}
         />
-        <StatCard
-          label="Leads"
-          help={DEFINITIONS.leads}
-          value={formatCount(leads.current.new)}
-          change={moved(leads, (each) => each.new)}
-          detail={`${leads.current.won} won · ${leads.current.lost} lost · ${formatPercent(leads.current.win_rate)} win rate${
-            leads.current.won_value.length ? ` · ${formatMoneyList(leads.current.won_value)}` : ''
-          }`}
-        />
+        {leads && (
+          <StatCard
+            label="Leads"
+            help={DEFINITIONS.leads}
+            value={formatCount(leads.current.new)}
+            change={moved(leads, (each) => each.new)}
+            detail={`${leads.current.won} won · ${leads.current.lost} lost · ${formatPercent(leads.current.win_rate)} win rate${
+              leads.current.won_value.length ? ` · ${formatMoneyList(leads.current.won_value)}` : ''
+            }`}
+          />
+        )}
         {orders && (
           <StatCard
             label="Orders"

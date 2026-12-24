@@ -50,9 +50,11 @@ export function ClientPage() {
           <Section title="Chats">
             <ClientChats clientId={client.id} />
           </Section>
-          <Section title="Deals">
-            <ClientDeals clientId={client.id} phoneNumber={client.phone_number} titled={false} />
-          </Section>
+          {modules.includes('CRM') && (
+            <Section title="Deals">
+              <ClientDeals clientId={client.id} phoneNumber={client.phone_number} titled={false} />
+            </Section>
+          )}
           {modules.includes('ORDERS') && (
             <Section title="Orders">
               <ClientOrders clientId={client.id} />

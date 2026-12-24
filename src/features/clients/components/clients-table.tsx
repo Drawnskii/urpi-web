@@ -10,7 +10,7 @@ import { clientLabel, type Client } from '../model/client'
 interface ClientsTableProps {
   clients: Client[]
   lastContactAt: (clientId: string) => string | undefined // from their newest chat; none: they never wrote
-  openDeals: (clientId: string) => number | undefined // none: not known yet
+  openDeals?: (clientId: string) => number | undefined // none: not known yet. Left out: no column for them
   page: number
   hasNext: boolean
   isFetching: boolean
@@ -36,7 +36,7 @@ export function ClientsTable({
               <TableHead>Client</TableHead>
               <TableHead className="hidden md:table-cell">Tags</TableHead>
               <TableHead>Last contact</TableHead>
-              <TableHead className="text-right">Open deals</TableHead>
+              {openDeals && <TableHead className="text-right">Open deals</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -69,13 +69,13 @@ export function ClientsTable({
                   <TableCell>
                     {last ? <time dateTime={last}>{formatListTime(last)}</time> : <span className="text-muted-foreground">Never wrote</span>}
                   </TableCell>
-                  <TableCell className="text-right tabular-nums">{openDeals(client.id) ?? ''}</TableCell>
+                  {openDeals && <TableCell className="text-right tabular-nums">{openDeals(client.id) ?? ''}</TableCell>}
                 </TableRow>
               )
             })}
             {clients.length === 0 && (
               <TableRow>
-                <TableCell colSpan={4} className="py-8 text-center text-muted-foreground">
+                <TableCell colSpan={openDeals ? 4 : 3} className="py-8 text-center text-muted-foreground">
                   No clients match.
                 </TableCell>
               </TableRow>

@@ -66,7 +66,7 @@ export interface StatsSummary {
   timezone: string
   chats: Compared<ChatNumbers>
   new_clients: Compared<number>
-  leads: Compared<LeadNumbers>
+  leads: Compared<LeadNumbers> | null
   orders: Compared<OrderNumbers> | null
   appointments: Compared<AppointmentNumbers> | null
   classes: Compared<ClassNumbers> | null
@@ -155,7 +155,7 @@ export function hasActivity(summary: StatsSummary) {
   return [
     chats.current.conversations + chats.previous.conversations,
     new_clients.current + new_clients.previous,
-    leads.current.new + leads.previous.new + leads.current.won + leads.previous.won,
+    (leads?.current.new ?? 0) + (leads?.previous.new ?? 0) + (leads?.current.won ?? 0) + (leads?.previous.won ?? 0),
     (orders?.current.placed ?? 0) + (orders?.previous.placed ?? 0),
     (appointments?.current.scheduled ?? 0) + (appointments?.previous.scheduled ?? 0),
     (classes?.current.enrollments ?? 0) + (classes?.previous.enrollments ?? 0),
