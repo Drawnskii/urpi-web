@@ -70,10 +70,13 @@ export function PlanManager() {
                   <span className="flex items-center gap-2 font-medium">
                     {plan.name}
                     {plan.featured && <Badge variant="secondary">Most popular</Badge>}
+                    {plan.coming_soon && <Badge variant="outline">Coming soon</Badge>}
                   </span>
                   <span className="block font-mono text-body-sm text-muted-foreground">{plan.code}</span>
                 </TableCell>
-                <TableCell className="text-right tabular-nums">{formatMoney(plan.price, plan.currency)}</TableCell>
+                <TableCell className="text-right tabular-nums">
+                  {plan.contact_only ? 'By contact' : formatMoney(plan.price, plan.currency)}
+                </TableCell>
                 <TableCell className="text-right tabular-nums">{formatCount(plan.messages_per_month)}</TableCell>
                 <TableCell className="text-right tabular-nums">{plan.seats}</TableCell>
                 <TableCell className="whitespace-normal">{moduleNames(plan.modules)}</TableCell>
@@ -239,6 +242,18 @@ function PlanForm({ editing: { plan, draft: initial }, onDuplicate, onClose }: P
         label="Shown as the most popular"
         checked={draft.featured}
         onChange={(featured) => set({ featured })}
+      />
+      <Choice
+        id="plan-contact"
+        label="Sold by contact: no price shown, nothing to pay"
+        checked={draft.contact_only}
+        onChange={(contact_only) => set({ contact_only })}
+      />
+      <Choice
+        id="plan-coming-soon"
+        label="Coming soon, only if sold by contact"
+        checked={draft.coming_soon}
+        onChange={(coming_soon) => set({ coming_soon })}
       />
       <Choice id="plan-on-sale" label="On sale" checked={draft.on_sale} onChange={(on_sale) => set({ on_sale })} />
     </DialogView>

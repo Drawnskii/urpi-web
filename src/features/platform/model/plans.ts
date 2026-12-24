@@ -21,6 +21,8 @@ export type PlanFields = Pick<
   | 'ai_budget_usd'
   | 'requires_meta_card'
   | 'featured'
+  | 'contact_only'
+  | 'coming_soon'
   | 'on_sale'
 >
 
@@ -36,6 +38,8 @@ export interface PlanDraft {
   modules: BusinessModule[]
   requires_meta_card: boolean
   featured: boolean
+  contact_only: boolean
+  coming_soon: boolean
   on_sale: boolean
 }
 
@@ -50,12 +54,15 @@ const EMPTY_DRAFT: PlanDraft = {
   modules: [],
   requires_meta_card: false,
   featured: false,
+  contact_only: false,
+  coming_soon: false,
   on_sale: false,
 }
 
 export function planDraft(plan?: AdminPlan): PlanDraft {
   if (!plan) return EMPTY_DRAFT
-  const { code, name, price, setup_price, modules, ai_budget_usd, requires_meta_card, featured, on_sale } = plan
+  const { code, name, price, setup_price, modules, ai_budget_usd } = plan
+  const { requires_meta_card, featured, contact_only, coming_soon, on_sale } = plan
   const messages_per_month = String(plan.messages_per_month)
   const seats = String(plan.seats)
   return {
@@ -69,15 +76,19 @@ export function planDraft(plan?: AdminPlan): PlanDraft {
     modules,
     requires_meta_card,
     featured,
+    contact_only,
+    coming_soon,
     on_sale,
   }
 }
 
-// A copy starts off sale and not featured, with a code of its own to be given
+// A copy starts off sale, not featured and paid like any plan, with a code of its own to be given
 export const copyDraft = (plan: AdminPlan): PlanDraft => ({
   ...planDraft(plan),
   code: '',
   featured: false,
+  contact_only: false,
+  coming_soon: false,
   on_sale: false,
 })
 
@@ -103,6 +114,8 @@ export function planFields(draft: PlanDraft): PlanFields | string {
     ai_budget_usd,
     requires_meta_card: draft.requires_meta_card,
     featured: draft.featured,
+    contact_only: draft.contact_only,
+    coming_soon: draft.coming_soon,
     on_sale: draft.on_sale,
   }
 }

@@ -15,6 +15,8 @@ const BASIC: Plan = {
   modules: ['APPOINTMENTS', 'ORDERS'],
   requires_meta_card: false,
   featured: false,
+  contact_only: false,
+  coming_soon: false,
 }
 
 const featureOf = (plan: Plan, name: string) => PLAN_FEATURES.find((feature) => feature.name === name)?.of(plan)

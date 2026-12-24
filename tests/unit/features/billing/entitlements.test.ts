@@ -42,6 +42,8 @@ const plan = (code: string, price: string): Plan => ({
   modules: [],
   requires_meta_card: false,
   featured: false,
+  contact_only: false,
+  coming_soon: false,
 })
 
 describe('the plans to choose from', () => {
@@ -52,6 +54,12 @@ describe('the plans to choose from', () => {
   it('adds to those on sale the one the business holds, cheapest first', () => {
     expect(choosablePlans([basic, crm], entitlements({ plan: old }))).toEqual([basic, old, crm])
     expect(choosablePlans([basic, crm], entitlements({ plan: crm }))).toEqual([basic, crm])
+  })
+
+  it('puts one sold by contact last, whatever its price', () => {
+    const contact = { ...plan('enterprise', '0.00'), contact_only: true }
+
+    expect(choosablePlans([contact, crm, basic], entitlements({}))).toEqual([basic, crm, contact])
   })
 
   it('holds nothing without a subscription', () => {

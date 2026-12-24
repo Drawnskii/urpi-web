@@ -26,6 +26,8 @@ export interface Plan {
   modules: BusinessModule[]
   requires_meta_card: boolean // read-only while Meta shows no payment method
   featured: boolean // shown as the most popular
+  contact_only: boolean // sold by talking to Urpi: its price and numbers aren't an offer
+  coming_soon: boolean
 }
 
 // Why nobody in the business can save anything
@@ -67,7 +69,7 @@ export function renewalPlan({ plan, next_plan }: Pick<Entitlements, 'plan' | 'ne
 export function choosablePlans(onSale: Plan[], { plan, next_plan, status }: Entitlements) {
   const held = status === null ? [] : [plan, next_plan].filter((each) => each !== null)
   const listed = [...onSale.filter((each) => !held.some((own) => own.code === each.code)), ...held]
-  return listed.sort((a, b) => Number(a.price) - Number(b.price))
+  return listed.sort((a, b) => Number(a.contact_only) - Number(b.contact_only) || Number(a.price) - Number(b.price))
 }
 
 // Mirrors ChargeOut: one payment asked of Payphone, and what became of it

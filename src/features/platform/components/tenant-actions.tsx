@@ -100,7 +100,7 @@ function SuspendButton({ tenantId, name }: { tenantId: string; name: string }) {
   )
 }
 
-// The plans staff may put a business on, those off sale too, and the one picked
+// The plans staff may put a business on, those off sale too but not those sold by contact, and the one picked
 function usePlanChoice(tenant: TenantPage) {
   const { data: plans = [] } = useQuery(platformQueries.plans())
   const own = tenant.subscription?.plan?.code ?? ''
@@ -110,7 +110,7 @@ function usePlanChoice(tenant: TenantPage) {
     setCode,
     reset: () => setCode(own),
     picked: plans.find((plan) => plan.code === code),
-    options: Object.fromEntries(plans.map((plan) => [plan.code, plan.name])),
+    options: Object.fromEntries(plans.filter((plan) => !plan.contact_only).map((plan) => [plan.code, plan.name])),
   }
 }
 
