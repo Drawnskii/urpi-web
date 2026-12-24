@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 
+import { roleLabel } from '@/features/tenants'
 import { DatePicker } from '@/shared/components/date-picker'
 import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
@@ -15,6 +16,7 @@ import { pilotUntil, SUSPENSION_REASON_MAX_LENGTH, type TenantAction, type Tenan
 interface ActionButtonProps {
   tenantId: string
   label: string // the button's, and the confirmation's
+  'aria-label'?: string // the button's, where several read the same
   title: string
   description: ReactNode
   destructive?: boolean
@@ -25,7 +27,7 @@ interface ActionButtonProps {
 
 // One action on a business: a button that asks first. The dialog stays open until the server confirms, or
 // shows why not
-function ActionButton({ tenantId, label, title, description, destructive, action, children, onClose }: ActionButtonProps) {
+function ActionButton({ tenantId, label, 'aria-label': ariaLabel, title, description, destructive, action, children, onClose }: ActionButtonProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [problem, setProblem] = useState<string>()
   const act = useTenantAction(tenantId)
@@ -48,7 +50,7 @@ function ActionButton({ tenantId, label, title, description, destructive, action
   return (
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant={destructive ? 'destructive' : 'outline'} size="sm">
+        <Button type="button" variant={destructive ? 'destructive' : 'outline'} size="sm" aria-label={ariaLabel}>
           {label}
         </Button>
       </AlertDialogTrigger>
@@ -115,6 +117,36 @@ function PilotButton({ tenant }: { tenant: TenantPage }) {
         <DatePicker id="pilot-until" value={day} onChange={setDay} min={running ? undefined : today} />
       </FormField>
     </ActionButton>
+  )
+}
+
+// Who was asked to join and hasn't: staff can send an invitation again, never make one
+export function PendingInvitations({ tenant }: { tenant: TenantPage }) {
+  if (tenant.invitations.length === 0) return null
+
+  return (
+    <ul aria-label="Invitations" className="flex flex-col gap-2 border-t pt-3 text-body-sm">
+      {tenant.invitations.map(({ invitation_id: invitationId, email, role, expired }) => (
+        <li key={invitationId} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <span>{email}</span>
+          <span className="text-muted-foreground">
+            Invited as {roleLabel(role).toLowerCase()}
+            {expired && ', link expired'}
+          </span>
+          {/* Nothing is sent for a suspended business */}
+          {!tenant.suspended_at && (
+            <ActionButton
+              tenantId={tenant.tenant_id}
+              label="Resend"
+              aria-label={`Resend: ${email}`}
+              title={`Send ${email} the invitation again?`}
+              description="They get a new link, and the one sent before stops working."
+              action={() => ({ kind: 'resend-invitation', invitationId })}
+            />
+          )}
+        </li>
+      ))}
+    </ul>
   )
 }
 

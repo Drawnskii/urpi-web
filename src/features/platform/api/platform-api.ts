@@ -26,6 +26,8 @@ function actionRequest(action: TenantAction): [path: string, method: string, bod
       return [`features/${action.flag}`, 'PUT', { enabled: action.enabled }]
     case 'pilot':
       return ['pilot', 'PUT', { until: action.until }]
+    case 'resend-invitation':
+      return [`invitations/${action.invitationId}/resend`, 'POST']
   }
 }
 

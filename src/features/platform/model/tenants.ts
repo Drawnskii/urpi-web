@@ -3,7 +3,7 @@
 import { PLAN_STATUS_LABELS, type Entitlements } from '@/features/billing'
 import type { UsagePurpose } from '@/features/stats'
 import type { SupportSession } from '@/features/support'
-import { BUSINESS_TYPES, type BusinessModule, type BusinessType } from '@/features/tenants'
+import { BUSINESS_TYPES, type BusinessModule, type BusinessType, type Invitation } from '@/features/tenants'
 import { formatShortDate } from '@/shared/lib'
 
 export type ConnectionStatus = 'CONNECTING' | 'ACTIVE' | 'DISCONNECTED'
@@ -38,6 +38,7 @@ export interface TenantRow {
 export interface TenantPage extends TenantRow {
   agent_mode: 'OFF' | 'ALWAYS' | 'OUTSIDE_HOURS'
   members: { email: string; first_name: string | null; last_name: string | null; role: 'OWNER' | 'MEMBER' }[]
+  invitations: Invitation[] // asked to join, not yet in
   templates: { id: string; name: string; language: string; category: string; status: string }[]
   replies: number
   cost_per_reply_usd: string | null
@@ -68,6 +69,7 @@ export type TenantAction =
   | { kind: 'agent-off' }
   | { kind: 'feature'; flag: string; enabled: boolean | null } // null: follow the default again
   | { kind: 'pilot'; until: string }
+  | { kind: 'resend-invitation'; invitationId: string }
 
 export const SUSPENSION_REASON_MAX_LENGTH = 500
 

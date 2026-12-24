@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 
 import { PURPOSE_LABELS } from '@/features/stats'
-import { BUSINESS_MODULES, BUSINESS_TYPES } from '@/features/tenants'
+import { BUSINESS_MODULES, BUSINESS_TYPES, roleLabel } from '@/features/tenants'
 import { Badge } from '@/shared/components/ui/badge'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 import { formatCost, formatCount, formatDateTime, formatShortDate } from '@/shared/lib'
@@ -12,7 +12,7 @@ import { FEATURE_LABELS } from '../model/config'
 import { AGENT_MODE_LABELS, CONNECTION_LABELS, healthFlags, planLine, type TenantPage as Tenant } from '../model/tenants'
 import { AdminLink } from './admin-link'
 import { SupportPanel } from './support-panel'
-import { TenantActions } from './tenant-actions'
+import { PendingInvitations, TenantActions } from './tenant-actions'
 
 // One business: how it is, who works there, what it used and what failed, with what staff can do about it
 export function TenantPage({ tenantId }: { tenantId: string }) {
@@ -125,9 +125,10 @@ function Details({ tenant }: { tenant: Tenant }) {
             items={tenant.members.map(({ email, first_name, last_name, role }) => ({
               key: email,
               text: [first_name, last_name].filter(Boolean).join(' ') || email,
-              note: `${email} · ${role === 'OWNER' ? 'Owner' : 'Member'}`,
+              note: `${email} · ${roleLabel(role)}`,
             }))}
           />
+          <PendingInvitations tenant={tenant} />
         </Section>
         <Section title="Templates">
           <Items

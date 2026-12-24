@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { TaxDataForm } from '@/features/billing'
+import { AdminLink } from '@/features/platform'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 
 import { useSetTaxData } from '../api/invoicing-mutations'
@@ -25,6 +26,9 @@ export function TenantTaxData({ tenantId }: { tenantId: string }) {
       ) : (
         <TaxDataForm details={details} save={save} />
       )}
+      <AdminLink href={`/invoicing?business=${tenantId}&month=all`} className="text-body-sm underline underline-offset-4">
+        Their invoices
+      </AdminLink>
     </section>
   )
 }

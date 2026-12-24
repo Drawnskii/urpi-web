@@ -20,9 +20,11 @@ export {
   isSupport,
   memberFullName,
   memberShortName,
+  roleLabel,
   signalsClient,
   teamOf,
   UNNAMED_MEMBER,
+  type Invitation,
   type TenantMember,
   type UserTenant,
 } from './model/tenant'
