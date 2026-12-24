@@ -30,6 +30,7 @@ import { Route as AppSavedRepliesRouteImport } from './routes/_app.saved-replies
 import { Route as AppTemplatesRouteImport } from './routes/_app.templates'
 import { Route as AppWhatsappRouteImport } from './routes/_app.whatsapp'
 import { Route as MarketingIndexRouteImport } from './routes/_marketing.index'
+import { Route as MarketingPricingRouteImport } from './routes/_marketing.pricing'
 import { Route as InvitationsTokenRouteImport } from './routes/invitations.$token'
 import { Route as AppBillingReturnRouteImport } from './routes/_app.billing_.return'
 import { Route as AppChatsChatIdRouteImport } from './routes/_app.chats.$chatId'
@@ -139,6 +140,11 @@ const MarketingIndexRoute = MarketingIndexRouteImport.update({
   path: '/',
   getParentRoute: () => MarketingRoute,
 } as any)
+const MarketingPricingRoute = MarketingPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => MarketingRoute,
+} as any)
 const InvitationsTokenRoute = InvitationsTokenRouteImport.update({
   id: '/invitations/$token',
   path: '/invitations/$token',
@@ -185,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
+  '/pricing': typeof MarketingPricingRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/billing/return': typeof AppBillingReturnRoute
   '/chats/$chatId': typeof AppChatsChatIdRoute
@@ -211,6 +218,7 @@ export interface FileRoutesByTo {
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
+  '/pricing': typeof MarketingPricingRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/billing/return': typeof AppBillingReturnRoute
   '/chats/$chatId': typeof AppChatsChatIdRoute
@@ -239,6 +247,7 @@ export interface FileRoutesById {
   '/_app/saved-replies': typeof AppSavedRepliesRoute
   '/_app/templates': typeof AppTemplatesRoute
   '/_app/whatsapp': typeof AppWhatsappRoute
+  '/_marketing/pricing': typeof MarketingPricingRoute
   '/invitations/$token': typeof InvitationsTokenRoute
   '/_marketing/': typeof MarketingIndexRoute
   '/_app/billing_/return': typeof AppBillingReturnRoute
@@ -268,6 +277,7 @@ export interface FileRouteTypes {
     | '/saved-replies'
     | '/templates'
     | '/whatsapp'
+    | '/pricing'
     | '/invitations/$token'
     | '/billing/return'
     | '/chats/$chatId'
@@ -294,6 +304,7 @@ export interface FileRouteTypes {
     | '/saved-replies'
     | '/templates'
     | '/whatsapp'
+    | '/pricing'
     | '/invitations/$token'
     | '/billing/return'
     | '/chats/$chatId'
@@ -321,6 +332,7 @@ export interface FileRouteTypes {
     | '/_app/saved-replies'
     | '/_app/templates'
     | '/_app/whatsapp'
+    | '/_marketing/pricing'
     | '/invitations/$token'
     | '/_marketing/'
     | '/_app/billing_/return'
@@ -486,6 +498,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketingIndexRouteImport
       parentRoute: typeof MarketingRoute
     }
+    '/_marketing/pricing': {
+      id: '/_marketing/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof MarketingPricingRouteImport
+      parentRoute: typeof MarketingRoute
+    }
     '/invitations/$token': {
       id: '/invitations/$token'
       path: '/invitations/$token'
@@ -583,10 +602,12 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 interface MarketingRouteChildren {
+  MarketingPricingRoute: typeof MarketingPricingRoute
   MarketingIndexRoute: typeof MarketingIndexRoute
 }
 
 const MarketingRouteChildren: MarketingRouteChildren = {
+  MarketingPricingRoute: MarketingPricingRoute,
   MarketingIndexRoute: MarketingIndexRoute,
 }
 
