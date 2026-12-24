@@ -1,7 +1,7 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/components/ui/accordion'
-import { whatsappLink } from '@/shared/lib'
 
 import type { Question } from '../model/question'
+import { WhatsAppButton } from './whatsapp-button'
 
 interface FaqSectionProps {
   headline: string
@@ -20,17 +20,17 @@ export function FaqSection({ headline, questions, contactPhone }: FaqSectionProp
           <h2 id="faq-section-heading" className="mx-auto max-w-xs text-h1 text-balance text-foreground lg:mx-0">
             {headline}
           </h2>
-          <p className="mx-auto mt-4 max-w-sm text-body text-pretty text-muted-foreground lg:mx-0">
+          <p className="mx-auto mt-4 max-w-sm text-body-sm text-balance text-muted-foreground lg:mx-0">
             Can’t find what you’re looking for?{' '}
-            <a
-              href={whatsappLink(contactPhone, 'Hi! I have a question about Urpi.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-foreground underline underline-offset-4 hover:no-underline"
+            <WhatsAppButton
+              variant="link"
+              phone={contactPhone}
+              message="Hi! I have a question about Urpi."
+              // In the line, as part of the sentence; the brand's teal is too dim on the dark page
+              className="h-auto gap-1 px-0 align-baseline underline hover:opacity-70 has-data-[icon=inline-end]:pr-0 dark:text-foreground"
             >
               Contact us
-            </a>
-            .
+            </WhatsAppButton>
           </p>
         </div>
 
