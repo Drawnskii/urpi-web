@@ -1,2 +1,5 @@
 export { billingQueries } from './api/billing-queries'
-export { periodNote } from './model/entitlements'
+export { BillingBanner } from './components/billing-banner'
+export { ChargeHistory } from './components/charge-history'
+export { PlanCard } from './components/plan-card'
+export { billingNotice, isReadOnly, periodNote } from './model/entitlements'

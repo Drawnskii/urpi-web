@@ -14,6 +14,7 @@ import { Route as MarketingRouteImport } from './routes/_marketing'
 import { Route as SignedOutRouteImport } from './routes/signed-out'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as AppAgentRouteImport } from './routes/_app.agent'
+import { Route as AppBillingRouteImport } from './routes/_app.billing'
 import { Route as AppBusinessRouteImport } from './routes/_app.business'
 import { Route as AppCalendarRouteImport } from './routes/_app.calendar'
 import { Route as AppChatsRouteImport } from './routes/_app.chats'
@@ -29,6 +30,7 @@ import { Route as AppSavedRepliesRouteImport } from './routes/_app.saved-replies
 import { Route as AppTemplatesRouteImport } from './routes/_app.templates'
 import { Route as AppWhatsappRouteImport } from './routes/_app.whatsapp'
 import { Route as MarketingIndexRouteImport } from './routes/_marketing.index'
+import { Route as AppBillingReturnRouteImport } from './routes/_app.billing_.return'
 import { Route as AppChatsChatIdRouteImport } from './routes/_app.chats.$chatId'
 import { Route as AppClientsIndexRouteImport } from './routes/_app.clients.index'
 import { Route as AppClientsClientIdRouteImport } from './routes/_app.clients.$clientId'
@@ -54,6 +56,11 @@ const SupportRoute = SupportRouteImport.update({
 const AppAgentRoute = AppAgentRouteImport.update({
   id: '/agent',
   path: '/agent',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppBillingRoute = AppBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBusinessRoute = AppBusinessRouteImport.update({
@@ -131,6 +138,11 @@ const MarketingIndexRoute = MarketingIndexRouteImport.update({
   path: '/',
   getParentRoute: () => MarketingRoute,
 } as any)
+const AppBillingReturnRoute = AppBillingReturnRouteImport.update({
+  id: '/billing_/return',
+  path: '/billing/return',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppChatsChatIdRoute = AppChatsChatIdRouteImport.update({
   id: '/$chatId',
   path: '/$chatId',
@@ -152,6 +164,7 @@ export interface FileRoutesByFullPath {
   '/signed-out': typeof SignedOutRoute
   '/support': typeof SupportRoute
   '/agent': typeof AppAgentRoute
+  '/billing': typeof AppBillingRoute
   '/business': typeof AppBusinessRoute
   '/calendar': typeof AppCalendarRoute
   '/chats': typeof AppChatsRouteWithChildren
@@ -166,6 +179,7 @@ export interface FileRoutesByFullPath {
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
+  '/billing/return': typeof AppBillingReturnRoute
   '/chats/$chatId': typeof AppChatsChatIdRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
   '/clients/': typeof AppClientsIndexRoute
@@ -175,6 +189,7 @@ export interface FileRoutesByTo {
   '/signed-out': typeof SignedOutRoute
   '/support': typeof SupportRoute
   '/agent': typeof AppAgentRoute
+  '/billing': typeof AppBillingRoute
   '/business': typeof AppBusinessRoute
   '/calendar': typeof AppCalendarRoute
   '/chats': typeof AppChatsRouteWithChildren
@@ -189,6 +204,7 @@ export interface FileRoutesByTo {
   '/saved-replies': typeof AppSavedRepliesRoute
   '/templates': typeof AppTemplatesRoute
   '/whatsapp': typeof AppWhatsappRoute
+  '/billing/return': typeof AppBillingReturnRoute
   '/chats/$chatId': typeof AppChatsChatIdRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
   '/clients': typeof AppClientsIndexRoute
@@ -200,6 +216,7 @@ export interface FileRoutesById {
   '/signed-out': typeof SignedOutRoute
   '/support': typeof SupportRoute
   '/_app/agent': typeof AppAgentRoute
+  '/_app/billing': typeof AppBillingRoute
   '/_app/business': typeof AppBusinessRoute
   '/_app/calendar': typeof AppCalendarRoute
   '/_app/chats': typeof AppChatsRouteWithChildren
@@ -215,6 +232,7 @@ export interface FileRoutesById {
   '/_app/templates': typeof AppTemplatesRoute
   '/_app/whatsapp': typeof AppWhatsappRoute
   '/_marketing/': typeof MarketingIndexRoute
+  '/_app/billing_/return': typeof AppBillingReturnRoute
   '/_app/chats/$chatId': typeof AppChatsChatIdRoute
   '/_app/clients/$clientId': typeof AppClientsClientIdRoute
   '/_app/clients/': typeof AppClientsIndexRoute
@@ -226,6 +244,7 @@ export interface FileRouteTypes {
     | '/signed-out'
     | '/support'
     | '/agent'
+    | '/billing'
     | '/business'
     | '/calendar'
     | '/chats'
@@ -240,6 +259,7 @@ export interface FileRouteTypes {
     | '/saved-replies'
     | '/templates'
     | '/whatsapp'
+    | '/billing/return'
     | '/chats/$chatId'
     | '/clients/$clientId'
     | '/clients/'
@@ -249,6 +269,7 @@ export interface FileRouteTypes {
     | '/signed-out'
     | '/support'
     | '/agent'
+    | '/billing'
     | '/business'
     | '/calendar'
     | '/chats'
@@ -263,6 +284,7 @@ export interface FileRouteTypes {
     | '/saved-replies'
     | '/templates'
     | '/whatsapp'
+    | '/billing/return'
     | '/chats/$chatId'
     | '/clients/$clientId'
     | '/clients'
@@ -273,6 +295,7 @@ export interface FileRouteTypes {
     | '/signed-out'
     | '/support'
     | '/_app/agent'
+    | '/_app/billing'
     | '/_app/business'
     | '/_app/calendar'
     | '/_app/chats'
@@ -288,6 +311,7 @@ export interface FileRouteTypes {
     | '/_app/templates'
     | '/_app/whatsapp'
     | '/_marketing/'
+    | '/_app/billing_/return'
     | '/_app/chats/$chatId'
     | '/_app/clients/$clientId'
     | '/_app/clients/'
@@ -335,6 +359,13 @@ declare module '@tanstack/react-router' {
       path: '/agent'
       fullPath: '/agent'
       preLoaderRoute: typeof AppAgentRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/billing': {
+      id: '/_app/billing'
+      path: '/billing'
+      fullPath: '/billing'
+      preLoaderRoute: typeof AppBillingRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/business': {
@@ -442,6 +473,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketingIndexRouteImport
       parentRoute: typeof MarketingRoute
     }
+    '/_app/billing_/return': {
+      id: '/_app/billing_/return'
+      path: '/billing/return'
+      fullPath: '/billing/return'
+      preLoaderRoute: typeof AppBillingReturnRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/chats/$chatId': {
       id: '/_app/chats/$chatId'
       path: '/$chatId'
@@ -480,6 +518,7 @@ const AppChatsRouteWithChildren = AppChatsRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppAgentRoute: typeof AppAgentRoute
+  AppBillingRoute: typeof AppBillingRoute
   AppBusinessRoute: typeof AppBusinessRoute
   AppCalendarRoute: typeof AppCalendarRoute
   AppChatsRoute: typeof AppChatsRouteWithChildren
@@ -494,12 +533,14 @@ interface AppRouteChildren {
   AppSavedRepliesRoute: typeof AppSavedRepliesRoute
   AppTemplatesRoute: typeof AppTemplatesRoute
   AppWhatsappRoute: typeof AppWhatsappRoute
+  AppBillingReturnRoute: typeof AppBillingReturnRoute
   AppClientsClientIdRoute: typeof AppClientsClientIdRoute
   AppClientsIndexRoute: typeof AppClientsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppAgentRoute: AppAgentRoute,
+  AppBillingRoute: AppBillingRoute,
   AppBusinessRoute: AppBusinessRoute,
   AppCalendarRoute: AppCalendarRoute,
   AppChatsRoute: AppChatsRouteWithChildren,
@@ -514,6 +555,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppSavedRepliesRoute: AppSavedRepliesRoute,
   AppTemplatesRoute: AppTemplatesRoute,
   AppWhatsappRoute: AppWhatsappRoute,
+  AppBillingReturnRoute: AppBillingReturnRoute,
   AppClientsClientIdRoute: AppClientsClientIdRoute,
   AppClientsIndexRoute: AppClientsIndexRoute,
 }
