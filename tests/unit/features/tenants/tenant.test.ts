@@ -4,6 +4,8 @@ import {
   can,
   canOpen,
   checkBusinessDetails,
+  COUNTRIES,
+  DEFAULT_COUNTRY,
   checkInviteEmail,
   describeRoleChange,
   isSupport,
@@ -146,6 +148,16 @@ describe('a support visit', () => {
     const removed = { member_id: 'm2', role: 'REMOVED', first_name: 'Luis', last_name: null } as const
 
     expect(teamOf([member, support, removed])).toEqual([member])
+  })
+})
+
+describe('COUNTRIES', () => {
+  it('names each country, in name order, Ecuador among them', () => {
+    const names = Object.values(COUNTRIES)
+
+    expect(COUNTRIES[DEFAULT_COUNTRY]).toBe('Ecuador')
+    expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)))
+    expect(Object.entries(COUNTRIES).filter(([code, name]) => code === name)).toEqual([])
   })
 })
 

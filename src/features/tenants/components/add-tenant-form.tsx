@@ -1,13 +1,14 @@
 import { useState, type ChangeEvent, type SubmitEvent } from 'react'
 
 import { fieldErrorsFrom, isApiError } from '@/shared/api'
+import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 
 import { useAddTenant } from '../api/tenant-mutations'
 import type { BusinessType } from '../model/business'
-import { TENANT_NAME_MAX_LENGTH, type UserTenant } from '../model/tenant'
+import { COUNTRIES, DEFAULT_COUNTRY, TENANT_NAME_MAX_LENGTH, type UserTenant } from '../model/tenant'
 import { BusinessTypePicker } from './business-type-picker'
 
 interface AddTenantFormProps {
@@ -20,10 +21,11 @@ function validateName(name: string) {
   return undefined
 }
 
-// Self-serve: the business's name and kind; its time zone is the browser's. The user becomes its owner
+// Self-serve: the business's name, country and kind; its time zone is the browser's. The user becomes its owner
 export function AddTenantForm({ onAdded }: AddTenantFormProps) {
   const [name, setName] = useState('')
   const [nameError, setNameError] = useState<string>()
+  const [country, setCountry] = useState(DEFAULT_COUNTRY)
   const [businessType, setBusinessType] = useState<BusinessType | null>(null)
   const [typeError, setTypeError] = useState<string>()
   const [formError, setFormError] = useState<string>()
@@ -47,7 +49,7 @@ export function AddTenantForm({ onAdded }: AddTenantFormProps) {
     if (found || !businessType) return
 
     addTenant.mutate(
-      { name: name.trim(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, business_type: businessType },
+      { name: name.trim(), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, country, business_type: businessType },
       {
         onSuccess: onAdded,
         onError: (error) => {
@@ -78,6 +80,7 @@ export function AddTenantForm({ onAdded }: AddTenantFormProps) {
           <p id="business-name-error" role="alert" className="text-body-sm text-destructive">{nameError}</p>
         )}
       </div>
+      <LabelledSelect id="business-country" label="Country" value={country} options={COUNTRIES} onChange={setCountry} className="w-full" />
       <BusinessTypePicker value={businessType} onChange={handleTypeChange} error={typeError} />
       {formError && <p role="alert" className="text-body-sm text-destructive">{formError}</p>}
       <Button type="submit" className="self-start" disabled={addTenant.isPending}>

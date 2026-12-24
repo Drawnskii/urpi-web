@@ -68,8 +68,8 @@ describe('tenantApi', () => {
     expect(JSON.parse(accept.body as string)).toEqual({ token: 'secret-token' })
   })
 
-  it('adds a business with its name, time zone and kind, never an owner', async () => {
-    const input = { name: 'Pizza', timezone: 'America/Guayaquil', business_type: 'ORDERS' as const }
+  it('adds a business with its name, time zone, country and kind, never an owner', async () => {
+    const input = { name: 'Pizza', timezone: 'America/Guayaquil', country: 'EC', business_type: 'ORDERS' as const }
 
     expect(await tenantApi.add(input)).toEqual(PIZZA)
 

@@ -66,10 +66,21 @@ export function checkInviteEmail(email: string): string | undefined {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Write their email address, like ana@example.com.'
 }
 
+// Where a business can be (ISO 3166-1), the backend's COUNTRIES: each named by the browser, in name order
+const regionNames = new Intl.DisplayNames('en', { type: 'region' })
+export const COUNTRIES: Record<string, string> = Object.fromEntries(
+  'AR BO CL CO CR CU DO EC ES GT HN MX NI PA PE PR PY SV US UY VE'
+    .split(' ')
+    .map((code) => [code, regionNames.of(code)!] as const)
+    .sort(([, a], [, b]) => a.localeCompare(b)),
+)
+export const DEFAULT_COUNTRY = 'EC'
+
 // Mirrors AddTenantIn. The owner comes from the session, never the body
 export interface AddTenantInput {
   name: string
   timezone: string // IANA name, the browser's own: Intl.DateTimeFormat().resolvedOptions().timeZone
+  country: string // one of COUNTRIES
   business_type: BusinessType // turns its modules on
 }
 
@@ -80,12 +91,14 @@ export const TENANT_NAME_MAX_LENGTH = 255
 export interface BusinessDetails {
   name: string
   timezone: string // IANA ("America/Guayaquil")
+  country: string // one of COUNTRIES
   logo: string | null // a data: URL
 }
 
-export type BusinessDetailsInput = Pick<BusinessDetails, 'name' | 'timezone'>
+export type BusinessDetailsInput = Pick<BusinessDetails, 'name' | 'timezone' | 'country'>
 
-export function checkBusinessDetails({ name, timezone }: BusinessDetailsInput) {
+// The country is picked from a list, so there is nothing to check
+export function checkBusinessDetails({ name, timezone }: Omit<BusinessDetailsInput, 'country'>) {
   const errors: Partial<BusinessDetailsInput> = {}
   if (!name.trim()) errors.name = 'Write the business’s name.'
   try {

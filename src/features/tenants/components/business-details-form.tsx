@@ -3,19 +3,20 @@ import { useRef, useState, type ChangeEvent, type SubmitEvent } from 'react'
 import { toast } from 'sonner'
 
 import { FormField } from '@/shared/components/form-field'
+import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 
 import { useChangeBusinessDetails, useSetBusinessLogo } from '../api/tenant-mutations'
 import { tenantQueries } from '../api/tenant-queries'
-import { checkBusinessDetails, TENANT_NAME_MAX_LENGTH, type BusinessDetailsInput } from '../model/tenant'
+import { checkBusinessDetails, COUNTRIES, TENANT_NAME_MAX_LENGTH, type BusinessDetailsInput } from '../model/tenant'
 
 const TIME_ZONES = Intl.supportedValuesOf('timeZone')
 
-// The business's logo, name and time zone
+// The business's logo, name, time zone and country
 export function BusinessDetailsForm() {
   const { data: details } = useSuspenseQuery(tenantQueries.details())
-  const [draft, setDraft] = useState<BusinessDetailsInput>({ name: details.name, timezone: details.timezone })
+  const [draft, setDraft] = useState<BusinessDetailsInput>({ name: details.name, timezone: details.timezone, country: details.country })
   const [errors, setErrors] = useState<Partial<BusinessDetailsInput>>({})
   const change = useChangeBusinessDetails()
 
@@ -65,6 +66,14 @@ export function BusinessDetailsForm() {
               ))}
             </datalist>
           </FormField>
+          <LabelledSelect
+            id="business-country"
+            label="Country"
+            value={draft.country}
+            options={COUNTRIES}
+            onChange={(country) => setDraft({ ...draft, country })}
+            className="w-full"
+          />
         </div>
         <Button type="submit" disabled={change.isPending}>
           {change.isPending ? 'Saving…' : 'Save'}
