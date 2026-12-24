@@ -16,6 +16,7 @@ import {
   useAdminLocation,
   useAdminSignOut,
 } from '@/features/platform'
+import { Invoicing, TenantTaxData } from '@/features/invoicing'
 import { CenteredScreen } from '@/shared/components/centered-screen'
 import { CombinationMark } from '@/shared/components/brand/combination-mark'
 import { Button } from '@/shared/components/ui/button'
@@ -28,6 +29,7 @@ function signInText() {
 
 const NAVIGATION = [
   { href: '/', label: 'Businesses', pages: ['tenants', 'tenant'] },
+  { href: '/invoicing', label: 'Invoicing', pages: ['invoicing'] },
   { href: '/stats', label: 'Statistics', pages: ['stats'] },
   { href: '/config', label: 'Configuration', pages: ['config'] },
   { href: '/audit', label: 'Audit log', pages: ['audit'] },
@@ -39,7 +41,7 @@ function Content() {
 
   return (
     <>
-      <nav aria-label="Admin" className="flex gap-4 border-b px-6 py-2">
+      <nav aria-label="Admin" className="flex flex-wrap gap-x-4 gap-y-1 border-b px-6 py-2">
         {NAVIGATION.map(({ href, label, pages }) => (
           <AdminLink key={href} href={href} aria-current={pages.includes(route.page) ? 'page' : undefined} className="text-body-sm text-muted-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground">
             {label}
@@ -47,7 +49,13 @@ function Content() {
         ))}
       </nav>
       <main className="flex flex-col gap-4 p-6">
-        {route.page === 'tenant' && <TenantPage tenantId={route.tenantId} />}
+        {route.page === 'tenant' && (
+          <>
+            <TenantPage tenantId={route.tenantId} />
+            <TenantTaxData key={route.tenantId} tenantId={route.tenantId} />
+          </>
+        )}
+        {route.page === 'invoicing' && <Invoicing />}
         {route.page === 'tenants' && (
           <>
             <h1>Businesses</h1>
