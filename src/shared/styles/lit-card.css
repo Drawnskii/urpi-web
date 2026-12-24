@@ -1,0 +1,45 @@
+/* A card under the grain, with a breath of green in a corner. data-lit: the one that stands out, on the brand's teal with
+   the light falling on it. The card is relative and isolated, so its layers stay under its words */
+.lit-card {
+  background-image: radial-gradient(circle at 100% 100%, color-mix(in oklch, var(--chart-3), transparent 50%), transparent 60%);
+}
+
+.lit-card::before,
+.lit-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+}
+
+.lit-card::after {
+  background-image: var(--grain);
+  background-size: 10rem 10rem;
+  mix-blend-mode: overlay;
+}
+
+.lit-card::before {
+  background-color: var(--primary);
+  background-image:
+    radial-gradient(
+      ellipse 20rem 5rem at 100% 0%,
+      var(--secondary),
+      color-mix(in oklch, var(--secondary), transparent 65%) 35%,
+      color-mix(in oklch, var(--secondary), transparent 92%) 65%,
+      transparent
+    ),
+    radial-gradient(circle at 100% 0%, color-mix(in oklch, var(--chart-5), var(--primary) 65%), transparent 80%),
+    linear-gradient(transparent, color-mix(in oklch, var(--primary), black 40%));
+  opacity: 0;
+}
+
+.lit-card[data-lit]::before {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lit-card::before {
+    transition: opacity var(--duration-glide) var(--ease-glide);
+  }
+}
