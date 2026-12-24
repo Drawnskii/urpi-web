@@ -1,7 +1,7 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/components/ui/accordion'
+import { WhatsAppButton } from '@/shared/components/whatsapp-button'
 
 import type { Question } from '../model/question'
-import { WhatsAppButton } from './whatsapp-button'
 
 interface FaqSectionProps {
   headline: string

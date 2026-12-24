@@ -1,10 +1,11 @@
 import { ArrowRightIcon } from 'lucide-react'
 
+import { WhatsAppButton } from '@/shared/components/whatsapp-button'
+
 import type { UseCase } from '../model/use-case'
 import { CardCarousel } from './card-carousel'
 import { UseCaseArt } from './use-case-art'
 import { UseCasePreview } from './use-case-preview'
-import { WhatsAppButton } from './whatsapp-button'
 import './backdrops.css'
 
 interface UseCasesSectionProps {

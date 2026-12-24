@@ -1,7 +1,8 @@
 import { Outlet } from '@tanstack/react-router'
 
 import { APP_LOGIN_URL } from '@/features/auth'
-import { ClosingPanel, CONTACT_PHONE, CtaSection } from '@/features/marketing'
+import { ClosingPanel, CtaSection } from '@/features/marketing'
+import { CONTACT_PHONE } from '@/shared/config'
 
 import { MarketingFooter } from './marketing-footer'
 import { MarketingHeader } from './marketing-header'

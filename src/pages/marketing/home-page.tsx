@@ -8,7 +8,6 @@ import {
 import { APP_LOGIN_URL } from '@/features/auth'
 import {
   CLIENTS,
-  CONTACT_PHONE,
   FaqSection,
   GodRays,
   HeroChatPreview,
@@ -27,6 +26,7 @@ import {
 } from '@/features/marketing'
 import { WhatsAppIcon } from '@/shared/components/icons/whatsapp-icon'
 import { Button } from '@/shared/components/ui/button'
+import { CONTACT_PHONE } from '@/shared/config'
 
 import stepConnectImage from './assets/step-connect.png'
 import stepLiveImage from './assets/step-live.png'

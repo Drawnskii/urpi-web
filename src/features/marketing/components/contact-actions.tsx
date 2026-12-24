@@ -1,9 +1,8 @@
 import { ArrowRightIcon } from 'lucide-react'
 
 import { Button } from '@/shared/components/ui/button'
+import { WhatsAppButton } from '@/shared/components/whatsapp-button'
 import { cn } from '@/shared/lib/utils'
-
-import { WhatsAppButton } from './whatsapp-button'
 
 interface ContactActionsProps {
   connectHref: string
