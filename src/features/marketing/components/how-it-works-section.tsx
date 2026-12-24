@@ -1,6 +1,6 @@
 import type { Step, StepId } from '../model/step'
 import { ContactActions } from './contact-actions'
-import './how-it-works-section.css'
+import './backdrops.css'
 
 interface HowItWorksSectionProps {
   headline: string
