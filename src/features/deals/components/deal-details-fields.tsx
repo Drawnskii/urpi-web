@@ -21,6 +21,9 @@ const NOBODY = 'nobody' // a Select's item can't be ''
 export function DealDetailsFields({ draft, errors, onChange }: DealDetailsFieldsProps) {
   const id = useId()
   const { members, fullName } = useMembers()
+  const ownerIds = members.map((member) => member.member_id)
+  // An owner since removed from the business stays the deal's until another is picked
+  if (draft.owner_member_id && !ownerIds.includes(draft.owner_member_id)) ownerIds.push(draft.owner_member_id)
 
   function set<K extends keyof DealDraft>(field: K, value: DealDraft[K]) {
     onChange({ ...draft, [field]: value })
@@ -86,9 +89,9 @@ export function DealDetailsFields({ draft, errors, onChange }: DealDetailsFields
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={NOBODY}>Nobody yet</SelectItem>
-              {members.map((member) => (
-                <SelectItem key={member.member_id} value={member.member_id}>
-                  {fullName(member.member_id)}
+              {ownerIds.map((memberId) => (
+                <SelectItem key={memberId} value={memberId}>
+                  {fullName(memberId)}
                 </SelectItem>
               ))}
             </SelectContent>
