@@ -2,7 +2,6 @@ import { useQuery } from '@tanstack/react-query'
 
 import {
   ADMIN_LOGIN_URL,
-  AdminLink,
   adminRoute,
   adminScreen,
   AuditLogTable,
@@ -18,8 +17,10 @@ import {
 } from '@/features/platform'
 import { Invoicing, TenantTaxData } from '@/features/invoicing'
 import { CenteredScreen } from '@/shared/components/centered-screen'
-import { CombinationMark } from '@/shared/components/brand/combination-mark'
+import { Shell } from '@/shared/components/shell/shell'
 import { Button } from '@/shared/components/ui/button'
+
+import { AdminSidebar } from './admin-sidebar'
 
 // Where a failed sign-in lands (/signed-out?error=…), as the backend sends it
 function signInText() {
@@ -27,28 +28,13 @@ function signInText() {
   return error ? 'Signing in didn’t work. Try again.' : 'For Urpi’s own team.'
 }
 
-const NAVIGATION = [
-  { href: '/', label: 'Businesses', pages: ['tenants', 'tenant'] },
-  { href: '/invoicing', label: 'Invoicing', pages: ['invoicing'] },
-  { href: '/stats', label: 'Statistics', pages: ['stats'] },
-  { href: '/config', label: 'Configuration', pages: ['config'] },
-  { href: '/audit', label: 'Audit log', pages: ['audit'] },
-]
-
-// The page the address names, for staff who are in
-function Content() {
+// For staff who are in: the sidebar, and the page the address names
+function AdminApp({ email }: { email: string }) {
   const route = adminRoute(useAdminLocation().pathname)
 
   return (
-    <>
-      <nav aria-label="Admin" className="flex flex-wrap gap-x-4 gap-y-1 border-b px-6 py-2">
-        {NAVIGATION.map(({ href, label, pages }) => (
-          <AdminLink key={href} href={href} aria-current={pages.includes(route.page) ? 'page' : undefined} className="text-body-sm text-muted-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground">
-            {label}
-          </AdminLink>
-        ))}
-      </nav>
-      <main className="flex flex-col gap-4 p-6">
+    <Shell sidebar={<AdminSidebar page={route.page} email={email} />}>
+      <div className="flex flex-1 flex-col gap-4 p-6">
         {route.page === 'tenant' && (
           <>
             <TenantPage tenantId={route.tenantId} />
@@ -70,8 +56,8 @@ function Content() {
             <AuditLogTable />
           </>
         )}
-      </main>
-    </>
+      </div>
+    </Shell>
   )
 }
 
@@ -127,21 +113,6 @@ export function AdminPage() {
         </CenteredScreen>
       )
     case 'in':
-      return (
-        <div className="flex min-h-svh flex-col">
-          <header className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-3">
-            {/* The logo's letters stand on its bottom edge: one baseline with the word */}
-            <p className="flex items-baseline gap-3">
-              <CombinationMark className="h-12 w-auto text-primary" aria-label="Urpi" />
-              <span className="text-h4">Admin</span>
-            </p>
-            <div className="flex items-center gap-3">
-              <span className="text-body-sm text-muted-foreground">{staff?.email}</span>
-              {signOutButton}
-            </div>
-          </header>
-          <Content />
-        </div>
-      )
+      return <AdminApp email={staff?.email ?? ''} />
   }
 }
