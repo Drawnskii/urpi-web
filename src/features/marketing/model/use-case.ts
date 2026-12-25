@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 export type UseCaseId = 'client-support' | 'bookings' | 'orders' | 'enrollments' | 'payments' | 'leads'
 
 export interface UseCase {
@@ -14,44 +16,44 @@ export interface UseCase {
 export const USE_CASES: UseCase[] = [
   {
     id: 'client-support',
-    title: 'Client Support',
-    outcome: 'Answers prices, hours and questions 24/7.',
-    action: 'Automate support',
-    message: 'Hi! I would like Urpi to answer my clients.',
+    title: t('Client Support'),
+    outcome: t('Answers prices, hours and questions 24/7.'),
+    action: t('Automate support'),
+    message: t('Hi! I would like Urpi to answer my clients.'),
   },
   {
     id: 'bookings',
-    title: 'Appointments',
-    outcome: 'Offers your free times and books the visit.',
-    action: 'Automate bookings',
-    message: 'Hi! I would like Urpi to book appointments for my business.',
+    title: t('Appointments'),
+    outcome: t('Offers your free times and books the visit.'),
+    action: t('Automate bookings'),
+    message: t('Hi! I would like Urpi to book appointments for my business.'),
   },
   {
     id: 'orders',
-    title: 'Orders',
-    outcome: 'Takes the order and confirms every detail.',
-    action: 'Automate orders',
-    message: 'Hi! I would like Urpi to take orders for my business.',
+    title: t('Orders'),
+    outcome: t('Takes the order and confirms every detail.'),
+    action: t('Automate orders'),
+    message: t('Hi! I would like Urpi to take orders for my business.'),
   },
   {
     id: 'enrollments',
-    title: 'Classes and Courses',
-    outcome: 'Enrolls students and keeps the waitlist.',
-    action: 'Fill your classes',
-    message: 'Hi! I would like Urpi to enroll students in my classes.',
+    title: t('Classes and Courses'),
+    outcome: t('Enrolls students and keeps the waitlist.'),
+    action: t('Fill your classes'),
+    message: t('Hi! I would like Urpi to enroll students in my classes.'),
   },
   {
     id: 'payments',
-    title: 'Payments',
-    outcome: 'Reads transfer receipts. You confirm them.',
-    action: 'Collect payments',
-    message: 'Hi! I would like Urpi to collect payments from my clients.',
+    title: t('Payments'),
+    outcome: t('Reads transfer receipts. You confirm them.'),
+    action: t('Collect payments'),
+    message: t('Hi! I would like Urpi to collect payments from my clients.'),
   },
   {
     id: 'leads',
-    title: 'Sales Leads',
-    outcome: 'Saves every lead and keeps it moving.',
-    action: 'Capture leads',
-    message: 'Hi! I would like Urpi to capture leads for my business.',
+    title: t('Sales Leads'),
+    outcome: t('Saves every lead and keeps it moving.'),
+    action: t('Capture leads'),
+    message: t('Hi! I would like Urpi to capture leads for my business.'),
   },
 ]

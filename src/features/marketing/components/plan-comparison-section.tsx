@@ -2,6 +2,7 @@ import { CheckIcon } from 'lucide-react'
 
 import type { Plan } from '@/features/billing'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table'
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import { PLAN_FEATURES } from '../model/plan-feature'
@@ -27,7 +28,7 @@ export function PlanComparisonSection({ headline, plans }: PlanComparisonSection
           <Table>
             <TableHeader className="not-dark:bg-muted/50">
               <TableRow>
-                <TableHead className="h-12 px-3 sm:px-4">Feature</TableHead>
+                <TableHead className="h-12 px-3 sm:px-4">{t('Feature')}</TableHead>
                 {plans.map(({ code, name, featured }) => (
                   <TableHead
                     key={code}
@@ -75,12 +76,12 @@ interface FeatureValueProps {
 
 function FeatureValue({ value }: FeatureValueProps) {
   if (typeof value === 'string') return value
-  if (!value) return <span className="sr-only">Not included</span>
+  if (!value) return <span className="sr-only">{t('Not included')}</span>
 
   return (
     <>
       <CheckIcon className="mx-auto size-4" aria-hidden="true" />
-      <span className="sr-only">Included</span>
+      <span className="sr-only">{t('Included')}</span>
     </>
   )
 }

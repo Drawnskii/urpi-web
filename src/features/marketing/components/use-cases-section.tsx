@@ -1,6 +1,7 @@
 import { ArrowRightIcon } from 'lucide-react'
 
 import { WhatsAppButton } from '@/shared/components/whatsapp-button'
+import { t } from '@/shared/i18n'
 
 import type { UseCase } from '../model/use-case'
 import { CardCarousel } from './card-carousel'
@@ -55,13 +56,13 @@ export function UseCasesSection({ headline, cases, contactPhone }: UseCasesSecti
       </CardCarousel>
 
       <div className="mt-10 flex flex-col items-center gap-3 px-4 text-center">
-        <h3 className="text-h3 text-foreground">Not Sure What You Need?</h3>
+        <h3 className="text-h3 text-foreground">{t('Not Sure What You Need?')}</h3>
         <WhatsAppButton
           variant="outline"
           phone={contactPhone}
-          message="Hi! I am not sure how Urpi would help my business."
+          message={t('Hi! I am not sure how Urpi would help my business.')}
         >
-          Talk to us
+          {t('Talk to us')}
         </WhatsAppButton>
       </div>
     </section>

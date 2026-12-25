@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { QuoteIcon } from 'lucide-react'
 
 import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar'
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import type { Testimonial } from '../model/testimonial'
@@ -29,7 +30,7 @@ export function TestimonialsSection({ testimonials }: TestimonialsSectionProps) 
 
   return (
     <section
-      aria-label="Testimonials"
+      aria-label={t('Testimonials')}
       className="w-full border-b border-border bg-background py-6 lg:py-8"
     >
       <div className="group/carousel relative">
@@ -124,7 +125,7 @@ function TestimonialCard({
       <button
         type="button"
         tabIndex={Math.abs(offset) <= 1 ? 0 : -1}
-        aria-label={`Show ${testimonial.name}'s testimonial`}
+        aria-label={t('Show {name}\'s testimonial', { name: testimonial.name })}
         aria-current={isCenter || undefined}
         onClick={onSelect}
         className="absolute inset-0 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"

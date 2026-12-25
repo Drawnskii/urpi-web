@@ -7,6 +7,7 @@ import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent } from '@/shared/components/ui/card'
 import { Progress } from '@/shared/components/ui/progress'
+import { t } from '@/shared/i18n'
 import { timeLabel } from '@/shared/lib'
 
 import type { UseCaseId } from '../model/use-case'
@@ -30,12 +31,12 @@ const message = (id: string, sender_type: Message['sender_type'], content: strin
 const PREVIEWS: Record<UseCaseId, ReactNode> = {
   'client-support': (
     <ul className="flex w-full flex-col gap-3">
-      <MessageBubble chatId="use-case" message={message('question', 'CLIENT', 'Are you open tomorrow?')} />
-      <MessageBubble chatId="use-case" message={message('answer', 'AGENT', 'Yes, from 9 to 6.')} />
+      <MessageBubble chatId="use-case" message={message('question', 'CLIENT', t('Are you open tomorrow?'))} />
+      <MessageBubble chatId="use-case" message={message('answer', 'AGENT', t('Yes, from 9 to 6.'))} />
     </ul>
   ),
   bookings: (
-    <Panel title="Thursday" badge="Booked">
+    <Panel title={t('Thursday')} badge={t('Booked')}>
       <div className="grid grid-cols-2 gap-2">
         {['09:00', '11:30', '15:00', '16:30'].map((time) => (
           <Button key={time} asChild size="sm" variant={time === '15:00' ? 'default' : 'outline'}>
@@ -46,16 +47,16 @@ const PREVIEWS: Record<UseCaseId, ReactNode> = {
     </Panel>
   ),
   orders: (
-    <Panel title="Order 1042" badge="Confirmed">
-      <Line label="2 × Lasagna" value="$18.00" />
-      <Line label="1 × Lemonade" value="$2.50" />
+    <Panel title={t('Order 1042')} badge={t('Confirmed')}>
+      <Line label={t('2 × Lasagna')} value="$18.00" />
+      <Line label={t('1 × Lemonade')} value="$2.50" />
       <div className="border-t pt-2 font-medium">
-        <Line label="Total" value="$20.50" />
+        <Line label={t('Total')} value="$20.50" />
       </div>
     </Panel>
   ),
   enrollments: (
-    <Panel title="Pilates" badge="Full">
+    <Panel title={t('Pilates')} badge={t('Full')}>
       <AvatarGroup>
         {[0, 1, 2, 3, 4, 5].map((student) => (
           <Avatar key={student} className="overflow-hidden">
@@ -64,22 +65,22 @@ const PREVIEWS: Record<UseCaseId, ReactNode> = {
         ))}
       </AvatarGroup>
       <Progress value={100} />
-      <Line label="12 of 12 seats" value="3 waiting" />
+      <Line label={t('12 of 12 seats')} value={t('3 waiting')} />
     </Panel>
   ),
   payments: (
-    <Panel title="Transfer" badge="To confirm">
+    <Panel title={t('Transfer')} badge={t('To confirm')}>
       <span className="font-heading text-h2">$24.50</span>
       <Button asChild>
         <span>
           <CheckIcon data-icon="inline-start" />
-          Confirm
+          {t('Confirm')}
         </span>
       </Button>
     </Panel>
   ),
   leads: (
-    <Panel title="Catering" badge="Quoted">
+    <Panel title={t('Catering')} badge={t('Quoted')}>
       <Line label="Carla Ruiz" value="$320" />
       <Progress value={66} />
     </Panel>

@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 
 import { MessageBubble, TypingDots, type Message } from '@/features/chats'
+import { t } from '@/shared/i18n'
 
 // A made-up chat: the id only reaches media links, and these messages are text
 const PREVIEW_CHAT_ID = 'hero-preview'
@@ -10,7 +11,7 @@ const HERO_MESSAGES: Message[] = [
     id: '00000000-0000-0000-0000-000000000001',
     sender_type: 'CLIENT',
     sender_tenant_member_id: null,
-    content: 'Hey there!',
+    content: t('Hey there!'),
     type: 'TEXT',
     payload: {},
     status: null,
@@ -22,7 +23,7 @@ const HERO_MESSAGES: Message[] = [
     id: '00000000-0000-0000-0000-000000000002',
     sender_type: 'AGENT',
     sender_tenant_member_id: null,
-    content: 'Hey! How can I help you today?',
+    content: t('Hey! How can I help you today?'),
     type: 'TEXT',
     payload: {},
     status: 'READ',
@@ -34,7 +35,7 @@ const HERO_MESSAGES: Message[] = [
     id: '00000000-0000-0000-0000-000000000003',
     sender_type: 'CLIENT',
     sender_tenant_member_id: null,
-    content: 'I would like to book a product demo for my team',
+    content: t('I would like to book a product demo for my team'),
     type: 'TEXT',
     payload: {},
     status: null,
@@ -46,7 +47,7 @@ const HERO_MESSAGES: Message[] = [
     id: '00000000-0000-0000-0000-000000000004',
     sender_type: 'CLIENT',
     sender_tenant_member_id: null,
-    content: 'Could we do tomorrow at 2 PM?',
+    content: t('Could we do tomorrow at 2 PM?'),
     type: 'TEXT',
     payload: {},
     status: null,
@@ -58,7 +59,7 @@ const HERO_MESSAGES: Message[] = [
     id: '00000000-0000-0000-0000-000000000005',
     sender_type: 'AGENT',
     sender_tenant_member_id: null,
-    content: "All set! You're booked for tomorrow at 2:00 PM. I'll message you right here before we start.",
+    content: t('All set! You\'re booked for tomorrow at 2:00 PM. I\'ll message you right here before we start.'),
     type: 'TEXT',
     payload: {},
     status: 'READ',
@@ -97,7 +98,7 @@ export function HeroChatPreview() {
             <MessageBubble
               chatId={PREVIEW_CHAT_ID}
               message={HERO_MESSAGES[1]}
-              author="Urpi"
+              author={t('Urpi')}
             />
           </ol>
         </li>
@@ -122,7 +123,7 @@ export function HeroChatPreview() {
           <TypingDots />
         </span>
         <span className="px-1 text-caption text-muted-foreground">
-          Urpi is responding
+          {t('Urpi is responding')}
         </span>
       </div>
 
@@ -132,7 +133,7 @@ export function HeroChatPreview() {
             <MessageBubble
               chatId={PREVIEW_CHAT_ID}
               message={HERO_MESSAGES[4]}
-              author="Urpi"
+              author={t('Urpi')}
               reaction="❤️"
             />
           </ol>

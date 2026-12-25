@@ -1,5 +1,6 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/shared/components/ui/accordion'
 import { WhatsAppButton } from '@/shared/components/whatsapp-button'
+import { t, tx } from '@/shared/i18n'
 
 import type { Question } from '../model/question'
 
@@ -21,16 +22,19 @@ export function FaqSection({ headline, questions, contactPhone }: FaqSectionProp
             {headline}
           </h2>
           <p className="mt-4 text-body-sm text-muted-foreground">
-            Can’t find what you’re looking for?{' '}
-            <WhatsAppButton
-              variant="link"
-              phone={contactPhone}
-              message="Hi! I have a question about Urpi."
-              // In the line, as part of the sentence; the brand's teal is too dim on the dark page
-              className="h-auto gap-1 px-0 align-baseline underline hover:opacity-70 has-data-[icon=inline-end]:pr-0 dark:text-foreground"
-            >
-              Contact us
-            </WhatsAppButton>
+            {tx('Can’t find what you’re looking for? {contact}', {
+              contact: (
+                <WhatsAppButton
+                  variant="link"
+                  phone={contactPhone}
+                  message={t('Hi! I have a question about Urpi.')}
+                  // In the line, as part of the sentence; the brand's teal is too dim on the dark page
+                  className="h-auto gap-1 px-0 align-baseline underline hover:opacity-70 has-data-[icon=inline-end]:pr-0 dark:text-foreground"
+                >
+                  {t('Contact us')}
+                </WhatsAppButton>
+              ),
+            })}
           </p>
         </div>
 

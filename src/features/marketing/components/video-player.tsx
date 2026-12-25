@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react'
 import { PlayIcon, Volume2Icon } from 'lucide-react'
 
+import { t } from '@/shared/i18n'
+
 interface VideoPlayerProps {
   videoUrl: string
   ariaLabel: string
@@ -41,7 +43,7 @@ export function VideoPlayer({ videoUrl, ariaLabel }: VideoPlayerProps) {
       <button
         type="button"
         onClick={handleToggleSound}
-        aria-label={isMuted ? 'Play video with sound' : 'Mute video'}
+        aria-label={isMuted ? t('Play video with sound') : t('Mute video')}
         className="group absolute inset-0 flex items-center justify-center focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none focus-visible:ring-inset"
       >
         <span className="flex size-16 items-center justify-center rounded-2xl border border-border bg-background/80 text-foreground shadow-md backdrop-blur-lg transition-transform duration-300 group-hover:scale-110">

@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 export type StepId = 'connect' | 'teach' | 'try' | 'live'
 
 export interface Step {
@@ -11,22 +13,22 @@ export interface Step {
 export const STEPS: Step[] = [
   {
     id: 'connect',
-    title: 'Connect WhatsApp',
-    description: 'It takes minutes. You keep your number.',
+    title: t('Connect WhatsApp'),
+    description: t('It takes minutes. You keep your number.'),
   },
   {
     id: 'teach',
-    title: 'Teach It Your Business',
-    description: 'Upload your menu, prices and hours.',
+    title: t('Teach It Your Business'),
+    description: t('Upload your menu, prices and hours.'),
   },
   {
     id: 'try',
-    title: 'Try It First',
-    description: 'Chat as a client. Nothing is sent.',
+    title: t('Try It First'),
+    description: t('Chat as a client. Nothing is sent.'),
   },
   {
     id: 'live',
-    title: 'Turn It On',
-    description: 'All day, or only while you are closed.',
+    title: t('Turn It On'),
+    description: t('All day, or only while you are closed.'),
   },
 ]

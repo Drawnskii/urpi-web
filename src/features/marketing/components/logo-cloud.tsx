@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import type { Client } from '../model/client'
@@ -9,7 +10,7 @@ interface LogoCloudProps {
 export function LogoCloud({ clients }: LogoCloudProps) {
   return (
     <section
-      aria-label="Businesses using Urpi"
+      aria-label={t('Businesses using Urpi')}
       className="border-b border-border bg-background pt-10 pb-24"
     >
       <div className="mx-auto w-full max-w-6xl px-10">

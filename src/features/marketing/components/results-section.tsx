@@ -5,6 +5,7 @@ import { DialogView } from '@/shared/components/dialog-view'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Dialog, DialogContent, DialogTrigger } from '@/shared/components/ui/dialog'
+import { t } from '@/shared/i18n'
 
 import type { Result } from '../model/result'
 import { CardCarousel } from './card-carousel'
@@ -98,7 +99,7 @@ function CaseStudy({ result, isCopy }: CaseStudyProps) {
           tabIndex={isCopy ? -1 : undefined}
           className="relative mt-4 self-end px-0 text-secondary has-data-[icon=inline-end]:pr-0"
         >
-          Case study
+          {t('Case study')}
           <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
         </Button>
       </DialogTrigger>
