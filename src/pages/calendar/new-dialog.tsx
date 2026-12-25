@@ -50,7 +50,7 @@ export function NewDialog({
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent>
         {/* The tabs give way while a view opened over one of them has its back arrow */}
         {kinds.length > 1 && (
           <Tabs
@@ -60,7 +60,8 @@ export function NewDialog({
           >
             <TabsList aria-label="What to add">
               {kinds.map((each) => (
-                <TabsTrigger key={each} value={each}>
+                // The labels wrap on a phone, where the three don't fit beside the dialog's X
+                <TabsTrigger key={each} value={each} className="whitespace-normal">
                   {KIND_LABELS[each]}
                 </TabsTrigger>
               ))}

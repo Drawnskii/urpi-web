@@ -116,10 +116,10 @@ export function DialogView({
   )
 
   return submit ? (
-    <form onSubmit={handleSubmit} noValidate className="grid min-w-0 grid-cols-1 gap-4">
+    <form onSubmit={handleSubmit} noValidate className="grid grid-cols-1 gap-4">
       {view}
     </form>
   ) : (
-    <div className="grid min-w-0 grid-cols-1 gap-4">{view}</div>
+    <div className="grid grid-cols-1 gap-4">{view}</div>
   )
 }
