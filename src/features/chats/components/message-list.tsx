@@ -13,6 +13,7 @@ import { useTeam } from '../hooks/use-team'
 import { authorFullName, messageAuthor, sameAuthor } from '../model/message-author'
 import { groupMessagesByDay, groupMessagesBySide } from '../model/message-groups'
 import { isReaction, reactionsByTarget } from '../model/message-reactions'
+import { MessageAnnouncer } from './message-announcer'
 import { MessageBubble } from './message-bubble'
 import { MessageFailure } from './message-failure'
 import { RespondingBubble } from './responding-bubble'
@@ -37,7 +38,8 @@ export function MessageList({ chatId, children }: MessageListProps) {
   const messages = loaded.filter((message) => !isReaction(message))
   const byId = new Map(messages.map((message) => [message.id, message]))
   const days = groupMessagesByDay(messages)
-  const lastMessageId = messages.at(-1)?.id
+  const lastMessage = messages.at(-1)
+  const lastMessageId = lastMessage?.id
   const team = useTeam()
   const isResponding = useRespondingLabel(chatId) !== null
 
@@ -97,6 +99,7 @@ export function MessageList({ chatId, children }: MessageListProps) {
         ))}
       </ol>
       <RespondingBubble chatId={chatId} />
+      <MessageAnnouncer message={lastMessage} team={team} />
       {/* Sticky at the bottom, so messages pass under the composer's card; the space around the card
           is transparent and lets clicks through. Part of the scrolled content, so the newest
           message rests just above it */}

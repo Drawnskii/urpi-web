@@ -4,7 +4,7 @@ import { cn } from '@/shared/lib/utils'
 import { useRespondingLabel } from '../hooks/use-responding-label'
 import { useTeam } from '../hooks/use-team'
 import type { Chat } from '../model/chat'
-import { authorShortName, messageAuthor } from '../model/message-author'
+import { messageLine } from '../model/message-author'
 import { TypingDots } from './typing-dots'
 
 interface ChatPreviewProps {
@@ -27,11 +27,7 @@ export function ChatPreview({ chat }: ChatPreviewProps) {
       </span>
     )
   }
-  const last = chat.last_message
-  const author = last && authorShortName(messageAuthor(last, team))
-  let preview = t('No messages yet')
-  const mark = last?.type === 'NOTE' ? t(' (note)') : ''
-  if (last) preview = author ? `${author}${mark}: ${last.content}` : last.content
+  const preview = chat.last_message ? messageLine(chat.last_message, team) : t('No messages yet')
 
   return (
     <span className={cn('min-w-0 flex-1 truncate text-body-sm', chat.unread_count > 0 ? 'text-foreground' : 'text-muted-foreground')}>

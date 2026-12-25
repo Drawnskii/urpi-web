@@ -55,6 +55,13 @@ export function authorShortName(author: Author): string | null {
   }
 }
 
+// A message on one line, after who wrote it: "You: …", "Ana (note): …"; the client's alone
+export function messageLine(message: Message, team: Team) {
+  const author = authorShortName(messageAuthor(message, team))
+  const mark = message.type === 'NOTE' ? t(' (note)') : ''
+  return author ? `${author}${mark}: ${message.content}` : message.content
+}
+
 // Under a bubble: "Ana García", "Urpi"; null for the signed-in member's own and the client's
 export function authorFullName(author: Author): string | null {
   switch (author.kind) {

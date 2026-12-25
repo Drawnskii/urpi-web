@@ -5,6 +5,7 @@ import {
   authorFullName,
   authorShortName,
   messageAuthor,
+  messageLine,
   respondingLabel,
   sameAuthor,
   typingAuthor,
@@ -53,6 +54,14 @@ describe('message authors', () => {
     )
     expect(respondingLabel([typingAuthor('me', team)])).toBeNull()
     expect(respondingLabel([])).toBeNull()
+  })
+
+  it('puts a message on one line after its author, saying which is a note, and the client’s alone', () => {
+    const line = (type: Message['type'], sender: Message['sender_type'], id: string | null = null) =>
+      messageLine({ ...sentBy(sender, id), type, content: 'Hola' } as Message, team)
+    expect(line('TEXT', 'CLIENT')).toBe('Hola')
+    expect(line('TEXT', 'AGENT')).toBe('Urpi: Hola')
+    expect(line('NOTE', 'TENANT_MEMBER', 'ana')).toBe('Ana (note): Hola')
   })
 
   it('tells two teammates apart, and the agent from a teammate', () => {
