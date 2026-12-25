@@ -5,6 +5,7 @@ import type { ChangeEvent, ClipboardEvent, ReactNode } from 'react'
 
 import { useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
+import { t, tx } from '@/shared/i18n'
 import { formatDateTime } from '@/shared/lib'
 import { useWriteLock } from '@/shared/hooks'
 
@@ -49,7 +50,7 @@ export function MessageComposer({ chat, minutesLeft, attachment, isNote, onNoteC
   const isSuspended = useCurrentTenant()?.suspended
   const lock = useWriteLock()
 
-  const blocked = isSuspended ? 'Your business is suspended, so nothing can be sent.' : lock
+  const blocked = isSuspended ? t('Your business is suspended, so nothing can be sent.') : lock
   if (blocked) return <ReadOnlyComposer chat={chat}>{blocked}</ReadOnlyComposer>
   if (isNote) return <NoteComposer draft={note} onClose={() => onNoteChange(false)} />
 
@@ -75,12 +76,12 @@ function NoteButton({ onClick }: { onClick: () => void }) {
       variant="ghost"
       size="sm"
       className="shrink-0 max-sm:px-2"
-      aria-label="Write a note"
-      title="Write a note"
+      aria-label={t('Write a note')}
+      title={t('Write a note')}
       onClick={onClick}
     >
       <StickyNoteIcon data-icon="inline-start" aria-hidden="true" />
-      <span className="hidden sm:inline">Note</span>
+      <span className="hidden sm:inline">{t('Note')}</span>
     </Button>
   )
 }
@@ -104,7 +105,7 @@ function OpenChatComposer({ chat, minutesLeft, attachment, draft, noteButton }: 
   const canSend = file ? !isSending && !isCaptionTooLong : content.trim() !== ''
   const error =
     attachment.error ??
-    (isCaptionTooLong ? `A caption holds up to ${CAPTION_MAX_LENGTH} characters.` : draft.error?.message)
+    (isCaptionTooLong ? t('A caption holds up to {CAPTION_MAX_LENGTH} characters.', { CAPTION_MAX_LENGTH }) : draft.error?.message)
 
   function write(text: string) {
     draft.setContent(text)
@@ -141,7 +142,7 @@ function OpenChatComposer({ chat, minutesLeft, attachment, draft, noteButton }: 
       {minutesLeft !== null && (
         <p className="flex items-center gap-1.5 px-2 pt-1 text-body-sm text-muted-foreground">
           <ClockIcon aria-hidden="true" className="size-4 shrink-0" />
-          Window closes in {minutesLeft} min
+          {t('Window closes in {minutesLeft} min', { minutesLeft })}
         </p>
       )}
       {picker.isOpen && <SavedReplyPicker picker={picker} />}
@@ -156,14 +157,14 @@ function OpenChatComposer({ chat, minutesLeft, attachment, draft, noteButton }: 
           onSend={send}
           onPaste={handlePaste}
           readOnly={isSending}
-          placeholder={file ? 'Add a caption' : 'Type, or / for saved replies'}
-          aria-label={file ? 'Caption' : 'Message'}
+          placeholder={file ? t('Add a caption') : t('Type, or / for saved replies')}
+          aria-label={file ? t('Caption') : t('Message')}
         />
         {noteButton}
       </div>
       <div className="flex items-center gap-2 pointer-coarse:flex-wrap">
         <AttachButton disabled={isSending} onChoose={attachment.choose} />
-        <SendTemplateDialog chatId={chatId} label="Template" variant="ghost" size="sm" className="shrink-0">
+        <SendTemplateDialog chatId={chatId} label={t('Template')} variant="ghost" size="sm" className="shrink-0">
           <ChevronDownIcon data-icon="inline-end" aria-hidden="true" className="hidden sm:block" />
         </SendTemplateDialog>
         <ClientChatsPicker chat={chat} size="sm" />
@@ -173,7 +174,7 @@ function OpenChatComposer({ chat, minutesLeft, attachment, draft, noteButton }: 
           size="icon"
           className="ml-auto shrink-0 rounded-full"
           disabled={!canSend}
-          aria-label={isSending ? 'Sending the file' : 'Send message'}
+          aria-label={isSending ? t('Sending the file') : t('Send message')}
         >
           {isSending ? (
             <LoaderCircleIcon aria-hidden="true" className="animate-spin" />
@@ -222,28 +223,31 @@ function ClosedChatNotice({ chat, noteButton }: ReplyComposerProps) {
   const current = clientChats?.find((other) => other.status !== 'CLOSED')
   const goToCurrent = current && (
     <Button asChild className="ml-auto shrink-0 max-sm:px-2" size="sm">
-      <Link to="/chats/$chatId" params={{ chatId: current.id }} aria-label="Go to current chat">
+      <Link to="/chats/$chatId" params={{ chatId: current.id }} aria-label={t('Go to current chat')}>
         <Undo2Icon data-icon="inline-start" aria-hidden="true" />
-        <span className="hidden sm:inline">Go to current chat</span>
+        <span className="hidden sm:inline">{t('Go to current chat')}</span>
       </Link>
     </Button>
   )
 
   return (
     <ReadOnlyComposer chat={chat} noteButton={noteButton} action={goToCurrent} size="sm">
-      Closed {chat.closed_at && <time dateTime={chat.closed_at}>{formatDateTime(chat.closed_at)}</time>}. Nobody can
-      reply here: if the client writes again, a new chat opens.
+      {chat.closed_at
+        ? tx('Closed {time}. Nobody can reply here: if the client writes again, a new chat opens.', {
+            time: <time dateTime={chat.closed_at}>{formatDateTime(chat.closed_at)}</time>,
+          })
+        : t('Closed. Nobody can reply here: if the client writes again, a new chat opens.')}
     </ReadOnlyComposer>
   )
 }
 
 // Open, but too long since the client wrote
 function ClosedWindowNotice({ chat, noteButton }: ReplyComposerProps) {
-  const sendTemplate = <SendTemplateDialog chatId={chat.id} label="Send template" className="ml-auto shrink-0 max-sm:px-2" />
+  const sendTemplate = <SendTemplateDialog chatId={chat.id} label={t('Send template')} className="ml-auto shrink-0 max-sm:px-2" />
 
   return (
     <ReadOnlyComposer chat={chat} noteButton={noteButton} action={sendTemplate}>
-      This client last wrote over 24 hours ago. WhatsApp only allows templates now.
+      {t('This client last wrote over 24 hours ago. WhatsApp only allows templates now.')}
     </ReadOnlyComposer>
   )
 }

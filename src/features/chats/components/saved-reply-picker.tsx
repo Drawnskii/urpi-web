@@ -1,14 +1,15 @@
 import { Link } from '@tanstack/react-router'
 
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import type { SavedReplyPickerState } from '../hooks/use-saved-reply-picker'
 
 // What the "/" list says instead of replies
 function emptyNotice({ isLoading, error, hasReplies }: SavedReplyPickerState) {
-  if (error) return `Couldn't load your saved replies. ${error.message}`
-  if (isLoading) return 'Loading saved replies…'
-  return hasReplies ? 'No saved reply matches' : 'No saved replies yet'
+  if (error) return t('Couldn\'t load your saved replies. {message}', { message: error.message })
+  if (isLoading) return t('Loading saved replies…')
+  return hasReplies ? t('No saved reply matches') : t('No saved replies yet')
 }
 
 // A ref for the highlighted option: called when the highlight reaches it
@@ -25,7 +26,7 @@ export function SavedReplyPicker({ picker }: { picker: SavedReplyPickerState }) 
   return (
     <div role="presentation" className="flex flex-col gap-1 border-b pb-2" onMouseDown={(event) => event.preventDefault()}>
       {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role, jsx-a11y/no-noninteractive-element-to-interactive-role */}
-      <ul id={listId} role="listbox" aria-label="Saved replies" className="max-h-48 overflow-y-auto">
+      <ul id={listId} role="listbox" aria-label={t('Saved replies')} className="max-h-48 overflow-y-auto">
         {matches.map((reply, index) => (
           // oxlint-disable-next-line jsx-a11y/click-events-have-key-events
           <li
@@ -48,7 +49,7 @@ export function SavedReplyPicker({ picker }: { picker: SavedReplyPickerState }) 
       </ul>
       {matches.length === 0 && <output className="px-2 text-body-sm text-muted-foreground">{emptyNotice(picker)}</output>}
       <Link to="/saved-replies" className="self-start px-2 text-body-sm">
-        Manage saved replies
+        {t('Manage saved replies')}
       </Link>
     </div>
   )

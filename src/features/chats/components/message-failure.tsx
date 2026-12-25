@@ -7,6 +7,7 @@ import { canOpen, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover'
 import { useHoverPopover } from '@/shared/hooks'
+import { t } from '@/shared/i18n'
 
 import { useRetryMessage } from '../api/chat-mutations'
 import { chatQueries } from '../api/chat-queries'
@@ -17,9 +18,9 @@ import { TemplateDialog } from './send-template-dialog'
 
 // The pages that fix what the others failed over
 const PAGES = {
-  payment: { to: '/whatsapp', label: 'Add a payment method' },
-  number: { to: '/whatsapp', label: 'Check your WhatsApp number' },
-  templates: { to: '/templates', label: 'See your templates' },
+  payment: { to: '/whatsapp', label: t('Add a payment method') },
+  number: { to: '/whatsapp', label: t('Check your WhatsApp number') },
+  templates: { to: '/templates', label: t('See your templates') },
 } as const
 
 interface MessageFailureProps {
@@ -50,7 +51,7 @@ export function MessageFailure({ chatId, message }: MessageFailureProps) {
           <button
             ref={iconRef}
             type="button"
-            aria-label={`Failed. ${notice.reason}`}
+            aria-label={t('Failed. {reason}', { reason: notice.reason })}
             className="-m-1 flex cursor-pointer rounded-full p-1 text-failed"
             {...popover.trigger}
           >
@@ -122,7 +123,7 @@ function Resend({ chatId, action, isRetrying, onRetry, onChooseTemplate }: Resen
     return (
       <Button type="button" variant="outline" size="sm" onClick={onChooseTemplate}>
         <FileTextIcon data-icon="inline-start" aria-hidden="true" />
-        Send template
+        {t('Send template')}
       </Button>
     )
   }
@@ -130,7 +131,7 @@ function Resend({ chatId, action, isRetrying, onRetry, onChooseTemplate }: Resen
   return (
     <Button writes type="button" variant="outline" size="sm" onClick={onRetry} disabled={isRetrying}>
       <RotateCwIcon data-icon="inline-start" aria-hidden="true" className={isRetrying ? 'animate-spin' : ''} />
-      {isRetrying ? 'Sending…' : 'Try again'}
+      {isRetrying ? t('Sending…') : t('Try again')}
     </Button>
   )
 }

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { DialogView } from '@/shared/components/dialog-view'
 import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from '@/shared/components/ui/alert-dialog'
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 import { useChangeSavedReply, useRemoveSavedReply } from '../api/saved-reply-mutations'
 import { savedReplyQueries } from '../api/saved-reply-queries'
@@ -14,7 +15,7 @@ import { SavedReplyForm } from './saved-reply-form'
 export function SavedReplyList() {
   const { data: replies } = useSuspenseQuery(savedReplyQueries.list())
 
-  if (replies.length === 0) return <p className="text-muted-foreground">No saved replies yet.</p>
+  if (replies.length === 0) return <p className="text-muted-foreground">{t('No saved replies yet.')}</p>
 
   return (
     <ul>
@@ -45,8 +46,8 @@ function SavedReplyItem({ reply }: { reply: SavedReply }) {
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={`Change /${reply.shortcut}`}
-          title="Change"
+          aria-label={t('Change /{shortcut}', { shortcut: reply.shortcut })}
+          title={t('Change')}
           onClick={() => setIsEditing(true)}
         >
           <PencilIcon aria-hidden="true" />
@@ -65,7 +66,7 @@ function ChangeSavedReply({ reply, onDone }: { reply: SavedReply; onDone: () => 
     <SavedReplyForm
       initial={{ shortcut: reply.shortcut, content: reply.content }}
       saveReply={changeReply}
-      submitLabel="Save changes"
+      submitLabel={t('Save changes')}
       onSaved={onDone}
       onCancel={onDone}
     />
@@ -85,7 +86,7 @@ function RemoveSavedReplyButton({ reply }: { reply: SavedReply }) {
   return (
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove /${reply.shortcut}`} title="Remove">
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Remove /{shortcut}', { shortcut: reply.shortcut })} title={t('Remove')}>
           <Trash2Icon aria-hidden="true" />
         </Button>
       </AlertDialogTrigger>
@@ -93,14 +94,14 @@ function RemoveSavedReplyButton({ reply }: { reply: SavedReply }) {
         {/* The dialog stays open until the server confirms; the item, and the dialog with it, goes once the list is read again */}
         <DialogView
           alert
-          title={`Remove /${reply.shortcut}?`}
-          description="Nobody on your team can insert it any more. Messages already sent with it stay."
-          cancelLabel="Keep it"
+          title={t('Remove /{shortcut}?', { shortcut: reply.shortcut })}
+          description={t('Nobody on your team can insert it any more. Messages already sent with it stay.')}
+          cancelLabel={t('Keep it')}
           onCancel={() => handleOpenChange(false)}
           error={removeReply.error?.message}
           submit={{
-            label: 'Remove',
-            pendingLabel: 'Removing…',
+            label: t('Remove'),
+            pendingLabel: t('Removing…'),
             isPending: removeReply.isPending,
             destructive: true,
             onSubmit: () => removeReply.mutate(),

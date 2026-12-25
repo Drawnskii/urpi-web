@@ -1,6 +1,7 @@
 import { CheckCheckIcon, CheckIcon, CircleAlertIcon, ClockIcon, type LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 
+import { t } from '@/shared/i18n'
 import { formatDateTime, formatTime } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
 
@@ -11,12 +12,12 @@ import { QuotedMessage } from './quoted-message'
 
 // WhatsApp's ticks: the clock until it's sent, one tick sent, two delivered, two in primary read
 const STATUS_ICONS: Record<MessageStatus, { icon: LucideIcon; label: string; className?: string }> = {
-  PENDING: { icon: ClockIcon, label: 'Pending' },
-  SENDING: { icon: ClockIcon, label: 'Sending' },
-  SENT: { icon: CheckIcon, label: 'Sent' },
-  DELIVERED: { icon: CheckCheckIcon, label: 'Delivered' },
-  READ: { icon: CheckCheckIcon, label: 'Read', className: 'text-read' },
-  FAILED: { icon: CircleAlertIcon, label: 'Failed', className: 'text-failed' },
+  PENDING: { icon: ClockIcon, label: t('Pending') },
+  SENDING: { icon: ClockIcon, label: t('Sending') },
+  SENT: { icon: CheckIcon, label: t('Sent') },
+  DELIVERED: { icon: CheckCheckIcon, label: t('Delivered') },
+  READ: { icon: CheckCheckIcon, label: t('Read'), className: 'text-read' },
+  FAILED: { icon: CircleAlertIcon, label: t('Failed'), className: 'text-failed' },
 }
 
 interface MessageBubbleProps {
@@ -70,7 +71,7 @@ export function MessageBubble(props: MessageBubbleProps) {
               isClient ? 'right-2' : 'left-2',
             )}
           >
-            <span className="sr-only">Reaction: </span>
+            <span className="sr-only">{t('Reaction:')}{' '}</span>
             {reaction}
           </span>
         )}

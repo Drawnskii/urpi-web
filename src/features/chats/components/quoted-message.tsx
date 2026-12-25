@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 import type { Message } from '../model/chat'
 
 interface QuotedMessageProps {
@@ -9,7 +11,7 @@ interface QuotedMessageProps {
 export function QuotedMessage({ quoted }: QuotedMessageProps) {
   return (
     <blockquote className="min-w-0 border-l-2 border-current/40 pl-2 text-caption opacity-80">
-      <p className="truncate">{quoted ? quoted.content : 'Message not available'}</p>
+      <p className="truncate">{quoted ? quoted.content : t('Message not available')}</p>
     </blockquote>
   )
 }

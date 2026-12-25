@@ -10,6 +10,7 @@ import {
   type TemplateValueErrors,
 } from '@/features/message-templates'
 import { DialogView } from '@/shared/components/dialog-view'
+import { t } from '@/shared/i18n'
 
 import { useSendTemplate } from '../api/chat-mutations'
 import { MessageBubble } from './message-bubble'
@@ -45,7 +46,7 @@ export function TemplateValuesForm({ chatId, template, onBack, onCancel, onSent 
 
   return (
     <DialogView
-      title="Send a template"
+      title={t('Send a template')}
       description={
         <p>
           <span className="font-medium">{template.name}</span> · {CATEGORY_LABELS[template.category]}
@@ -55,8 +56,8 @@ export function TemplateValuesForm({ chatId, template, onBack, onCancel, onSent 
       onCancel={onCancel}
       error={formError}
       submit={{
-        label: 'Send template',
-        pendingLabel: 'Sending…',
+        label: t('Send template'),
+        pendingLabel: t('Sending…'),
         isPending: sendTemplate.isPending,
         onSubmit: handleSubmit,
       }}
@@ -71,7 +72,7 @@ export function TemplateValuesForm({ chatId, template, onBack, onCancel, onSent 
       />
 
       {/* The chat's own bubble, so it looks as it will once sent; a variable not filled yet shows as {{name}} */}
-      <ol aria-label="Preview">
+      <ol aria-label={t('Preview')}>
         <MessageBubble
           chatId={chatId}
           message={{

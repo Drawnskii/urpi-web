@@ -2,6 +2,7 @@ import { StickerIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { Skeleton } from '@/shared/components/ui/skeleton'
+import { t } from '@/shared/i18n'
 
 import { useInView } from '../hooks/use-in-view'
 import { useMediaLink } from '../hooks/use-media-link'
@@ -21,7 +22,7 @@ export function StickerMessage({ chatId, messageId, media }: StickerMessageProps
   const link = useMediaLink(chatId, messageId, inView)
   const [loaded, setLoaded] = useState(false)
 
-  if (link.failed) return <MediaUnavailable icon={StickerIcon} label="Sticker" onRetry={link.retry} />
+  if (link.failed) return <MediaUnavailable icon={StickerIcon} label={t('Sticker')} onRetry={link.retry} />
 
   return (
     <div
@@ -34,7 +35,7 @@ export function StickerMessage({ chatId, messageId, media }: StickerMessageProps
       {link.url && (
         <img
           src={link.url}
-          alt="Sticker"
+          alt={t('Sticker')}
           width={media.width ?? undefined}
           height={media.height ?? undefined}
           loading="lazy"

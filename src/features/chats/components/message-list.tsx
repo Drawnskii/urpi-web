@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react'
 
 import { Badge } from '@/shared/components/ui/badge'
 import { ScrollArea } from '@/shared/components/ui/scroll-area'
+import { t } from '@/shared/i18n'
 import { formatDayLabel } from '@/shared/lib'
 
 import { chatQueries } from '../api/chat-queries'
@@ -50,7 +51,7 @@ export function MessageList({ chatId, children }: MessageListProps) {
     // Radix wraps the content in a display: table div; as a full-height flex column instead, the
     // list fills the space and the footer sits at the bottom even with few messages
     <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:flex! [&_[data-slot=scroll-area-viewport]>div]:min-h-full [&_[data-slot=scroll-area-viewport]>div]:flex-col">
-      {messages.length === 0 && <p className="flex-1 p-4 text-muted-foreground">No messages yet</p>}
+      {messages.length === 0 && <p className="flex-1 p-4 text-muted-foreground">{t('No messages yet')}</p>}
       <ol className="flex-1 px-4 pb-4 pt-2 empty:hidden">
         {days.map((group) => (
           // gap-3 under the badge: the first message sits as far from it as a new turn does

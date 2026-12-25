@@ -1,5 +1,7 @@
 import { FileTextIcon, ImageIcon, MicIcon, MusicIcon, StickerIcon, VideoIcon, type LucideIcon } from 'lucide-react'
 
+import { t } from '@/shared/i18n'
+
 import type { MessageOf, ReadyMediaRef } from '../model/chat'
 import { documentDetails, mediaStateLabel } from '../model/message-media'
 import { FileCard } from './file-card'
@@ -74,14 +76,14 @@ function ReadyFile({ chatId, message, media, icon, label, caption }: ReadyFilePr
 function mediaLabel(message: FileMessage): { icon: LucideIcon; label: string } {
   switch (message.type) {
     case 'IMAGE':
-      return { icon: ImageIcon, label: 'Photo' }
+      return { icon: ImageIcon, label: t('Photo') }
     case 'VIDEO':
-      return { icon: VideoIcon, label: 'Video' }
+      return { icon: VideoIcon, label: t('Video') }
     case 'AUDIO':
-      return message.payload.voice ? { icon: MicIcon, label: 'Voice note' } : { icon: MusicIcon, label: 'Audio' }
+      return message.payload.voice ? { icon: MicIcon, label: t('Voice note') } : { icon: MusicIcon, label: t('Audio') }
     case 'STICKER':
-      return { icon: StickerIcon, label: 'Sticker' }
+      return { icon: StickerIcon, label: t('Sticker') }
     case 'DOCUMENT':
-      return { icon: FileTextIcon, label: message.payload.filename ?? 'Document' }
+      return { icon: FileTextIcon, label: message.payload.filename ?? t('Document') }
   }
 }

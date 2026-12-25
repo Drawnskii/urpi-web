@@ -15,6 +15,7 @@ import { DialogView } from '@/shared/components/dialog-view'
 import { SearchInput } from '@/shared/components/search-input'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
+import { t, tx } from '@/shared/i18n'
 
 import { TemplateValuesForm } from './template-values-form'
 
@@ -44,8 +45,8 @@ export function TemplatePicker({ chatId, onClose }: TemplatePickerProps) {
 
   return (
     <DialogView
-      title="Send a template"
-      description="WhatsApp bills your business for each delivered template, and marketing ones cost more. Sending one doesn't reopen the 24-hour window: the client's answer does."
+      title={t('Send a template')}
+      description={t('WhatsApp bills your business for each delivered template, and marketing ones cost more. Sending one doesn\'t reopen the 24-hour window: the client\'s answer does.')}
       onCancel={onClose}
     >
       <TemplateOptions list={list} onChoose={setChosenId} />
@@ -77,7 +78,7 @@ function TemplateOptions({ list, onChoose }: TemplateOptionsProps) {
       {!isOff && <TemplateChoice list={list} onChoose={onChoose} />}
       {isOff && number.payment_method_ready && (
         <p className="text-body-sm text-muted-foreground">
-          Sending templates is turned off for your business. Contact Urpi to turn it on.
+          {t('Sending templates is turned off for your business. Contact Urpi to turn it on.')}
         </p>
       )}
     </div>
@@ -85,7 +86,7 @@ function TemplateOptions({ list, onChoose }: TemplateOptionsProps) {
 }
 
 function LoadingTemplates() {
-  return <p className="text-body-sm text-muted-foreground">Loading templates…</p>
+  return <p className="text-body-sm text-muted-foreground">{t('Loading templates…')}</p>
 }
 
 function NoTemplates() {
@@ -93,13 +94,11 @@ function NoTemplates() {
 
   return (
     <p className="text-body-sm text-muted-foreground">
-      No templates yet.{' '}
+      {t('No templates yet.')}{' '}
       {canOpen(tenant, '/templates') ? (
-        <>
-          <Link to="/templates">Create one</Link> and send it once Meta approves it.
-        </>
+        tx('{create} and send it once Meta approves it.', { create: <Link to="/templates">{t('Create one')}</Link> })
       ) : (
-        'Ask your business’s owner to create one.'
+        t('Ask your business’s owner to create one.')
       )}
     </p>
   )
@@ -127,10 +126,10 @@ function TemplateChoice({ list: { data: templates, error }, onChoose }: Template
         className="md:max-w-none"
         value={search}
         onCommit={setSearch}
-        placeholder="Search templates"
-        aria-label="Search templates"
+        placeholder={t('Search templates')}
+        aria-label={t('Search templates')}
       />
-      {found.length === 0 && <p className="text-body-sm text-muted-foreground">No template matches</p>}
+      {found.length === 0 && <p className="text-body-sm text-muted-foreground">{t('No template matches')}</p>}
       <ul className="flex flex-col gap-2">
         {found.map((template) => (
           <li key={template.id}>

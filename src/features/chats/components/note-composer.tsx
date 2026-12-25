@@ -2,6 +2,7 @@ import { XIcon } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 import type { Draft } from '../hooks/use-draft'
 import { ComposerField } from './composer-field'
@@ -34,17 +35,17 @@ export function NoteComposer({ draft, onClose }: NoteComposerProps) {
         onChange={(event) => draft.setContent(event.target.value)}
         onKeyDown={handleKeyDown}
         onSend={draft.send}
-        placeholder="Write a note"
-        aria-label="Note"
+        placeholder={t('Write a note')}
+        aria-label={t('Note')}
         className="placeholder:text-note-foreground/70"
       />
       <div className="flex items-center gap-2">
         <Button type="button" variant="ghost" size="sm" onClick={onClose}>
           <XIcon data-icon="inline-start" aria-hidden="true" />
-          Back to reply
+          {t('Back to reply')}
         </Button>
         <Button type="submit" size="sm" className="ml-auto" disabled={!draft.content.trim()}>
-          Add note
+          {t('Add note')}
         </Button>
       </div>
     </ComposerForm>

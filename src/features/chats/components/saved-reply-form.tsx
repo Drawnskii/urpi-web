@@ -6,6 +6,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 
 import {
   checkSavedReply,
@@ -52,12 +53,12 @@ export function SavedReplyForm({ initial, saveReply, submitLabel, onSaved, onCan
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`${id}-shortcut`}>Shortcut</Label>
+        <Label htmlFor={`${id}-shortcut`}>{t('Shortcut')}</Label>
         <Input
           id={`${id}-shortcut`}
           value={values.shortcut}
           onChange={(event) => setValues((current) => ({ ...current, shortcut: toShortcut(event.target.value) }))}
-          placeholder="prices"
+          placeholder={t('prices')}
           maxLength={SHORTCUT_MAX_LENGTH}
           aria-invalid={Boolean(errors.shortcut)}
           aria-describedby={`${id}-shortcut-note`}
@@ -68,17 +69,17 @@ export function SavedReplyForm({ initial, saveReply, submitLabel, onSaved, onCan
           </p>
         ) : (
           <p id={`${id}-shortcut-note`} className="text-body-sm text-muted-foreground">
-            One word. In a chat, type / and then this.
+            {t('One word. In a chat, type / and then this.')}
           </p>
         )}
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`${id}-content`}>Message</Label>
+        <Label htmlFor={`${id}-content`}>{t('Message')}</Label>
         <Textarea
           id={`${id}-content`}
           value={values.content}
           onChange={(event) => setValues((current) => ({ ...current, content: event.target.value }))}
-          placeholder="Our cakes start at $15. Which size are you thinking of?"
+          placeholder={t('Our cakes start at $15. Which size are you thinking of?')}
           maxLength={SAVED_REPLY_MAX_LENGTH}
           className="max-h-60"
           aria-invalid={Boolean(errors.content)}
@@ -97,11 +98,11 @@ export function SavedReplyForm({ initial, saveReply, submitLabel, onSaved, onCan
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={saveReply.isPending}>
-          {saveReply.isPending ? 'Saving…' : submitLabel}
+          {saveReply.isPending ? t('Saving…') : submitLabel}
         </Button>
         {onCancel && (
           <Button type="button" variant="ghost" disabled={saveReply.isPending} onClick={onCancel}>
-            Cancel
+            {t('Cancel')}
           </Button>
         )}
       </div>
