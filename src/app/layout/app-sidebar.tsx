@@ -20,33 +20,14 @@ import {
 import { UserMenu } from '@/features/auth'
 import { usePaymentsToConfirm } from '@/features/payments'
 import { canOpen, isSupport, TenantSwitcher, useCurrentTenant } from '@/features/tenants'
-import { CombinationMark } from '@/shared/components/brand/combination-mark'
-import {
-  Sidebar,
-  SidebarContent,
-  SidebarFooter,
-  SidebarGroup,
-  SidebarGroupContent,
-  SidebarHeader,
-  SidebarMenu,
-  SidebarMenuBadge,
-  SidebarMenuButton,
-  SidebarMenuItem,
-  SidebarRail,
-  SidebarSeparator,
-  SidebarTrigger,
-  useSidebar,
-} from '@/shared/components/ui/sidebar'
+import { ShellSidebar } from '@/shared/components/shell/shell-sidebar'
+import { SidebarMenuBadge, useSidebar } from '@/shared/components/ui/sidebar'
 
 interface NavItem {
   to: NonNullable<LinkProps['to']>
   label: string
   icon: LucideIcon
 }
-
-// Collapsed, 16px side padding centers the 32px buttons in the 64px rail, under the trigger.
-// Padding animates with the rail's width (200ms, linear), so the icons slide instead of jumping
-const RAIL_PADDING = 'transition-[padding] duration-200 ease-linear group-data-[collapsible=icon]:px-4'
 
 const NAV_ITEMS: NavItem[] = [
   { to: '/chats', label: 'Chats', icon: MessagesSquareIcon },
@@ -83,66 +64,26 @@ export function AppSidebar() {
   const { setOpenMobile } = useSidebar()
   const tenant = useCurrentTenant()
 
-  // Going to a page closes the phone sheet, which would stay over it (on desktop this changes nothing)
-  function handleNavigate() {
-    setOpenMobile(false)
-  }
-
   function handleNewBusiness() {
-    handleNavigate()
+    setOpenMobile(false)
     void navigate({ to: '/onboarding' })
   }
 
   return (
-    <Sidebar collapsible="icon">
-      <SidebarHeader className="h-16 flex-row items-center gap-1">
-        {/* A plain link, not a menu button: no hover background, and the logo keeps its own size, 48px
-            tall and 10px in from the link's edge. Hidden when the sidebar is collapsed */}
-        <Link
-          to="/dashboard"
-          aria-label="Urpi, home"
-          onClick={handleNavigate}
-          className="flex h-12 items-center rounded-md pl-2.5 text-primary outline-hidden ring-sidebar-ring group-data-[collapsible=icon]:hidden focus-visible:ring-2 dark:text-sidebar-foreground"
-        >
-          <CombinationMark aria-hidden="true" className="h-12 w-auto shrink-0" />
-        </Link>
-        {/* Centered in what the logo leaves, and 9px down, on the middle of its letters: the pigeon is above them.
-            Not in the phone sheet: a link or a tap outside closes it */}
-        <SidebarTrigger className="relative top-2.25 mx-auto max-md:hidden" />
-      </SidebarHeader>
-      {/* The app's logo is Urpi's; the business the user works in is its own block under it.
-          Where the user works first, who they are last (the footer) */}
-      <SidebarGroup className={RAIL_PADDING}>
-        <TenantSwitcher onTenantChange={handleTenantChange} onNewBusiness={handleNewBusiness} />
-      </SidebarGroup>
-      <SidebarSeparator className="mx-0" />
-      <SidebarContent>
-        <SidebarGroup className={RAIL_PADDING}>
-          <SidebarGroupContent>
-            <SidebarMenu>
-              {NAV_ITEMS.filter((item) => canOpen(tenant, item.to)).map((item) => (
-                <SidebarMenuItem key={item.label}>
-                  {/* fuzzy: /chats stays active on /chats/$chatId */}
-                  <SidebarMenuButton
-                    asChild
-                    isActive={Boolean(matchRoute({ to: item.to, fuzzy: true }))}
-                    tooltip={item.label}
-                  >
-                    <Link to={item.to} onClick={handleNavigate}>
-                      <item.icon aria-hidden="true" />
-                      <span>{item.label}</span>
-                    </Link>
-                  </SidebarMenuButton>
-                  {item.to === '/payments' && <ToConfirmBadge />}
-                </SidebarMenuItem>
-              ))}
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
-      </SidebarContent>
-      {/* A support visit leaves with its banner's Exit, not by signing out */}
-      <SidebarFooter className={RAIL_PADDING}>{!isSupport(tenant) && <UserMenu />}</SidebarFooter>
-      <SidebarRail />
-    </Sidebar>
+    <ShellSidebar
+      renderHome={(props) => <Link to="/dashboard" {...props} />}
+      // The app's logo is Urpi's; the business the user works in is its own block under it
+      switcher={<TenantSwitcher onTenantChange={handleTenantChange} onNewBusiness={handleNewBusiness} />}
+      items={NAV_ITEMS.filter((item) => canOpen(tenant, item.to)).map(({ to, label, icon }) => ({
+        label,
+        icon,
+        // fuzzy: /chats stays active on /chats/$chatId
+        isActive: Boolean(matchRoute({ to, fuzzy: true })),
+        renderLink: (props) => <Link to={to} {...props} />,
+        badge: to === '/payments' && <ToConfirmBadge />,
+      }))}
+      // A support visit leaves with its banner's Exit, not by signing out
+      footer={!isSupport(tenant) && <UserMenu />}
+    />
   )
 }
