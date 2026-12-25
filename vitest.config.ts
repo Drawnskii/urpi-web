@@ -14,6 +14,7 @@ export default defineConfig((configEnv) =>
     },
     test: {
       include: ['tests/**/*.test.ts'],
+      setupFiles: ['tests/setup.ts'],
     },
   }),
 )
