@@ -5,6 +5,7 @@ import { authQueries, useLogout } from '@/features/auth'
 import { useAcceptInvitation } from '@/features/tenants'
 import { CenteredScreen } from '@/shared/components/centered-screen'
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 const route = getRouteApi('/invitations/$token')
 
@@ -21,7 +22,7 @@ export function InvitationPage() {
   }
 
   return (
-    <CenteredScreen title="Join your team on Urpi" text={`You're signed in as ${user.email}.`}>
+    <CenteredScreen title={t('Join your team on Urpi')} text={t('You\'re signed in as {email}.', { email: user.email })}>
       {accept.error && (
         <p role="alert" className="max-w-md text-destructive">
           {accept.error.message}
@@ -29,11 +30,11 @@ export function InvitationPage() {
       )}
       <div className="flex flex-wrap justify-center gap-2">
         <Button type="button" onClick={handleAccept} disabled={accept.isPending || accept.isSuccess}>
-          {accept.isPending ? 'Joining…' : 'Accept invitation'}
+          {accept.isPending ? t('Joining…') : t('Accept invitation')}
         </Button>
         {/* For a link sent to another of their addresses */}
         <Button type="button" variant="ghost" onClick={() => logout.mutate()} disabled={logout.isPending}>
-          Sign out
+          {t('Sign out')}
         </Button>
       </div>
     </CenteredScreen>

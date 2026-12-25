@@ -13,6 +13,7 @@ import {
 } from '@/features/clients'
 import { dealQueries } from '@/features/deals'
 import { useCurrentTenant } from '@/features/tenants'
+import { t } from '@/shared/i18n'
 
 const route = getRouteApi('/_app/clients/')
 
@@ -40,7 +41,7 @@ export function ClientsPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 md:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h2">Clients</h1>
+        <h1 className="text-h2">{t('Clients')}</h1>
         <AddClientDialog
           onAdded={(client) => void navigate({ to: '/clients/$clientId', params: { clientId: client.id } })}
         />

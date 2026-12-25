@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { supportQueries, ticketOf } from '@/features/support'
 import { leavePage } from '@/shared/api'
 import { CenteredScreen } from '@/shared/components/centered-screen'
+import { t } from '@/shared/i18n'
 
 // Public: the way in of a support visit (the admin app's link, with its ticket), and where one ends
 export function SupportPage() {
@@ -21,13 +22,13 @@ export function SupportPage() {
 
   if (!ticket) {
     return (
-      <CenteredScreen title="Support session over" text="To go back into a business, start another from the admin app.">
+      <CenteredScreen title={t('Support session over')} text={t('To go back into a business, start another from the admin app.')}>
         {null}
       </CenteredScreen>
     )
   }
   return (
-    <CenteredScreen title={error ? 'This link didn’t work' : 'Opening the business…'} text={error?.message ?? ''}>
+    <CenteredScreen title={error ? t('This link didn’t work') : t('Opening the business…')} text={error?.message ?? ''}>
       {null}
     </CenteredScreen>
   )

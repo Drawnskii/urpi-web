@@ -15,11 +15,12 @@ import {
 import { can, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
+import { t } from '@/shared/i18n'
 
 const TABS = {
-  confirm: { label: 'To confirm', statuses: TO_CONFIRM, empty: 'No receipt waits for you.' },
-  waiting: { label: 'Waiting for the receipt', statuses: WAITING, empty: 'Nobody owes anything right now.' },
-  done: { label: 'Decided', statuses: DECIDED, empty: 'No payment decided yet.' },
+  confirm: { label: t('To confirm'), statuses: TO_CONFIRM, empty: t('No receipt waits for you.') },
+  waiting: { label: t('Waiting for the receipt'), statuses: WAITING, empty: t('Nobody owes anything right now.') },
+  done: { label: t('Decided'), statuses: DECIDED, empty: t('No payment decided yet.') },
 } as const
 
 type Tab = keyof typeof TABS
@@ -38,14 +39,13 @@ export function PaymentsPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h2">Payments</h1>
+        <h1 className="text-h2">{t('Payments')}</h1>
         <Button type="button" variant="outline" onClick={() => setSettingUp(true)}>
-          <WalletIcon /> How you get paid
+          <WalletIcon />{' '}{t('How you get paid')}
         </Button>
       </header>
       <p className="text-body-sm text-muted-foreground">
-        Clients pay you directly and send the receipt in the chat. Urpi reads it, but only you confirm that the money is
-        there: then the order goes on or the seat is taken.
+        {t('Clients pay you directly and send the receipt in the chat. Urpi reads it, but only you confirm that the money is there: then the order goes on or the seat is taken.')}
       </p>
       <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
         <TabsList>
@@ -56,10 +56,10 @@ export function PaymentsPage() {
           ))}
         </TabsList>
       </Tabs>
-      {isPending && <p className="text-body-sm text-muted-foreground">Loading…</p>}
+      {isPending && <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>}
       {isError && (
         <p role="alert" className="text-body-sm text-destructive">
-          The payments could not be loaded.
+          {t('The payments could not be loaded.')}
         </p>
       )}
       {payments && <PaymentsList payments={payments} emptyText={TABS[tab].empty} onOpen={(p) => setOpenId(p.id)} />}

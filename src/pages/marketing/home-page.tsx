@@ -27,6 +27,7 @@ import {
 import { WhatsAppIcon } from '@/shared/components/icons/whatsapp-icon'
 import { Button } from '@/shared/components/ui/button'
 import { CONTACT_PHONE } from '@/shared/config'
+import { t, tx } from '@/shared/i18n'
 
 import stepConnectImage from './assets/step-connect.png'
 import stepLiveImage from './assets/step-live.png'
@@ -44,34 +45,37 @@ export function HomePage() {
       <section className="mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-12 px-10 pt-12 pb-20 lg:grid-cols-2 lg:gap-8 lg:pt-18 lg:pb-6">
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
           <h1 className="max-w-xl text-balance text-display text-foreground">
-            Turn Your WhatsApp into an <span className="font-black">AI Sales</span> &amp;{' '} <span className="italic">Support Agent</span>
+            {tx('Turn Your WhatsApp into an {sales} & {support}', {
+              sales: <span className="font-black">{t('AI Sales')}</span>,
+              support: <span className="italic">{t('Support Agent')}</span>,
+            })}
           </h1>
 
           <ul className="mx-auto mt-8 grid w-fit max-w-xl grid-cols-[repeat(2,max-content)] justify-center gap-x-6 gap-y-3 text-body-sm text-muted-foreground sm:mx-0 sm:grid-cols-[repeat(3,minmax(0,max-content))] sm:justify-start sm:gap-x-8 sm:gap-y-4 sm:text-left">
             <li className="flex items-center gap-1.5 whitespace-nowrap sm:items-start sm:gap-2.5">
               <Headset className="size-4 shrink-0 text-primary sm:mt-0.5 sm:size-5" aria-hidden="true" />
-              <span>Service 24/7</span>
+              <span>{t('Service 24/7')}</span>
             </li>
             <li className="flex items-center gap-1.5 whitespace-nowrap sm:items-start sm:gap-2.5">
               <Bookmark className="size-4 shrink-0 text-primary sm:mt-0.5 sm:size-5" aria-hidden="true" />
-              <span>Manage Clients</span>
+              <span>{t('Manage Clients')}</span>
             </li>
             <li className="col-span-2 flex items-center justify-self-center gap-1.5 whitespace-nowrap sm:col-span-1 sm:items-start sm:justify-self-auto sm:gap-2.5">
               <WhatsAppIcon className="size-4 shrink-0 text-primary sm:mt-0.5 sm:size-5" aria-hidden="true" />
-              <span>WhatsApp API</span>
+              <span>{t('WhatsApp API')}</span>
             </li>
           </ul>
 
           <div className="mt-8 flex w-full flex-col gap-4 sm:w-auto sm:flex-row">
             <Button size="lg" variant="secondary" asChild>
               <a href={APP_LOGIN_URL}>
-                Connect your WhatsApp
+                {t('Connect your WhatsApp')}
                 <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
               </a>
             </Button>
 
             <Button size="lg" variant="outline" asChild>
-              <Link to="/pricing">See Prices</Link>
+              <Link to="/pricing">{t('See Prices')}</Link>
             </Button>
           </div>
         </div>
@@ -84,7 +88,7 @@ export function HomePage() {
       {CLIENTS.length > 0 && <LogoCloud clients={CLIENTS} />}
 
       <ObjectionsVideoSection
-        headline="Watch This Video To Learn:"
+        headline={t('Watch This Video To Learn:')}
         objections={OBJECTIONS}
         videoUrl="/videos/urpi-60s-answers.mp4"
         connectHref={APP_LOGIN_URL}
@@ -94,27 +98,27 @@ export function HomePage() {
       <TestimonialsSection testimonials={TESTIMONIALS} />
 
       <UseCasesSection
-        headline="Chats That End in Bookings, Orders and Enrollments"
+        headline={t('Chats That End in Bookings, Orders and Enrollments')}
         cases={USE_CASES}
         contactPhone={CONTACT_PHONE}
       />
 
       <ResultsSection
-        headline="What Changes When Urpi Answers"
+        headline={t('What Changes When Urpi Answers')}
         results={RESULTS}
         connectHref={APP_LOGIN_URL}
         contactPhone={CONTACT_PHONE}
       />
 
       <HowItWorksSection
-        headline="How Urpi Works"
+        headline={t('How Urpi Works')}
         steps={STEPS}
         images={STEP_IMAGES}
         connectHref={APP_LOGIN_URL}
         contactPhone={CONTACT_PHONE}
       />
 
-      <FaqSection headline="Frequently Asked Questions" questions={QUESTIONS} contactPhone={CONTACT_PHONE} />
+      <FaqSection headline={t('Frequently Asked Questions')} questions={QUESTIONS} contactPhone={CONTACT_PHONE} />
     </main>
   )
 }

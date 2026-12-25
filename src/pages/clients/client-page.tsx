@@ -12,6 +12,7 @@ import { ClientPayments } from '@/features/payments'
 import { useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/components/ui/card'
+import { t } from '@/shared/i18n'
 
 const route = getRouteApi('/_app/clients/$clientId')
 
@@ -38,7 +39,7 @@ export function ClientPage() {
         <Button asChild variant="ghost" size="sm" className="self-start">
           <Link to="/clients" search={{ page: 1 }}>
             <ArrowLeftIcon aria-hidden="true" />
-            Clients
+            {t('Clients')}
           </Link>
         </Button>
         <ClientHeader client={client} />
@@ -47,29 +48,29 @@ export function ClientPage() {
         {/* Keyed: the page stays mounted between clients, and a draft must never follow to another */}
         <ClientProfileEditor key={client.id} client={client} />
         <div className="flex flex-col gap-4">
-          <Section title="Chats">
+          <Section title={t('Chats')}>
             <ClientChats clientId={client.id} />
           </Section>
           {modules.includes('CRM') && (
-            <Section title="Deals">
+            <Section title={t('Deals')}>
               <ClientDeals clientId={client.id} phoneNumber={client.phone_number} titled={false} />
             </Section>
           )}
           {modules.includes('ORDERS') && (
-            <Section title="Orders">
+            <Section title={t('Orders')}>
               <ClientOrders clientId={client.id} />
             </Section>
           )}
           {modules.includes('APPOINTMENTS') && (
-            <Section title="Appointments">
+            <Section title={t('Appointments')}>
               <ClientAppointments clientId={client.id} />
             </Section>
           )}
-          <Section title="Payments">
+          <Section title={t('Payments')}>
             <ClientPayments clientId={client.id} />
           </Section>
           {modules.includes('CLASSES') && (
-            <Section title="Classes">
+            <Section title={t('Classes')}>
               <ClientEnrollments clientId={client.id} />
             </Section>
           )}

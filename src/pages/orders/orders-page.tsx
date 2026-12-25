@@ -19,6 +19,7 @@ import { SubjectPayments } from '@/features/payments'
 import { isSupport, useCurrentTenant } from '@/features/tenants'
 import { Pager } from '@/shared/components/pager'
 import { useIsMobile } from '@/shared/hooks'
+import { t } from '@/shared/i18n'
 
 const route = getRouteApi('/_app/orders')
 
@@ -48,7 +49,7 @@ export function OrdersPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 p-4 md:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h2">Orders</h1>
+        <h1 className="text-h2">{t('Orders')}</h1>
         {!isSupport(tenant) && <ExportOrdersButton search={search} />} {/* data export stays the business's */}
       </header>
       <OrdersFilters filters={search} onChange={handleFiltersChange} />
