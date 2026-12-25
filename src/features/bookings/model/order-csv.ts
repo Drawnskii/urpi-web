@@ -1,24 +1,26 @@
+import { t } from '@/shared/i18n'
+
 import { clientLabel } from './appointment-status'
 import { ORDER_PAYMENT_LABELS, ORDER_STATUS_LABELS, orderItemsLabel, type ListedOrder } from './booking'
 
 const HEADER = [
-  'Order',
-  'Client',
-  'Phone',
-  'Status',
-  'Fulfillment',
-  'Address',
-  'Items',
-  'Subtotal',
-  'Delivery fee',
-  'Discount',
-  'Total',
-  'Currency',
-  'Payment',
-  'Amount paid',
-  'Due',
-  'Created',
-  'Notes',
+  t('Order'),
+  t('Client'),
+  t('Phone'),
+  t('Status'),
+  t('Fulfillment'),
+  t('Address'),
+  t('Items'),
+  t('Subtotal'),
+  t('Delivery fee'),
+  t('Discount'),
+  t('Total'),
+  t('Currency'),
+  t('Payment'),
+  t('Amount paid'),
+  t('Due'),
+  t('Created'),
+  t('Notes'),
 ]
 
 // "2026-12-05 14:30" in the viewer's time zone: a spreadsheet reads it as a date
@@ -46,7 +48,7 @@ export function ordersCsv(orders: readonly ListedOrder[]) {
     clientLabel(order),
     order.client_phone_number ?? '',
     ORDER_STATUS_LABELS[order.status],
-    order.fulfillment === 'DELIVERY' ? 'Delivery' : 'Pickup',
+    order.fulfillment === 'DELIVERY' ? t('Delivery') : t('Pickup'),
     order.delivery_address ?? '',
     orderItemsLabel(order),
     order.subtotal ?? '',

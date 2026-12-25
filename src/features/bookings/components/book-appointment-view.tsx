@@ -6,6 +6,7 @@ import { DialogView } from '@/shared/components/dialog-view'
 import { Label } from '@/shared/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 
 import { useBookAppointment } from '../api/booking-mutations'
 import { bookingQueries } from '../api/booking-queries'
@@ -44,9 +45,9 @@ export function BookAppointmentView({ today, initialDay, initialTime, onClose, o
   const time = chosenTime && free?.times.includes(chosenTime) ? chosenTime : undefined
 
   function handleSubmit() {
-    if (!picked) return setFormError('Choose who the appointment is for')
-    if (!service) return setFormError('Choose a service')
-    if (!time) return setFormError('Choose a free time')
+    if (!picked) return setFormError(t('Choose who the appointment is for'))
+    if (!service) return setFormError(t('Choose a service'))
+    if (!time) return setFormError(t('Choose a free time'))
     setFormError(undefined)
     book.mutate(
       { client_id: picked.id, service_id: service, day, start: time, notes: notes.trim() || null },
@@ -75,19 +76,19 @@ export function BookAppointmentView({ today, initialDay, initialTime, onClose, o
 
   return (
     <DialogView
-      title="New appointment"
-      description="Book a client at a time the business has free: the same times the assistant offers."
+      title={t('New appointment')}
+      description={t('Book a client at a time the business has free: the same times the assistant offers.')}
       onCancel={onClose}
       error={formError}
       submit={{
-        label: 'Book',
-        pendingLabel: 'Booking…',
+        label: t('Book'),
+        pendingLabel: t('Booking…'),
         isPending: book.isPending,
         onSubmit: handleSubmit,
       }}
     >
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-client`}>Client</Label>
+        <Label htmlFor={`${id}-client`}>{t('Client')}</Label>
         <ClientPicker
           id={`${id}-client`}
           value={picked}
@@ -96,14 +97,14 @@ export function BookAppointmentView({ today, initialDay, initialTime, onClose, o
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-service`}>Service</Label>
+        <Label htmlFor={`${id}-service`}>{t('Service')}</Label>
         {servicesFailed ? (
           <p role="alert" className="text-body-sm text-destructive">
-            The services could not be loaded.
+            {t('The services could not be loaded.')}
           </p>
         ) : services && services.length === 0 ? (
           <p className="text-body-sm text-muted-foreground">
-            The business has no services to book yet: a service needs a duration.
+            {t('The business has no services to book yet: a service needs a duration.')}
           </p>
         ) : (
           <Select
@@ -115,12 +116,12 @@ export function BookAppointmentView({ today, initialDay, initialTime, onClose, o
             disabled={!services}
           >
             <SelectTrigger id={`${id}-service`} className="w-full">
-              <SelectValue placeholder="Loading…" />
+              <SelectValue placeholder={t('Loading…')} />
             </SelectTrigger>
             <SelectContent>
               {services?.map((option) => (
                 <SelectItem key={option.id} value={option.id}>
-                  {option.name} · {option.duration_minutes} min
+                  {t('{name} · {duration_minutes} min', { name: option.name, duration_minutes: option.duration_minutes })}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -139,7 +140,7 @@ export function BookAppointmentView({ today, initialDay, initialTime, onClose, o
         onTimeChange={setTime}
       />
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-notes`}>Notes (optional)</Label>
+        <Label htmlFor={`${id}-notes`}>{t('Notes (optional)')}</Label>
         <Textarea
           id={`${id}-notes`}
           value={notes}

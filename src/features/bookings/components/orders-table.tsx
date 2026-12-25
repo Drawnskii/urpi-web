@@ -12,6 +12,7 @@ import { useMemo } from 'react'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table'
+import { t } from '@/shared/i18n'
 import { formatDateTime, formatShortDate } from '@/shared/lib'
 
 import { clientLabel } from '../model/appointment-status'
@@ -36,7 +37,7 @@ const sortColumnOf = (sort: OrderSort | undefined) => Object.keys(COLUMN_SORTS).
 const columns = helper.columns([
   helper.accessor('order_number', {
     id: 'number',
-    header: 'Order',
+    header: t('Order'),
     cell: ({ row }) => (
       // A button for the keyboard: the row's click opens the order
       <button
@@ -49,7 +50,7 @@ const columns = helper.columns([
   }),
   helper.display({
     id: 'client',
-    header: 'Client',
+    header: t('Client'),
     enableSorting: false,
     cell: ({ row }) => (
       <>
@@ -62,23 +63,23 @@ const columns = helper.columns([
   }),
   helper.display({
     id: 'items',
-    header: 'Items',
+    header: t('Items'),
     enableSorting: false,
     cell: ({ row }) => <span className="line-clamp-2 max-w-64">{orderItemsLabel(row.original)}</span>,
   }),
   helper.accessor('total', {
     id: 'total',
-    header: 'Total',
+    header: t('Total'),
     cell: ({ row }) => orderTotalLabel(row.original),
   }),
   helper.accessor('due_at', {
     id: 'due',
-    header: 'Due',
+    header: t('Due'),
     cell: ({ row }) => <time dateTime={row.original.due_at}>{formatDateTime(row.original.due_at)}</time>,
   }),
   helper.display({
     id: 'status',
-    header: 'Status',
+    header: t('Status'),
     enableSorting: false,
     cell: ({ row }) => (
       <>
@@ -91,7 +92,7 @@ const columns = helper.columns([
   }),
   helper.accessor('created_at', {
     id: 'created',
-    header: 'Created',
+    header: t('Created'),
     cell: ({ row }) => formatShortDate(row.original.created_at),
   }),
 ])
@@ -177,7 +178,7 @@ export function OrdersTable({ orders, search, onSearchChange, onOpen, isFetching
           {orders.length === 0 && (
             <TableRow>
               <TableCell colSpan={columns.length} className="py-8 text-center text-muted-foreground">
-                No orders match.
+                {t('No orders match.')}
               </TableCell>
             </TableRow>
           )}

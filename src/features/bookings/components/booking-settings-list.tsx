@@ -6,6 +6,7 @@ import { InlineField } from '@/shared/components/inline-field'
 import { SettingRow } from '@/shared/components/setting-row'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { Switch } from '@/shared/components/ui/switch'
+import { t } from '@/shared/i18n'
 import { normalizeAmount } from '@/shared/lib'
 import { useWriteLock } from '@/shared/hooks'
 
@@ -30,35 +31,35 @@ interface ChoiceRow {
 const APPOINTMENT_CHOICES: ChoiceRow[] = [
   {
     setting: 'slot_step_minutes',
-    label: 'Start times every',
-    hint: 'Free times fall on this grid (9:00, 9:30…), whatever the length of the service.',
+    label: t('Start times every'),
+    hint: t('Free times fall on this grid (9:00, 9:30…), whatever the length of the service.'),
   },
   {
     setting: 'buffer_minutes',
-    label: 'Time between appointments',
-    hint: 'Kept free after each one, to get ready for the next.',
+    label: t('Time between appointments'),
+    hint: t('Kept free after each one, to get ready for the next.'),
   },
   {
     setting: 'max_advance_days',
-    label: 'Clients can book up to',
-    hint: 'Members can still book further ahead by hand.',
+    label: t('Clients can book up to'),
+    hint: t('Members can still book further ahead by hand.'),
   },
   {
     setting: 'client_cancel_notice_minutes',
-    label: 'Clients can cancel or move',
-    hint: 'Up to this long before the start, from the chat. After it, a member helps them; members can always cancel and move.',
+    label: t('Clients can cancel or move'),
+    hint: t('Up to this long before the start, from the chat. After it, a member helps them; members can always cancel and move.'),
   },
   {
     setting: 'confirmation_deadline_minutes',
-    label: 'Clients confirm they’re coming by',
-    hint: 'Clients are asked to confirm. One who hasn’t by then shows “Did not answer: you may call them”; their time stays taken.',
+    label: t('Clients confirm they’re coming by'),
+    hint: t('Clients are asked to confirm. One who hasn’t by then shows “Did not answer: you may call them”; their time stays taken.'),
   },
 ]
 
 const ORDER_LEAD: ChoiceRow = {
   setting: 'order_lead_minutes',
-  label: 'Orders need notice of',
-  hint: 'The least time before an order is due. A date with no time is judged by its day.',
+  label: t('Orders need notice of'),
+  hint: t('The least time before an order is due. A date with no time is judged by its day.'),
 }
 
 // How the business takes bookings: each setting belongs to a module and shows while the business has it on. A change
@@ -72,7 +73,7 @@ export function BookingSettingsList() {
   const lock = useWriteLock()
   const disabled = !settings || change.isPending || lock !== null
 
-  if (isError) return <p className="text-body-sm text-muted-foreground">The settings didn’t load. Try again in a moment.</p>
+  if (isError) return <p className="text-body-sm text-muted-foreground">{t('The settings didn’t load. Try again in a moment.')}</p>
 
   function save(changes: Partial<BookingSettings>) {
     if (settings) change.mutate({ ...settings, ...changes }, { onError: (error) => toast.error(error.message) })
@@ -106,11 +107,11 @@ export function BookingSettingsList() {
       {tenant?.modules.includes('APPOINTMENTS') && (
         <>
           <SettingRow
-            label="Several appointments a day"
-            hint="A client can book more than one appointment on the same day. Off: they keep one a day."
+            label={t('Several appointments a day')}
+            hint={t('A client can book more than one appointment on the same day. Off: they keep one a day.')}
           >
             <Switch
-              aria-label="Several appointments a day"
+              aria-label={t('Several appointments a day')}
               checked={shown.several_appointments_per_day}
               disabled={disabled}
               onCheckedChange={(several_appointments_per_day) => save({ several_appointments_per_day })}
@@ -122,10 +123,10 @@ export function BookingSettingsList() {
       {tenant?.modules.includes('ORDERS') && (
         <>
           {choiceRow(ORDER_LEAD)}
-          <SettingRow label="Delivery fee" hint="Added to every order to be delivered. 0: delivery is free.">
+          <SettingRow label={t('Delivery fee')} hint={t('Added to every order to be delivered. 0: delivery is free.')}>
             <InlineField
               key={shown.delivery_fee}
-              label="Delivery fee"
+              label={t('Delivery fee')}
               className="w-64"
               inputMode="decimal"
               value={shown.delivery_fee}
@@ -141,11 +142,11 @@ export function BookingSettingsList() {
             />
           </SettingRow>
           <SettingRow
-            label="Accept orders at once"
-            hint="A placed order is accepted without anyone looking at it. Off: a member accepts or rejects each one."
+            label={t('Accept orders at once')}
+            hint={t('A placed order is accepted without anyone looking at it. Off: a member accepts or rejects each one.')}
           >
             <Switch
-              aria-label="Accept orders at once"
+              aria-label={t('Accept orders at once')}
               checked={shown.auto_accept_orders}
               disabled={disabled}
               onCheckedChange={(auto_accept_orders) => save({ auto_accept_orders })}

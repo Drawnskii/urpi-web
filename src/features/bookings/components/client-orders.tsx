@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 
 import { Badge } from '@/shared/components/ui/badge'
+import { t, tx } from '@/shared/i18n'
 import { formatDateTime } from '@/shared/lib'
 
 import { bookingQueries } from '../api/booking-queries'
@@ -21,15 +22,15 @@ interface ClientOrdersProps {
 export function ClientOrders({ clientId }: ClientOrdersProps) {
   const { data: orders, isPending, isError } = useQuery(bookingQueries.clientOrders(clientId))
 
-  if (isPending) return <p className="text-body-sm text-muted-foreground">Loading…</p>
+  if (isPending) return <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>
   if (isError) {
     return (
       <p role="alert" className="text-body-sm text-destructive">
-        The orders could not be loaded.
+        {t('The orders could not be loaded.')}
       </p>
     )
   }
-  if (orders.length === 0) return <p className="text-body-sm text-muted-foreground">No orders yet.</p>
+  if (orders.length === 0) return <p className="text-body-sm text-muted-foreground">{t('No orders yet.')}</p>
 
   return (
     <ul className="flex flex-col gap-1">
@@ -45,8 +46,8 @@ export function ClientOrders({ clientId }: ClientOrdersProps) {
               <Badge variant={orderStatusVariant(order.status)}>{ORDER_STATUS_LABELS[order.status]}</Badge>
             </span>
             <span className="text-body-sm text-muted-foreground">
-              <span className="font-mono">{order.order_number}</span> · Due{' '}
-              <time dateTime={order.due_at}>{formatDateTime(order.due_at)}</time> · {orderTotalLabel(order)}
+              <span className="font-mono">{order.order_number}</span> ·{' '}
+              {tx('Due {dateTime}', { dateTime: <time dateTime={order.due_at}>{formatDateTime(order.due_at)}</time> })} · {orderTotalLabel(order)}
               {order.payment_status !== 'UNPAID' && ` · ${orderPaymentLabel(order)}`}
             </span>
           </Link>

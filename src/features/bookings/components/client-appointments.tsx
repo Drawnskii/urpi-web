@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 
 import { Badge } from '@/shared/components/ui/badge'
+import { t } from '@/shared/i18n'
 import { formatShortDate } from '@/shared/lib'
 
 import { bookingQueries } from '../api/booking-queries'
@@ -15,15 +16,15 @@ interface ClientAppointmentsProps {
 export function ClientAppointments({ clientId }: ClientAppointmentsProps) {
   const { data: appointments, isPending, isError } = useQuery(bookingQueries.clientAppointments(clientId))
 
-  if (isPending) return <p className="text-body-sm text-muted-foreground">Loading…</p>
+  if (isPending) return <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>
   if (isError) {
     return (
       <p role="alert" className="text-body-sm text-destructive">
-        The appointments could not be loaded.
+        {t('The appointments could not be loaded.')}
       </p>
     )
   }
-  if (appointments.length === 0) return <p className="text-body-sm text-muted-foreground">No appointments yet.</p>
+  if (appointments.length === 0) return <p className="text-body-sm text-muted-foreground">{t('No appointments yet.')}</p>
 
   return (
     <ul className="flex flex-col gap-1">
@@ -37,7 +38,7 @@ export function ClientAppointments({ clientId }: ClientAppointmentsProps) {
             <span className="text-body-sm text-muted-foreground">
               <time dateTime={appointment.day}>{formatShortDate(`${appointment.day}T00:00:00`)}</time>{' '}
               {appointmentTimeLabel(appointment)}
-              {appointment.status === 'BOOKED' && appointment.confirmation === 'CONFIRMED' && ' · coming'}
+              {appointment.status === 'BOOKED' && appointment.confirmation === 'CONFIRMED' && t(' · coming')}
             </span>
           </>
         )

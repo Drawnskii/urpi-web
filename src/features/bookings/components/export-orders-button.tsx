@@ -3,7 +3,8 @@ import { DownloadIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/shared/components/ui/button'
-import { downloadFile, toLocalDay } from '@/shared/lib'
+import { t } from '@/shared/i18n'
+import { downloadFile, formatCount, toLocalDay } from '@/shared/lib'
 
 import { bookingApi } from '../api/booking-api'
 import type { ListedOrder } from '../model/booking'
@@ -39,10 +40,10 @@ export function ExportOrdersButton({ search }: ExportOrdersButtonProps) {
   const exportOrders = useMutation({
     mutationFn: () => fetchAll(search),
     onSuccess: ({ orders, isComplete }) => {
-      if (orders.length === 0) return toast.info('There are no orders to export')
+      if (orders.length === 0) return toast.info(t('There are no orders to export'))
       const file = new Blob([ordersCsv(orders)], { type: 'text/csv;charset=utf-8' })
       downloadFile(file, `orders-${toLocalDay(new Date().toISOString())}.csv`)
-      if (!isComplete) toast.info(`The file has the first ${MAX_ORDERS.toLocaleString()} orders: narrow the filters for the rest`)
+      if (!isComplete) toast.info(t('The file has the first {count} orders: narrow the filters for the rest', { count: formatCount(MAX_ORDERS) }))
     },
     onError: (error) => toast.error(error.message),
   })
@@ -50,7 +51,7 @@ export function ExportOrdersButton({ search }: ExportOrdersButtonProps) {
   return (
     <Button type="button" variant="outline" disabled={exportOrders.isPending} onClick={() => exportOrders.mutate()}>
       <DownloadIcon aria-hidden="true" />
-      {exportOrders.isPending ? 'Preparing…' : 'Export CSV'}
+      {exportOrders.isPending ? t('Preparing…') : t('Export CSV')}
     </Button>
   )
 }

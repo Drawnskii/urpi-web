@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 import { attendanceOf } from '../model/appointment-status'
 import type { AgendaAppointment } from '../model/booking'
 
@@ -9,10 +11,10 @@ interface AttendanceSummaryProps {
 // were closed. The dashboard has the business-wide figures
 export function AttendanceSummary({ appointments }: AttendanceSummaryProps) {
   const { completed, noShows, noShowPercent } = attendanceOf(appointments)
-  if (noShowPercent === null) return <>Nothing closed yet in what is shown.</>
+  if (noShowPercent === null) return <>{t('Nothing closed yet in what is shown.')}</>
   return (
     <>
-      {completed} completed, {noShows} no show ({noShowPercent}%) in what is shown.
+      {t('{completed} completed, {noShows} no show ({noShowPercent}%) in what is shown.', { completed, noShows, noShowPercent })}
     </>
   )
 }

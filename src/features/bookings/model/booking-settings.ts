@@ -1,3 +1,4 @@
+import { t, tn } from '@/shared/i18n'
 import { isAmount, normalizeAmount } from '@/shared/lib'
 
 // Mirrors BookingSettingsOut / BookingSettingsIn (GET and PUT /bookings/settings): the whole settings, always
@@ -35,11 +36,13 @@ const DAY = 24 * HOUR
 
 // "30 minutes", "1 hour", "1 day", "1 hour 30 minutes"
 function minutesInWords(minutes: number) {
-  const unit = (count: number, name: string) => `${count} ${name}${count === 1 ? '' : 's'}`
-  if (minutes % DAY === 0) return unit(minutes / DAY, 'day')
+  const days = (count: number) => tn(count, '{count} day', '{count} days')
+  if (minutes % DAY === 0) return days(minutes / DAY)
   const hours = Math.floor(minutes / HOUR)
   const rest = minutes % HOUR
-  return [hours > 0 && unit(hours, 'hour'), rest > 0 && unit(rest, 'minute')].filter(Boolean).join(' ')
+  return [hours > 0 && tn(hours, '{count} hour', '{count} hours'), rest > 0 && tn(rest, '{count} minute', '{count} minutes')]
+    .filter(Boolean)
+    .join(' ')
 }
 
 // How each choice setting is offered: the usual values and how one reads, and for a setting that may have no limit,
@@ -47,30 +50,30 @@ function minutesInWords(minutes: number) {
 // in its place
 const CHOICES: Record<ChoiceSetting, { usual: number[]; label: (value: number) => string; noLimit?: string }> = {
   slot_step_minutes: { usual: [10, 15, 20, 30, 60], label: minutesInWords },
-  buffer_minutes: { usual: [0, 5, 10, 15, 30, 45, 60], label: (value) => (value ? minutesInWords(value) : 'None') },
+  buffer_minutes: { usual: [0, 5, 10, 15, 30, 45, 60], label: (value) => (value ? minutesInWords(value) : t('None')) },
   max_advance_days: {
     usual: [7, 14, 30, 60, 90, 180, 365],
-    label: (value) => `${value} ${value === 1 ? 'day' : 'days'} ahead`,
-    noLimit: 'No limit',
+    label: (value) => tn(value, '{count} day ahead', '{count} days ahead'),
+    noLimit: t('No limit'),
   },
   client_cancel_notice_minutes: {
     usual: [0, 2 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 3 * DAY, 7 * DAY],
-    label: (value) => (value ? `${minutesInWords(value)} before` : 'Any time'),
+    label: (value) => (value ? t('{time} before', { time: minutesInWords(value) }) : t('Any time')),
   },
   confirmation_deadline_minutes: {
     usual: [0, 30, HOUR, 2 * HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY],
-    label: (value) => (value ? `${minutesInWords(value)} before` : 'At the start'),
+    label: (value) => (value ? t('{time} before', { time: minutesInWords(value) }) : t('At the start')),
   },
   order_lead_minutes: {
     usual: [0, HOUR, 3 * HOUR, 6 * HOUR, 12 * HOUR, DAY, 2 * DAY, 3 * DAY, 7 * DAY],
-    label: (value) => (value ? minutesInWords(value) : 'None'),
+    label: (value) => (value ? minutesInWords(value) : t('None')),
   },
 }
 
 // Why a delivery fee typed by hand can't be saved, if it can't
 export function checkDeliveryFee(text: string) {
   const fee = normalizeAmount(text)
-  return isAmount(fee) && Number(fee) <= 10_000 ? undefined : 'An amount like 2.50, or 0'
+  return isAmount(fee) && Number(fee) <= 10_000 ? undefined : t('An amount like 2.50, or 0')
 }
 
 // A select's value is text: the number, or "none" for no limit

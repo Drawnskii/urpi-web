@@ -4,6 +4,7 @@ import { useId } from 'react'
 import { DatePicker } from '@/shared/components/date-picker'
 import { Button } from '@/shared/components/ui/button'
 import { Label } from '@/shared/components/ui/label'
+import { t } from '@/shared/i18n'
 import { timeLabel } from '@/shared/lib'
 
 import { bookingQueries } from '../api/booking-queries'
@@ -31,23 +32,23 @@ export function FreeTimes({ day, serviceId, movingId, time, minDay, onDayChange,
   return (
     <>
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-day`}>Day</Label>
+        <Label htmlFor={`${id}-day`}>{t('Day')}</Label>
         <DatePicker id={`${id}-day`} value={day} min={minDay} onChange={onDayChange} />
       </div>
       <fieldset className="flex flex-col gap-1.5">
-        <legend className="text-label">Free times</legend>
+        <legend className="text-label">{t('Free times')}</legend>
         {!day || !serviceId ? (
-          <p className="text-body-sm text-muted-foreground">Choose a service and a day.</p>
+          <p className="text-body-sm text-muted-foreground">{t('Choose a service and a day.')}</p>
         ) : isError ? (
           <p role="alert" className="text-body-sm text-destructive">
-            The free times could not be loaded.
+            {t('The free times could not be loaded.')}
           </p>
         ) : isPending ? (
-          <p className="text-body-sm text-muted-foreground">Loading…</p>
+          <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>
         ) : free.is_closed ? (
-          <p className="text-body-sm text-muted-foreground">The business is closed that day.</p>
+          <p className="text-body-sm text-muted-foreground">{t('The business is closed that day.')}</p>
         ) : free.times.length === 0 ? (
-          <p className="text-body-sm text-muted-foreground">Nothing is free that day.</p>
+          <p className="text-body-sm text-muted-foreground">{t('Nothing is free that day.')}</p>
         ) : (
           <div className="grid grid-cols-4 gap-2">
             {free.times.map((start) => (

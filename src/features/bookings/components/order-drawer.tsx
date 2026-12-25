@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
+import { t } from '@/shared/i18n'
 import { formatDateTime } from '@/shared/lib'
 
 import { useMoveOrder } from '../api/booking-mutations'
@@ -48,7 +49,7 @@ export function OrderDrawer({ order, onClose, renderPayments }: OrderDrawerProps
       { orderId: order.id, status, reason },
       {
         onSuccess: () => {
-          toast.success(`Order ${ORDER_STATUS_LABELS[status].toLowerCase()}`)
+          toast.success(t('Order {status}', { status: ORDER_STATUS_LABELS[status].toLowerCase() }))
           setAsking(undefined)
         },
         // The reason's dialog shows its own error
@@ -73,15 +74,15 @@ export function OrderDrawer({ order, onClose, renderPayments }: OrderDrawerProps
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant={orderStatusVariant(order.status)}>{ORDER_STATUS_LABELS[order.status]}</Badge>
             <span className="text-body-sm text-muted-foreground">
-              {order.fulfillment === 'DELIVERY' ? 'Delivery' : 'Pickup'}
+              {order.fulfillment === 'DELIVERY' ? t('Delivery') : t('Pickup')}
             </span>
           </div>
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-sm">
-            <dt className="text-muted-foreground">Due</dt>
+            <dt className="text-muted-foreground">{t('Due')}</dt>
             <dd>
               <time dateTime={order.due_at}>{formatDateTime(order.due_at)}</time>
             </dd>
-            <dt className="text-muted-foreground">Client</dt>
+            <dt className="text-muted-foreground">{t('Client')}</dt>
             <dd>
               <Link
                 to="/clients/$clientId"
@@ -96,29 +97,29 @@ export function OrderDrawer({ order, onClose, renderPayments }: OrderDrawerProps
             </dd>
             {order.delivery_address && (
               <>
-                <dt className="text-muted-foreground">Address</dt>
+                <dt className="text-muted-foreground">{t('Address')}</dt>
                 <dd className="whitespace-pre-wrap">{order.delivery_address}</dd>
               </>
             )}
             {order.notes && (
               <>
-                <dt className="text-muted-foreground">Notes</dt>
+                <dt className="text-muted-foreground">{t('Notes')}</dt>
                 <dd className="whitespace-pre-wrap">{order.notes}</dd>
               </>
             )}
-            <dt className="text-muted-foreground">Payment</dt>
+            <dt className="text-muted-foreground">{t('Payment')}</dt>
             <dd>{orderPaymentLabel(order)}</dd>
-            <dt className="text-muted-foreground">Created</dt>
+            <dt className="text-muted-foreground">{t('Created')}</dt>
             <dd>
               <time dateTime={order.created_at}>{formatDateTime(order.created_at)}</time>
             </dd>
           </dl>
-          <section aria-label="Lines" className="flex flex-col gap-2">
-            <h3 className="text-body-sm font-medium">Items</h3>
+          <section aria-label={t('Lines')} className="flex flex-col gap-2">
+            <h3 className="text-body-sm font-medium">{t('Items')}</h3>
             <OrderLines order={order} />
             {order.status === 'PLACED' && (
               <Button type="button" size="sm" variant="outline" className="self-start" onClick={() => setChanging(true)}>
-                Delivery fee and discount
+                {t('Delivery fee and discount')}
               </Button>
             )}
           </section>
@@ -127,12 +128,12 @@ export function OrderDrawer({ order, onClose, renderPayments }: OrderDrawerProps
             <Button asChild variant="outline">
               <Link to="/chats/$chatId" params={{ chatId: order.chat_id }}>
                 <MessageSquareIcon aria-hidden="true" />
-                Open the chat
+                {t('Open the chat')}
               </Link>
             </Button>
             <Button type="button" variant="outline" onClick={() => window.print()}>
               <PrinterIcon aria-hidden="true" />
-              Print
+              {t('Print')}
             </Button>
           </div>
           {moves.length > 0 && (
@@ -150,7 +151,7 @@ export function OrderDrawer({ order, onClose, renderPayments }: OrderDrawerProps
                   </Button>
                 ))}
               </div>
-              <p className="text-body-sm text-muted-foreground">The client is not messaged by these: tell them in the chat.</p>
+              <p className="text-body-sm text-muted-foreground">{t('The client is not messaged by these: tell them in the chat.')}</p>
             </div>
           )}
         </div>

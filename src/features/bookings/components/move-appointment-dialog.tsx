@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 
 import { DialogView } from '@/shared/components/dialog-view'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
+import { t } from '@/shared/i18n'
 import { rangeLabel, timeLabel } from '@/shared/lib'
 
 import { useRescheduleAppointment } from '../api/booking-mutations'
@@ -28,7 +29,7 @@ export function MoveAppointmentDialog({ appointment, day, start, onClose }: Move
       { appointmentId: appointment.id, day, start },
       {
         onSuccess: () => {
-          toast.success('Appointment moved')
+          toast.success(t('Appointment moved'))
           onClose(true)
         },
         onError: (error) => setFormError(error.message),
@@ -40,18 +41,18 @@ export function MoveAppointmentDialog({ appointment, day, start, onClose }: Move
     <Dialog open onOpenChange={(open) => !open && onClose(false)}>
       <DialogContent>
         <DialogView
-          title="Move the appointment?"
-          description={`${clientLabel(appointment)}, ${appointment.name}. They are not messaged: tell them in the chat.`}
+          title={t('Move the appointment?')}
+          description={t('{clientLabel}, {name}. They are not messaged: tell them in the chat.', { clientLabel: clientLabel(appointment), name: appointment.name })}
           onCancel={() => onClose(false)}
           error={formError}
-          submit={{ label: 'Move', pendingLabel: 'Moving…', isPending: reschedule.isPending, onSubmit: handleSubmit }}
+          submit={{ label: t('Move'), pendingLabel: t('Moving…'), isPending: reschedule.isPending, onSubmit: handleSubmit }}
         >
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-sm">
-            <dt className="text-muted-foreground">From</dt>
+            <dt className="text-muted-foreground">{t('From')}</dt>
             <dd>
               {rangeLabel('day', appointment.day)}, {appointmentTimeLabel(appointment)}
             </dd>
-            <dt className="text-muted-foreground">To</dt>
+            <dt className="text-muted-foreground">{t('To')}</dt>
             <dd>
               {rangeLabel('day', day)}, {timeLabel(start)}
             </dd>

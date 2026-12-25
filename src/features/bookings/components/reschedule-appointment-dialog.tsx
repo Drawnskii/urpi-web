@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 
 import { DialogView } from '@/shared/components/dialog-view'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
+import { t } from '@/shared/i18n'
 import { rangeLabel } from '@/shared/lib'
 
 import { useRescheduleAppointment } from '../api/booking-mutations'
@@ -32,13 +33,13 @@ export function RescheduleAppointmentDialog({
   const reschedule = useRescheduleAppointment()
 
   function handleSubmit() {
-    if (!time) return setFormError('Choose a free time')
+    if (!time) return setFormError(t('Choose a free time'))
     setFormError(undefined)
     reschedule.mutate(
       { appointmentId: appointment.id, day, start: time },
       {
         onSuccess: (moved) => {
-          toast.success('Appointment moved')
+          toast.success(t('Appointment moved'))
           onMoved(moved)
         },
         onError: (error) => {
@@ -53,11 +54,11 @@ export function RescheduleAppointmentDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogView
-          title="Move the appointment"
-          description={`${clientLabel}, now ${rangeLabel('day', appointment.day)}, ${appointmentTimeLabel(appointment)}. They are not messaged: tell them in the chat.`}
+          title={t('Move the appointment')}
+          description={t('{clientLabel}, now {rangeLabel}, {appointmentTimeLabel}. They are not messaged: tell them in the chat.', { clientLabel, rangeLabel: rangeLabel('day', appointment.day), appointmentTimeLabel: appointmentTimeLabel(appointment) })}
           onCancel={onClose}
           error={formError}
-          submit={{ label: 'Move', pendingLabel: 'Moving…', isPending: reschedule.isPending, onSubmit: handleSubmit }}
+          submit={{ label: t('Move'), pendingLabel: t('Moving…'), isPending: reschedule.isPending, onSubmit: handleSubmit }}
         >
           <FreeTimes
             day={day}

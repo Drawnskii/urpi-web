@@ -5,6 +5,7 @@ import { DialogView } from '@/shared/components/dialog-view'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 import { rangeLabel } from '@/shared/lib'
 
 import { useCancelAppointment } from '../api/booking-mutations'
@@ -30,13 +31,13 @@ export function CancelAppointmentDialog({
   const cancel = useCancelAppointment()
 
   function handleSubmit() {
-    if (!reason.trim()) return setFormError('Say why it is cancelled')
+    if (!reason.trim()) return setFormError(t('Say why it is cancelled'))
     setFormError(undefined)
     cancel.mutate(
       { appointmentId: appointment.id, reason: reason.trim() },
       {
         onSuccess: (cancelled) => {
-          toast.success('Appointment cancelled')
+          toast.success(t('Appointment cancelled'))
           onCancelled(cancelled)
         },
         onError: (error) => setFormError(error.message),
@@ -48,21 +49,21 @@ export function CancelAppointmentDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogView
-          title="Cancel the appointment?"
-          description={`${clientLabel}, ${rangeLabel('day', appointment.day)}, ${appointmentTimeLabel(appointment)}. It frees the time. They are not messaged: tell them in the chat.`}
+          title={t('Cancel the appointment?')}
+          description={t('{clientLabel}, {rangeLabel}, {appointmentTimeLabel}. It frees the time. They are not messaged: tell them in the chat.', { clientLabel, rangeLabel: rangeLabel('day', appointment.day), appointmentTimeLabel: appointmentTimeLabel(appointment) })}
           onCancel={onClose}
-          cancelLabel="Keep it"
+          cancelLabel={t('Keep it')}
           error={formError}
           submit={{
-            label: 'Cancel appointment',
-            pendingLabel: 'Cancelling…',
+            label: t('Cancel appointment'),
+            pendingLabel: t('Cancelling…'),
             isPending: cancel.isPending,
             destructive: true,
             onSubmit: handleSubmit,
           }}
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="cancel-reason">Why it is cancelled</Label>
+            <Label htmlFor="cancel-reason">{t('Why it is cancelled')}</Label>
             <Textarea
               id="cancel-reason"
               value={reason}

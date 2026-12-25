@@ -1,14 +1,16 @@
+import { t } from '@/shared/i18n'
+
 import type { AgendaAppointment } from './booking'
 
 // How an appointment is colored: its status, and for a booked one whether the client said they're coming
 export type AppointmentTone = 'waiting' | 'coming' | 'completed' | 'no-show' | 'cancelled'
 
 export const TONE_LABELS: Record<AppointmentTone, string> = {
-  waiting: 'Booked',
-  coming: 'Booked, coming',
-  completed: 'Completed',
-  'no-show': 'No show',
-  cancelled: 'Cancelled',
+  waiting: t('Booked'),
+  coming: t('Booked, coming'),
+  completed: t('Completed'),
+  'no-show': t('No show'),
+  cancelled: t('Cancelled'),
 }
 
 export function appointmentTone(appointment: Pick<AgendaAppointment, 'status' | 'confirmation'>): AppointmentTone {
@@ -26,7 +28,7 @@ export function appointmentTone(appointment: Pick<AgendaAppointment, 'status' | 
 
 // Who an appointment or an order is for
 export function clientLabel(who: Pick<AgendaAppointment, 'client_name' | 'client_phone_number'>) {
-  return who.client_name ?? who.client_phone_number ?? 'Unknown client'
+  return who.client_name ?? who.client_phone_number ?? t('Unknown client')
 }
 
 // Whether the appointment's start is behind, in the business's zone: when it may be closed as completed or no-show,

@@ -4,6 +4,7 @@ import { DialogView } from '@/shared/components/dialog-view'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 
 import { clientLabel } from '../model/appointment-status'
 import { ORDER_REASON_MAX_LENGTH, type ListedOrder } from '../model/booking'
@@ -21,8 +22,8 @@ interface OrderReasonDialogProps {
 }
 
 const COPY = {
-  REJECTED: { title: 'Reject the order?', submit: 'Reject order', pending: 'Rejecting…' },
-  CANCELLED: { title: 'Cancel the order?', submit: 'Cancel order', pending: 'Cancelling…' },
+  REJECTED: { title: t('Reject the order?'), submit: t('Reject order'), pending: t('Rejecting…') },
+  CANCELLED: { title: t('Cancel the order?'), submit: t('Cancel order'), pending: t('Cancelling…') },
 }
 
 // The business rejects or cancels an order, always saying why: the reason stays in its history. The client isn't
@@ -33,7 +34,7 @@ export function OrderReasonDialog({ order, move, isPending, error, onSubmit, onC
   const copy = COPY[move]
 
   function handleSubmit() {
-    if (!reason.trim()) return setFormError('Say why')
+    if (!reason.trim()) return setFormError(t('Say why'))
     setFormError(undefined)
     onSubmit(reason.trim())
   }
@@ -43,9 +44,9 @@ export function OrderReasonDialog({ order, move, isPending, error, onSubmit, onC
       <DialogContent>
         <DialogView
           title={copy.title}
-          description={`${order.order_number} from ${clientLabel(order)}. They are not messaged: tell them in the chat.`}
+          description={t('{order_number} from {clientLabel}. They are not messaged: tell them in the chat.', { order_number: order.order_number, clientLabel: clientLabel(order) })}
           onCancel={onClose}
-          cancelLabel="Keep it"
+          cancelLabel={t('Keep it')}
           error={formError ?? error}
           submit={{
             label: copy.submit,
@@ -56,7 +57,7 @@ export function OrderReasonDialog({ order, move, isPending, error, onSubmit, onC
           }}
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="order-reason">Why</Label>
+            <Label htmlFor="order-reason">{t('Why')}</Label>
             <Textarea
               id="order-reason"
               value={reason}
