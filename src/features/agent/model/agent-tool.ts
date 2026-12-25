@@ -1,4 +1,5 @@
 import type { BusinessModule } from '@/features/tenants'
+import { t } from '@/shared/i18n'
 
 // Mirrors TenantActionOut (GET /agent/actions, PUT /agent/actions/{name})
 export interface AgentTool {
@@ -14,25 +15,25 @@ export interface AgentTool {
 // How each built-in tool reads on the page, in the order shown: what it looks up, then appointments, orders,
 // clients and the team. A tool missing here (one added later) shows its name, last
 const TOOL_LABELS: Record<string, string> = {
-  search_catalog: 'Look up products, services and prices',
-  get_opening_hours: 'Say when the business is open',
-  get_availability: 'Offer free times',
-  book_appointment: 'Book appointments',
-  reschedule_appointment: 'Move appointments',
-  cancel_appointment: 'Cancel appointments',
-  confirm_attendance: 'Record that the client is coming',
-  list_my_appointments: 'Tell clients their appointments',
-  draft_order: 'Take orders',
-  place_order: 'Place orders the client confirmed',
-  change_order: 'Change orders',
-  cancel_order: 'Cancel orders',
-  list_my_orders: 'Tell clients their orders',
-  save_client_details: 'Save the client’s name',
-  create_lead: 'Open leads for your team',
-  update_lead: 'Keep leads up to date',
-  move_lead: 'Move leads along the pipeline',
-  hand_off_to_human: 'Hand the chat to your team',
-  send_reply_button: 'Put a button under a reply',
+  search_catalog: t('Look up products, services and prices'),
+  get_opening_hours: t('Say when the business is open'),
+  get_availability: t('Offer free times'),
+  book_appointment: t('Book appointments'),
+  reschedule_appointment: t('Move appointments'),
+  cancel_appointment: t('Cancel appointments'),
+  confirm_attendance: t('Record that the client is coming'),
+  list_my_appointments: t('Tell clients their appointments'),
+  draft_order: t('Take orders'),
+  place_order: t('Place orders the client confirmed'),
+  change_order: t('Change orders'),
+  cancel_order: t('Cancel orders'),
+  list_my_orders: t('Tell clients their orders'),
+  save_client_details: t('Save the client’s name'),
+  create_lead: t('Open leads for your team'),
+  update_lead: t('Keep leads up to date'),
+  move_lead: t('Move leads along the pipeline'),
+  hand_off_to_human: t('Hand the chat to your team'),
+  send_reply_button: t('Put a button under a reply'),
 }
 
 export function toolLabel(name: string) {

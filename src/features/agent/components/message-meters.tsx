@@ -6,6 +6,7 @@ import { PaymentMethodCard } from '@/features/whatsapp-connection'
 import { Button } from '@/shared/components/ui/button'
 import { Progress } from '@/shared/components/ui/progress'
 import { Skeleton } from '@/shared/components/ui/skeleton'
+import { t } from '@/shared/i18n'
 import { formatCount } from '@/shared/lib'
 
 import { useChangeAgentSettings } from '../api/agent-mutations'
@@ -34,7 +35,7 @@ export function MessageMeters({ periodNote }: MessageMetersProps) {
   if (isError) {
     return (
       <p role="alert" className="text-body-sm text-destructive">
-        The message counts could not be loaded. Try again.
+        {t('The message counts could not be loaded. Try again.')}
       </p>
     )
   }
@@ -42,7 +43,7 @@ export function MessageMeters({ periodNote }: MessageMetersProps) {
 
   return (
     <section aria-labelledby="meters-title" className="flex flex-col gap-3">
-      <h2 id="meters-title">Messages</h2>
+      <h2 id="meters-title">{t('Messages')}</h2>
       {pausedBy(usage) === 'BUDGET' && <output className="block text-body-sm font-medium">{BUDGET_PAUSE_NOTICE}</output>}
       <div className="grid items-start gap-4 md:grid-cols-2">
         {usage.messages && <PlanMeter meter={usage.messages} periodNote={periodNote} />}
@@ -54,15 +55,15 @@ export function MessageMeters({ periodNote }: MessageMetersProps) {
 
 function PlanMeter({ meter, periodNote }: { meter: MessageMeter; periodNote?: string | null }) {
   return (
-    <MeterCard title="Agent messages this period" meter={meter} note={periodNote}>
+    <MeterCard title={t('Agent messages this period')} meter={meter} note={periodNote}>
       {meter.left === 0 ? (
         <output className="block text-body-sm font-medium">
-          They are used up: your team answers every chat until the next period. Incoming messages are still kept.
+          {t('They are used up: your team answers every chat until the next period. Incoming messages are still kept.')}
         </output>
       ) : (
         isNearLimit(meter) && (
           <output className="block text-body-sm">
-            Almost used up. Past {formatCount(meter.limit)}, the agent stops and your team answers.
+            {t('Almost used up. Past {count}, the agent stops and your team answers.', { count: formatCount(meter.limit) })}
           </output>
         )
       )}
@@ -75,14 +76,13 @@ function FreeTierMeter({ usage, meter }: { usage: AgentUsage; meter: MessageMete
 
   return (
     <MeterCard
-      title="WhatsApp's free messages this month"
+      title={t('WhatsApp\'s free messages this month')}
       meter={meter}
-      note="The agent's and your team's replies count together."
+      note={t('The agent\'s and your team\'s replies count together.')}
     >
       {usage.has_card ? (
         <p className="text-body-sm text-muted-foreground">
-          Your payment method at Meta covers the messages past {formatCount(meter.limit)}: WhatsApp bills them to your
-          business.
+          {t('Your payment method at Meta covers the messages past {count}: WhatsApp bills them to your business.', { count: formatCount(meter.limit) })}
         </p>
       ) : (
         warning && <FreeTierWarning warning={warning} left={meter.left} />
@@ -99,8 +99,7 @@ function FreeTierWarning({ warning, left }: { warning: 'RUNNING_OUT' | 'SPENT'; 
   ) : (
     <output className="flex flex-col items-start gap-2 text-body-sm">
       <p>
-        {formatCount(left)} left. At 1,000 WhatsApp stops delivering your messages unless you add a payment method at Meta.
-        You can also keep what is left for your team.
+        {t('{count} left. At 1,000 WhatsApp stops delivering your messages unless you add a payment method at Meta. You can also keep what is left for your team.', { count: formatCount(left) })}
       </p>
       <TurnAgentOffButton />
     </output>
@@ -121,7 +120,7 @@ function TurnAgentOffButton() {
       disabled={change.isPending}
       onClick={() => change.mutate({ ...settings, mode: 'OFF' }, { onError: (error) => toast.error(error.message) })}
     >
-      Turn the agent off
+      {t('Turn the agent off')}
     </Button>
   )
 }
@@ -131,7 +130,7 @@ function MeterCard({ title, meter, note, children }: { title: string; meter: Mes
     <section className="flex flex-col gap-2 rounded-xl border bg-card p-4">
       <h3 className="text-body-sm text-muted-foreground">{title}</h3>
       <p className="text-h2 tabular-nums">
-        {formatCount(meter.used)} <span className="text-body text-muted-foreground">of {formatCount(meter.limit)}</span>
+        {formatCount(meter.used)} <span className="text-body text-muted-foreground">{t('of {count}', { count: formatCount(meter.limit) })}</span>
       </p>
       <Progress value={meterPercent(meter)} aria-label={title} />
       {note && <p className="text-body-sm text-muted-foreground">{note}</p>}

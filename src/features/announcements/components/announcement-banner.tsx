@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 import { formatDateTime } from '@/shared/lib'
 
@@ -13,7 +14,7 @@ export function AnnouncementBanner() {
   if (!announcements?.length) return null
 
   return (
-    <ul aria-label="Notices from Urpi" className="flex-col">
+    <ul aria-label={t('Notices from Urpi')} className="flex-col">
       {announcements.map(({ id, message, level, ends_at }) => (
         <li
           key={id}
@@ -24,7 +25,7 @@ export function AnnouncementBanner() {
         >
           <output className="block">
             {message}
-            {ends_at && <span className="text-muted-foreground"> · until {formatDateTime(ends_at)}</span>}
+            {ends_at && <span className="text-muted-foreground">{' '}{t('· until {dateTime}', { dateTime: formatDateTime(ends_at) })}</span>}
           </output>
         </li>
       ))}

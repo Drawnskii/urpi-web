@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 // Mirrors app/modules/support/api/schemas.py: Urpi's staff inside a business, seen by them (the banner) and by
 // its owner (Security)
 
@@ -46,23 +48,23 @@ export interface Security {
 
 export const SUPPORT_REASON_MAX_LENGTH = 500
 
-export const MODE_LABELS: Record<SupportMode, string> = { VIEW: 'View only', ACT: 'Can make changes' }
+export const MODE_LABELS: Record<SupportMode, string> = { VIEW: t('View only'), ACT: t('Can make changes') }
 
 export const STATUS_LABELS: Record<SupportStatus, string> = {
-  WAITING: 'Waiting for your approval',
-  ACTIVE: 'Running',
-  ENDED: 'Ended',
-  EXPIRED: 'Time ran out',
+  WAITING: t('Waiting for your approval'),
+  ACTIVE: t('Running'),
+  ENDED: t('Ended'),
+  EXPIRED: t('Time ran out'),
 }
 
 const ACTION_LABELS: Record<Exclude<SupportAction, 'CHANGED'>, string> = {
-  STARTED: 'Asked to enter',
-  APPROVED: 'You let them in',
-  ENTERED: 'Entered',
-  ACT_ON: 'Could make changes',
-  VIEW_ON: 'Back to view only',
-  EXTENDED: 'Took more time',
-  ENDED: 'Ended',
+  STARTED: t('Asked to enter'),
+  APPROVED: t('You let them in'),
+  ENTERED: t('Entered'),
+  ACT_ON: t('Could make changes'),
+  VIEW_ON: t('Back to view only'),
+  EXTENDED: t('Took more time'),
+  ENDED: t('Ended'),
 }
 
 // "change_catalog_item" and "catalog_items", as words

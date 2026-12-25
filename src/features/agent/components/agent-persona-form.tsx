@@ -8,6 +8,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import { useChangeAgentSettings } from '../api/agent-mutations'
@@ -25,19 +26,19 @@ type PersonaValues = Pick<AgentSettings, 'tone' | 'language'> & Record<Text, str
 type FieldErrors = Partial<Record<Text, string>>
 
 const TEXTS: { field: Text; label: string; placeholder: string; hint: string; rows?: number }[] = [
-  { field: 'name', label: 'Name', placeholder: 'Lucía', hint: 'What it calls itself. Empty: the business’s assistant.' },
+  { field: 'name', label: t('Name'), placeholder: 'Lucía', hint: t('What it calls itself. Empty: the business’s assistant.') },
   {
     field: 'greeting',
-    label: 'Greeting',
+    label: t('Greeting'),
     placeholder: '¡Hola! Bienvenido a Dulce Sabor, ¿en qué te ayudo?',
-    hint: 'What its first reply of a conversation says, in the client’s language.',
+    hint: t('What its first reply of a conversation says, in the client’s language.'),
     rows: 3,
   },
   {
     field: 'handoff_rules',
-    label: 'Also hand the chat to your team when',
-    placeholder: 'A client complains about an order, or asks for a price for more than 50 people.',
-    hint: 'It always does when a client asks for a person or it can’t help.',
+    label: t('Also hand the chat to your team when'),
+    placeholder: t('A client complains about an order, or asks for a price for more than 50 people.'),
+    hint: t('It always does when a client asks for a person or it can’t help.'),
     rows: 3,
   },
 ]
@@ -73,7 +74,7 @@ export function AgentPersonaForm() {
       {
         onSuccess: (stored) => {
           setValues(valuesOf(stored))
-          toast.success('Saved: Urpi writes like this from its next reply.')
+          toast.success(t('Saved: Urpi writes like this from its next reply.'))
         },
         onError: (error) => {
           if (isApiError(error) && error.isUnprocessable && error.issues.length > 0) setErrors(fieldErrorsFrom(error))
@@ -88,21 +89,21 @@ export function AgentPersonaForm() {
       <div className="flex flex-wrap gap-4">
         <LabelledSelect
           id={`${id}-tone`}
-          label="Tone"
+          label={t('Tone')}
           value={values.tone}
           options={AGENT_TONE_LABELS}
           onChange={(tone) => setValues({ ...values, tone })}
         />
         <LabelledSelect
           id={`${id}-language`}
-          label="Starts in"
+          label={t('Starts in')}
           value={values.language}
           options={AGENT_LANGUAGE_LABELS}
           onChange={(language) => setValues({ ...values, language })}
         />
       </div>
       <p className="-mt-2 text-body-sm text-muted-foreground">
-        Urpi answers each client in the language they write; it starts in this one.
+        {t('Urpi answers each client in the language they write; it starts in this one.')}
       </p>
       {TEXTS.map(({ field, label, placeholder, hint, rows }) => {
         const error = errors[field]
@@ -127,7 +128,7 @@ export function AgentPersonaForm() {
         )
       })}
       <Button type="submit" className="self-start" disabled={isSaved || change.isPending}>
-        {change.isPending ? 'Saving…' : 'Save'}
+        {change.isPending ? t('Saving…') : t('Save')}
       </Button>
     </form>
   )

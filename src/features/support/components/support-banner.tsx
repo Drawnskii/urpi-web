@@ -7,6 +7,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Textarea } from '@/shared/components/ui/textarea'
 import { leavePage } from '@/shared/api'
+import { t } from '@/shared/i18n'
 
 import { useChangeSupportMode, useExitSupport, useExtendSupport } from '../api/support-mutations'
 import { minutesLeft, MODE_LABELS, SUPPORT_REASON_MAX_LENGTH, type SupportSession } from '../model/support'
@@ -44,12 +45,12 @@ export function SupportBanner({ businessName, session }: SupportBannerProps) {
 
   return (
     <section
-      aria-label="Support session"
+      aria-label={t('Support session')}
       className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b bg-secondary px-4 py-2 text-body-sm text-secondary-foreground"
     >
       <p className="flex-1">
-        <strong>Support session</strong> · {businessName}
-        {session && ` · ${MODE_LABELS[session.mode]} · ${left} min left`}
+        <strong>{t('Support session')}</strong> · {businessName}
+        {session && t(' · {mode} · {left} min left', { mode: MODE_LABELS[session.mode], left: left ?? 0 })}
       </p>
       {session && (
         <div className="flex flex-wrap gap-2">
@@ -57,12 +58,12 @@ export function SupportBanner({ businessName, session }: SupportBannerProps) {
             <ActButton />
           ) : (
             <Button type="button" size="sm" variant="outline" disabled={view.isPending} onClick={() => view.mutate({ mode: 'VIEW' }, report)}>
-              View only
+              {t('View only')}
             </Button>
           )}
           {canExtend && (
             <Button type="button" size="sm" variant="outline" disabled={extend.isPending} onClick={() => extend.mutate(undefined, report)}>
-              30 min more
+              {t('30 min more')}
             </Button>
           )}
           <Button
@@ -72,7 +73,7 @@ export function SupportBanner({ businessName, session }: SupportBannerProps) {
             disabled={exit.isPending}
             onClick={() => exit.mutate(undefined, { ...report, onSuccess: () => leavePage(ENDED_PATH) })}
           >
-            Exit
+            {t('Exit')}
           </Button>
         </div>
       )}
@@ -96,7 +97,7 @@ function ActButton() {
   }
 
   function submit() {
-    if (!reason.trim()) return setProblem('Say why.')
+    if (!reason.trim()) return setProblem(t('Say why.'))
     setProblem(undefined)
     change.mutate({ mode: 'ACT', reason: reason.trim() }, { onSuccess: () => handleOpenChange(false) })
   }
@@ -104,18 +105,18 @@ function ActButton() {
   return (
     <>
       <Button type="button" size="sm" onClick={() => setIsOpen(true)}>
-        Switch to act
+        {t('Switch to act')}
       </Button>
       <Dialog open={isOpen} onOpenChange={handleOpenChange}>
         <DialogContent>
           <DialogView
-            title="Make changes?"
-            description="What you save is saved as Urpi Support, and the owner is told."
+            title={t('Make changes?')}
+            description={t('What you save is saved as Urpi Support, and the owner is told.')}
             onCancel={() => handleOpenChange(false)}
             error={problem ?? change.error?.message}
-            submit={{ label: 'Switch to act', pendingLabel: 'Switching…', isPending: change.isPending, onSubmit: submit }}
+            submit={{ label: t('Switch to act'), pendingLabel: t('Switching…'), isPending: change.isPending, onSubmit: submit }}
           >
-            <FormField id="support-act-reason" label="Reason" hint="The owner reads it">
+            <FormField id="support-act-reason" label={t('Reason')} hint={t('The owner reads it')}>
               <Textarea
                 id="support-act-reason"
                 aria-describedby="support-act-reason-note"

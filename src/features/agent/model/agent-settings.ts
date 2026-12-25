@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 // Mirrors AgentSettingsOut / AgentSettingsIn (GET and PUT /agent/settings): the whole settings, always
 
 export type AgentMode = 'OFF' | 'ALWAYS' | 'OUTSIDE_HOURS'
@@ -18,18 +20,18 @@ export const AGENT_TEXT_LIMITS = { name: 40, greeting: 300, handoff_rules: 500 }
 
 // In the order they're offered
 export const AGENT_MODES: Record<AgentMode, { label: string; hint: string }> = {
-  OFF: { label: 'Off', hint: 'Your team answers every chat.' },
-  ALWAYS: { label: 'Always', hint: 'Urpi answers every chat until someone on your team takes it.' },
+  OFF: { label: t('Off'), hint: t('Your team answers every chat.') },
+  ALWAYS: { label: t('Always'), hint: t('Urpi answers every chat until someone on your team takes it.') },
   OUTSIDE_HOURS: {
-    label: 'Outside opening hours',
-    hint: 'Urpi answers while the business is closed, holidays included; your team, while it’s open.',
+    label: t('Outside opening hours'),
+    hint: t('Urpi answers while the business is closed, holidays included; your team, while it’s open.'),
   },
 }
 
-export const AGENT_TONE_LABELS: Record<AgentTone, string> = { FRIENDLY: 'Friendly (tú)', FORMAL: 'Formal (usted)' }
+export const AGENT_TONE_LABELS: Record<AgentTone, string> = { FRIENDLY: t('Friendly (tú)'), FORMAL: t('Formal (usted)') }
 
 export const AGENT_LANGUAGE_LABELS: Record<AgentLanguage, string> = {
-  SPANISH: 'Spanish',
-  ENGLISH: 'English',
-  PORTUGUESE: 'Portuguese',
+  SPANISH: t('Spanish'),
+  ENGLISH: t('English'),
+  PORTUGUESE: t('Portuguese'),
 }

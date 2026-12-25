@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 // What Urpi's staff tell every business (GET /announcements): planned maintenance above all
 
 export type AnnouncementLevel = 'INFO' | 'WARNING'
@@ -11,4 +13,4 @@ export interface LiveAnnouncement {
   ends_at: string | null // null: until staff take it down
 }
 
-export const ANNOUNCEMENT_LEVELS: Record<AnnouncementLevel, string> = { INFO: 'Information', WARNING: 'Warning' }
+export const ANNOUNCEMENT_LEVELS: Record<AnnouncementLevel, string> = { INFO: t('Information'), WARNING: t('Warning') }

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 
 import { canOpen, useCurrentTenant } from '@/features/tenants'
+import { t } from '@/shared/i18n'
 
 import { agentQueries } from '../api/agent-queries'
 
@@ -14,10 +15,10 @@ export function AgentOffNotice() {
 
   return (
     <p className="border-b bg-muted px-3 py-2 text-body-sm">
-      Urpi is off for every chat: your team answers them all.{' '}
+      {t('Urpi is off for every chat: your team answers them all.')}{' '}
       {canOpen(tenant, '/agent') && (
         <Link to="/agent" className="font-medium underline underline-offset-4">
-          Turn it on
+          {t('Turn it on')}
         </Link>
       )}
     </p>

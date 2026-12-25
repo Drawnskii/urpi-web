@@ -4,14 +4,15 @@ import { toast } from 'sonner'
 import { useCurrentTenant } from '@/features/tenants'
 import { SettingRow } from '@/shared/components/setting-row'
 import { Switch } from '@/shared/components/ui/switch'
+import { t } from '@/shared/i18n'
 
 import { useSwitchAgentTool } from '../api/agent-mutations'
 import { agentQueries } from '../api/agent-queries'
 import { offeredTools, toolLabel, type AgentTool } from '../model/agent-tool'
 
 function hintOf(tool: AgentTool) {
-  if (tool.is_always_on) return 'Always on.'
-  if (tool.requires_confirmation) return 'Only once the client confirms it.'
+  if (tool.is_always_on) return t('Always on.')
+  if (tool.requires_confirmation) return t('Only once the client confirms it.')
 }
 
 // What Urpi may do, each on or off; those of a module that's off aren't shown. Saved at once

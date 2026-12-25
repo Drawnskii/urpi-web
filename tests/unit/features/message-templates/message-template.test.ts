@@ -156,9 +156,9 @@ describe('starterTemplates', () => {
     starterTemplates(modules).map((starter) => starter.draft.name)
 
   it('offers a module’s starters only while it is on, and the rest to every business', () => {
-    expect(names('APPOINTMENTS')).toEqual(['recordatorio_cita', 'seguimiento_cotizacion'])
-    expect(names('ORDERS', 'CLASSES')).toEqual(['pedido_listo', 'recordatorio_clase', 'seguimiento_cotizacion'])
-    expect(names()).toEqual(['seguimiento_cotizacion'])
+    expect(names('APPOINTMENTS')).toEqual(['appointment_reminder', 'quote_follow_up'])
+    expect(names('ORDERS', 'CLASSES')).toEqual(['order_ready', 'class_reminder', 'quote_follow_up'])
+    expect(names()).toEqual(['quote_follow_up'])
   })
 })
 

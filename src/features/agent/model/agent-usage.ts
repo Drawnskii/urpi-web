@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 // Mirrors AgentUsageOut (GET /agent/usage): where the business stands on the messages that bear on its agent
 
 // Messages counted against a limit since a moment
@@ -22,7 +24,7 @@ export function pausedBy({ paused, messages }: AgentUsage): 'PLAN' | 'BUDGET' | 
 }
 
 export const BUDGET_PAUSE_NOTICE =
-  'Urpi reached this month’s AI usage limit and stopped answering: your team answers every chat until next month.'
+  t('Urpi reached this month’s AI usage limit and stopped answering: your team answers every chat until next month.')
 
 // Copied from the backend (agent domain: NEAR_LIMIT_SHARE, FREE_TIER_WARNING_LEFT)
 const NEAR_LIMIT_SHARE = 0.8

@@ -8,6 +8,7 @@ import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t, tx } from '@/shared/i18n'
 
 import { useCreateMessageTemplate } from '../api/message-template-mutations'
 import {
@@ -26,15 +27,15 @@ import {
 import { VariableFields } from './variable-fields'
 
 const CATEGORIES: { value: MessageTemplateCategory; label: string }[] = [
-  { value: 'UTILITY', label: 'Utility: about a booking or order' },
-  { value: 'MARKETING', label: 'Marketing: promotions' },
+  { value: 'UTILITY', label: t('Utility: about a booking or order') },
+  { value: 'MARKETING', label: t('Marketing: promotions') },
 ]
 
 const LANGUAGES = [
-  { value: 'es', label: 'Spanish' },
-  { value: 'es_MX', label: 'Spanish (Mexico)' },
-  { value: 'en_US', label: 'English (US)' },
-  { value: 'pt_BR', label: 'Portuguese (Brazil)' },
+  { value: 'es', label: t('Spanish') },
+  { value: 'es_MX', label: t('Spanish (Mexico)') },
+  { value: 'en_US', label: t('English (US)') },
+  { value: 'pt_BR', label: t('Portuguese (Brazil)') },
 ]
 
 const emptyForm: CreateMessageTemplateInput = { name: '', language: 'es', category: 'UTILITY', body: '', examples: {} }
@@ -73,10 +74,10 @@ export function TemplateForm() {
       onSuccess: () => setValues(emptyForm),
       onError: (error) => {
         if (isApiError(error) && error.code === NO_NUMBER_ERROR) setHasNoNumber(true)
-        else if (isApiError(error) && error.isConflict) setErrors({ name: 'You already have a template with that name and language' })
+        else if (isApiError(error) && error.isConflict) setErrors({ name: t('You already have a template with that name and language') })
         else if (isApiError(error) && error.isUnprocessable && error.issues.length > 0) setErrors(fieldErrorsFrom(error))
         // 502: Meta refused or failed; its reason is the message. 422 InvalidMessageTemplateError too
-        else if (isApiError(error) && error.isBadGateway) setFormError(`Meta refused it: ${error.message}`)
+        else if (isApiError(error) && error.isBadGateway) setFormError(t('Meta refused it: {message}', { message: error.message }))
         else setFormError(error.message)
       },
     })
@@ -93,7 +94,7 @@ export function TemplateForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-body-sm text-muted-foreground">Start from:</span>
+        <span className="text-body-sm text-muted-foreground">{t('Start from:')}</span>
         {starterTemplates(modules).map(({ label, draft }) => (
           <Button key={draft.name} type="button" variant="outline" size="sm" onClick={() => startFrom(draft)}>
             {label}
@@ -102,25 +103,25 @@ export function TemplateForm() {
       </div>
 
       <div className="flex flex-col gap-1">
-        <Label htmlFor="template-name">Name</Label>
+        <Label htmlFor="template-name">{t('Name')}</Label>
         <Input
           id="template-name"
           value={values.name}
           onChange={(event) => setValues((current) => ({ ...current, name: toTemplateName(event.target.value) }))}
-          placeholder="booking_confirmation"
+          placeholder={t('booking_confirmation')}
           aria-invalid={Boolean(errors.name)}
           aria-describedby={errors.name ? 'template-name-error' : 'template-name-hint'}
         />
         {errors.name ? (
           <p id="template-name-error" role="alert" className="text-body-sm text-destructive">{errors.name}</p>
         ) : (
-          <p id="template-name-hint" className="text-body-sm text-muted-foreground">Lowercase letters, digits and _. Spaces become _.</p>
+          <p id="template-name-hint" className="text-body-sm text-muted-foreground">{t('Lowercase letters, digits and _. Spaces become _.')}</p>
         )}
       </div>
 
       <div className="flex flex-wrap gap-4">
         <div className="flex min-w-48 flex-1 flex-col gap-1">
-          <Label htmlFor="template-category">Category</Label>
+          <Label htmlFor="template-category">{t('Category')}</Label>
           <Select
             value={values.category}
             onValueChange={(category) =>
@@ -140,7 +141,7 @@ export function TemplateForm() {
           </Select>
         </div>
         <div className="flex min-w-48 flex-1 flex-col gap-1">
-          <Label htmlFor="template-language">Language</Label>
+          <Label htmlFor="template-language">{t('Language')}</Label>
           <Select
             value={values.language}
             onValueChange={(language) => setValues((current) => ({ ...current, language }))}
@@ -160,12 +161,12 @@ export function TemplateForm() {
       </div>
 
       <div className="flex flex-col gap-1">
-        <Label htmlFor="template-body">Message</Label>
+        <Label htmlFor="template-body">{t('Message')}</Label>
         <Textarea
           id="template-body"
           value={values.body}
           onChange={handleBodyChange}
-          placeholder="Hola {{client_name}}, tu reserva quedó confirmada."
+          placeholder={t('Hi {{client_name}}, your booking is confirmed.')}
           maxLength={TEMPLATE_BODY_MAX_LENGTH}
           aria-invalid={Boolean(errors.body)}
           aria-describedby={errors.body ? 'template-body-error' : 'template-body-hint'}
@@ -174,14 +175,14 @@ export function TemplateForm() {
           <p id="template-body-error" role="alert" className="text-body-sm text-destructive">{errors.body}</p>
         ) : (
           <p id="template-body-hint" className="text-body-sm text-muted-foreground">
-            Write variables as {'{{client_name}}'}: lowercase and _. Not at the very start or end.
+            {tx('Write variables as {example}: lowercase and _. Not at the very start or end.', { example: '{{client_name}}' })}
           </p>
         )}
       </div>
 
       {variables.length > 0 && (
         <fieldset className="flex flex-col gap-2">
-          <legend>Examples for Meta's review</legend>
+          <legend>{t('Examples for Meta\'s review')}</legend>
           <VariableFields
             idPrefix="template-example"
             variables={variables}
@@ -195,20 +196,20 @@ export function TemplateForm() {
 
       {values.body.trim() && (
         <div className="flex flex-col gap-1">
-          <span className="text-label font-mono">Preview</span>
+          <span className="text-label font-mono">{t('Preview')}</span>
           <p className="whitespace-pre-wrap">{previewTemplate(values.body.trim(), values.examples)}</p>
         </div>
       )}
 
       {hasNoNumber && (
         <p role="alert" className="text-body-sm text-destructive">
-          Connect a WhatsApp number first: templates belong to it. <Link to="/whatsapp">Connect a number</Link>
+          {t('Connect a WhatsApp number first: templates belong to it.')} <Link to="/whatsapp">{t('Connect a number')}</Link>
         </p>
       )}
       {formError && <p role="alert" className="text-body-sm text-destructive">{formError}</p>}
 
       <Button type="submit" disabled={createTemplate.isPending} className="self-start">
-        {createTemplate.isPending ? 'Sending to Meta…' : "Send to Meta's review"}
+        {createTemplate.isPending ? t('Sending to Meta…') : t('Send to Meta\'s review')}
       </Button>
     </form>
   )

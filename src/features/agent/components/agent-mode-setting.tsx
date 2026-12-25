@@ -4,12 +4,13 @@ import { toast } from 'sonner'
 import { SettingRow } from '@/shared/components/setting-row'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { useWriteLock } from '@/shared/hooks'
+import { t } from '@/shared/i18n'
 
 import { useChangeAgentSettings } from '../api/agent-mutations'
 import { agentQueries } from '../api/agent-queries'
 import { AGENT_MODES, type AgentMode } from '../model/agent-settings'
 
-const LABEL = 'Urpi answers'
+const LABEL = t('Urpi answers')
 
 // When the agent answers the business's chats; saved at once, with the rest of the settings as the server has them
 export function AgentModeSetting() {
