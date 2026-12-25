@@ -10,7 +10,8 @@ export function TemplatesPage() {
           {t('Templates are the only way to write to a client first, or after 24 hours. Meta reviews each one.')}
         </p>
       </header>
-      <div className="grid gap-10 md:grid-cols-2">
+      {/* grid-cols-1 on a phone: the column is the screen's width, not the longest option's */}
+      <div className="grid grid-cols-1 gap-10 md:grid-cols-2">
         <section className="flex flex-col gap-3">
           <h2>{t('New template')}</h2>
           <TemplateForm />

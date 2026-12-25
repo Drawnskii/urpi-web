@@ -53,7 +53,7 @@ export default {
   'Filter the deals': 'Filtrar los negocios',
   'Search deals by title, client or number': 'Buscar negocios por título, cliente o número',
   'Search deals or clients': 'Buscar negocios o clientes',
-  'Any owner': 'Cualquier responsable',
+  'Any owner': 'Todo el equipo',
   'Client tag': 'Etiqueta del cliente',
   'Value and date': 'Valor y fecha',
   'Minimum value': 'Valor mínimo',
