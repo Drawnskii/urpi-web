@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { memberFullName, tenantQueries, UNNAMED_MEMBER, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Switch } from '@/shared/components/ui/switch'
+import { t } from '@/shared/i18n'
 
 import { useChangeTeamAlert } from '../api/notification-mutations'
 import { notificationQueries } from '../api/notification-queries'
@@ -20,23 +21,23 @@ export function TeamAlerts() {
   if (!team) {
     return error ? (
       <div className="flex flex-col items-start gap-2">
-        <p role="alert">Couldn’t load your team’s alerts.</p>
+        <p role="alert">{t('Couldn’t load your team’s alerts.')}</p>
         <Button type="button" variant="outline" onClick={() => void refetch()}>
-          Try again
+          {t('Try again')}
         </Button>
       </div>
     ) : (
-      <p className="text-muted-foreground">Loading…</p>
+      <p className="text-muted-foreground">{t('Loading…')}</p>
     )
   }
-  if (team.length === 0) return <p className="text-muted-foreground">Nobody has confirmed a WhatsApp number yet.</p>
+  if (team.length === 0) return <p className="text-muted-foreground">{t('Nobody has confirmed a WhatsApp number yet.')}</p>
 
   const names = new Map(members.map((member) => [member.member_id, memberFullName(member)]))
 
   return (
     <ul className="flex flex-col gap-4">
       {team.map(({ member_id: memberId, alerts }) => {
-        const name = (memberId === myMemberId ? 'You' : names.get(memberId)) || UNNAMED_MEMBER
+        const name = (memberId === myMemberId ? t('You') : names.get(memberId)) || UNNAMED_MEMBER
         return (
           <li key={memberId} className="flex flex-col gap-1">
             <h3 className="font-medium">{name}</h3>
@@ -51,10 +52,10 @@ export function TeamAlerts() {
                     <span>
                       {label}
                       {!alert.chosen && (
-                        <span className="block text-body-sm text-muted-foreground">Off by their own choice</span>
+                        <span className="block text-body-sm text-muted-foreground">{t('Off by their own choice')}</span>
                       )}
                     </span>
-                    <AllowSwitch memberId={memberId} alert={alert} label={`Allow ${label} for ${name}`} />
+                    <AllowSwitch memberId={memberId} alert={alert} label={t('Allow {label} for {name}', { label, name })} />
                   </li>
                 )
               })}

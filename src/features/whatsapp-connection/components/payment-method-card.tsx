@@ -5,6 +5,7 @@ import { useId } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
 import { useConnectionLock, WriteLockContext } from '@/shared/hooks'
+import { t, tx } from '@/shared/i18n'
 import { formatDateTime } from '@/shared/lib'
 
 import { useCheckPaymentMethod } from '../api/whatsapp-connection-mutations'
@@ -29,7 +30,7 @@ export function PaymentMethodCard() {
     return (
       <output className="flex w-full items-center gap-2 rounded-xl border bg-card p-4 text-body-sm">
         <CircleCheckIcon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-        Payment method confirmed.{connection.templates_enabled && ' You can send templates now.'}
+        {t('Payment method confirmed.')}{connection.templates_enabled && t(' You can send templates now.')}
       </output>
     )
   }
@@ -39,13 +40,10 @@ export function PaymentMethodCard() {
   return (
     <section aria-labelledby={titleId} className="flex w-full flex-col items-start gap-2 rounded-xl border bg-card p-4">
       <h2 id={titleId} className="text-body font-medium">
-        Add a payment method at Meta
+        {t('Add a payment method at Meta')}
       </h2>
       <p className="text-body-sm text-muted-foreground">
-        WhatsApp bills your business directly for templates, and for other messages after the free 1,000 a month. The
-        price depends on the message's category and the recipient's country. Without a payment method, templates and
-        alerts to your team can't be sent. In WhatsApp Manager's Overview, press “Add payment method”, then check again
-        here.
+        {t('WhatsApp bills your business directly for templates, and for other messages after the free 1,000 a month. The price depends on the message\'s category and the recipient\'s country. Without a payment method, templates and alerts to your team can\'t be sent. In WhatsApp Manager\'s Overview, press “Add payment method”, then check again here.')}
       </p>
       <div className="flex flex-wrap gap-2">
         <PaymentMethodActions check={check} />
@@ -56,7 +54,7 @@ export function PaymentMethodCard() {
       ) : (
         checkedAt && (
           <small className="text-muted-foreground">
-            None found when last checked, <time dateTime={checkedAt}>{formatDateTime(checkedAt)}</time>
+            {tx('None found when last checked, {time}', { time: <time dateTime={checkedAt}>{formatDateTime(checkedAt)}</time> })}
           </small>
         )
       )}
@@ -75,7 +73,7 @@ export function CardNeededBanner({ canConnect }: { canConnect: boolean }) {
   return (
     <div role="alert" className="flex flex-wrap items-center gap-2 border-b bg-destructive/10 px-4 py-2">
       <p className="text-body-sm text-destructive">
-        Your plan needs a payment method at Meta. Until there is one, you can read, but nothing is saved or sent.
+        {t('Your plan needs a payment method at Meta. Until there is one, you can read, but nothing is saved or sent.')}
       </p>
       {isConnected ? (
         <>
@@ -87,7 +85,7 @@ export function CardNeededBanner({ canConnect }: { canConnect: boolean }) {
         connection &&
         canConnect && (
           <Button asChild size="sm" variant="outline">
-            <Link to="/whatsapp">Connect your number</Link>
+            <Link to="/whatsapp">{t('Connect your number')}</Link>
           </Button>
         )
       )}
@@ -103,13 +101,13 @@ function PaymentMethodActions({ check, size }: { check: ReturnType<typeof useChe
     <>
       <Button asChild size={size}>
         <a href={WHATSAPP_MANAGER_URL} target="_blank" rel="noreferrer">
-          Open WhatsApp Manager
+          {t('Open WhatsApp Manager')}
         </a>
       </Button>
       <WriteLockContext value={lock}>
         <Button writes type="button" size={size} variant="outline" onClick={() => check.mutate()} disabled={check.isPending}>
           {check.isPending && <LoaderCircleIcon data-icon="inline-start" aria-hidden="true" className="animate-spin" />}
-          {check.isPending ? 'Checking…' : 'Check again'}
+          {check.isPending ? t('Checking…') : t('Check again')}
         </Button>
       </WriteLockContext>
     </>
@@ -119,7 +117,7 @@ function PaymentMethodActions({ check, size }: { check: ReturnType<typeof useChe
 function NoneYet() {
   return (
     <output className="text-body-sm">
-      Meta shows no payment method yet. If you just added it, check again in a few minutes.
+      {t('Meta shows no payment method yet. If you just added it, check again in a few minutes.')}
     </output>
   )
 }
@@ -127,7 +125,7 @@ function NoneYet() {
 function CheckFailed({ error }: { error: Error }) {
   return (
     <p role="alert" className="text-body-sm text-destructive">
-      Couldn't check: {error.message}
+      {t('Couldn\'t check: {message}', { message: error.message })}
     </p>
   )
 }

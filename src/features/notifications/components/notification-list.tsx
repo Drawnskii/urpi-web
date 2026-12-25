@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 
+import { t } from '@/shared/i18n'
 import { formatDateTime, formatListTime } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
 
@@ -13,7 +14,7 @@ interface NotificationListProps {
 // The newest first, each a link to what it's about
 export function NotificationList({ items, onOpen }: NotificationListProps) {
   if (items.length === 0) {
-    return <p className="p-4 text-center text-muted-foreground">Nothing yet.</p>
+    return <p className="p-4 text-center text-muted-foreground">{t('Nothing yet.')}</p>
   }
 
   return (
@@ -33,7 +34,7 @@ export function NotificationList({ items, onOpen }: NotificationListProps) {
               />
               <span className="min-w-0 flex-1">
                 <span className={cn('block', isUnread && 'font-medium')}>
-                  {isUnread && <span className="sr-only">Unread: </span>}
+                  {isUnread && <span className="sr-only">{t('Unread:')}{' '}</span>}
                   {notificationLabel(item.type)}
                 </span>
                 {item.chat_name && <span className="block truncate text-muted-foreground">{item.chat_name}</span>}

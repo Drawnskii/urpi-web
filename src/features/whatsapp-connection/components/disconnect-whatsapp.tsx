@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 import { useDisconnectWhatsAppAccount } from '../api/whatsapp-connection-mutations'
 import type { WhatsAppConnection } from '../model/whatsapp-connection'
@@ -18,7 +19,7 @@ export function DisconnectWhatsApp({ connection, onDisconnected }: DisconnectWha
   if (!isConfirming) {
     return (
       <Button type="button" variant="outline" onClick={() => setIsConfirming(true)}>
-        Disconnect
+        {t('Disconnect')}
       </Button>
     )
   }
@@ -26,11 +27,10 @@ export function DisconnectWhatsApp({ connection, onDisconnected }: DisconnectWha
   return (
     <div className="flex flex-col items-start gap-2">
       <p>
-        Disconnect {connection.phone_number}? Urpi stops receiving and sending its messages and forgets its access.
-        Your chats stay.
+        {t('Disconnect {phone_number}? Urpi stops receiving and sending its messages and forgets its access. Your chats stay.', { phone_number: connection.phone_number })}
       </p>
       <p className="text-body-sm text-muted-foreground">
-        To connect the number again, first turn off its two-step verification in WhatsApp Manager.
+        {t('To connect the number again, first turn off its two-step verification in WhatsApp Manager.')}
       </p>
       <div className="flex gap-2">
         <Button
@@ -39,10 +39,10 @@ export function DisconnectWhatsApp({ connection, onDisconnected }: DisconnectWha
           disabled={disconnect.isPending}
           onClick={() => disconnect.mutate(undefined, { onSuccess: onDisconnected })}
         >
-          {disconnect.isPending ? 'Disconnecting…' : 'Yes, disconnect'}
+          {disconnect.isPending ? t('Disconnecting…') : t('Yes, disconnect')}
         </Button>
         <Button type="button" variant="ghost" disabled={disconnect.isPending} onClick={() => setIsConfirming(false)}>
-          Cancel
+          {t('Cancel')}
         </Button>
       </div>
       {disconnect.error && <p role="alert" className="text-body-sm text-destructive">{disconnect.error.message}</p>}

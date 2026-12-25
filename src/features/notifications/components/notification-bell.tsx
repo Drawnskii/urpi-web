@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 
 import { Button } from '@/shared/components/ui/button'
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/shared/components/ui/popover'
+import { t } from '@/shared/i18n'
 
 import { useMarkNotificationsRead } from '../api/notification-mutations'
 import { notificationQueries } from '../api/notification-queries'
@@ -53,7 +54,7 @@ export function NotificationBell({ userId }: NotificationBellProps) {
           variant="ghost"
           size="icon"
           className="relative"
-          aria-label={unread > 0 ? `Notifications, ${unread} unread` : 'Notifications'}
+          aria-label={unread > 0 ? t('Notifications, {unread} unread', { unread }) : t('Notifications')}
         >
           <BellIcon aria-hidden="true" />
           {unread > 0 && (
@@ -68,7 +69,7 @@ export function NotificationBell({ userId }: NotificationBellProps) {
       </PopoverTrigger>
       <PopoverContent align="end" collisionPadding={8} className="w-80 max-w-[calc(100vw-1rem)] gap-0 p-0">
         <div className="flex items-center justify-between gap-2 border-b py-1.5 pr-1.5 pl-3">
-          <PopoverTitle>Notifications</PopoverTitle>
+          <PopoverTitle>{t('Notifications')}</PopoverTitle>
           <Button
             type="button"
             variant="ghost"
@@ -76,7 +77,7 @@ export function NotificationBell({ userId }: NotificationBellProps) {
             disabled={unread === 0 || markRead.isPending}
             onClick={() => markAsRead(null)}
           >
-            Mark all read
+            {t('Mark all read')}
           </Button>
         </div>
         {feed.data ? (
@@ -85,13 +86,13 @@ export function NotificationBell({ userId }: NotificationBellProps) {
           <div className="flex flex-col items-center gap-2 p-4 text-muted-foreground">
             {feed.isError ? (
               <>
-                <p role="alert">Couldn’t load your notifications.</p>
+                <p role="alert">{t('Couldn’t load your notifications.')}</p>
                 <Button type="button" variant="outline" size="sm" onClick={() => void feed.refetch()}>
-                  Try again
+                  {t('Try again')}
                 </Button>
               </>
             ) : (
-              <p>Loading…</p>
+              <p>{t('Loading…')}</p>
             )}
           </div>
         )}
@@ -100,7 +101,7 @@ export function NotificationBell({ userId }: NotificationBellProps) {
           onClick={() => setIsOpen(false)}
           className="border-t px-3 py-2 text-center text-muted-foreground outline-hidden hover:bg-muted focus-visible:bg-muted pointer-coarse:py-3"
         >
-          Notification settings
+          {t('Notification settings')}
         </Link>
       </PopoverContent>
     </Popover>

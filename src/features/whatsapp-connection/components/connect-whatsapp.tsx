@@ -4,6 +4,7 @@ import { isSupport, useCurrentTenant } from '@/features/tenants'
 import { isApiError } from '@/shared/api'
 import { Button } from '@/shared/components/ui/button'
 import { useConnectionLock, WriteLockContext } from '@/shared/hooks'
+import { t } from '@/shared/i18n'
 
 import { useFinishWhatsAppConnection } from '../api/whatsapp-connection-mutations'
 import { whatsAppConnectionQueries } from '../api/whatsapp-connection-queries'
@@ -13,11 +14,11 @@ import { DisconnectWhatsApp } from './disconnect-whatsapp'
 
 function interruptionText(interruption: Exclude<SignupInterruption, { kind: 'failed' }>) {
   if (interruption.kind === 'incomplete') {
-    return 'Signup finished without a phone number. Start again and pick or add one.'
+    return t('Signup finished without a phone number. Start again and pick or add one.')
   }
   return interruption.step
-    ? `Signup was closed at "${interruption.step}". Start again whenever you're ready.`
-    : "Signup was closed. Start again whenever you're ready."
+    ? t('Signup was closed at "{step}". Start again whenever you\'re ready.', { step: interruption.step })
+    : t('Signup was closed. Start again whenever you\'re ready.')
 }
 
 export function ConnectWhatsApp() {
@@ -49,21 +50,20 @@ export function ConnectWhatsApp() {
   if (!signup.isConfigured) {
     return (
       <p role="alert" className="text-body-sm text-destructive">
-        Embedded Signup isn't configured. Set VITE_WHATSAPP_APP_ID and VITE_WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID in
-        .env (the backend's Meta app and its Embedded Signup configuration).
+        {t('Embedded Signup isn\'t configured. Set VITE_WHATSAPP_APP_ID and VITE_WHATSAPP_EMBEDDED_SIGNUP_CONFIG_ID in .env (the backend\'s Meta app and its Embedded Signup configuration).')}
       </p>
     )
   }
 
   const label = current.isPending
-    ? 'Checking…'
+    ? t('Checking…')
     : isConnected
-      ? 'WhatsApp connected'
+      ? t('WhatsApp connected')
       : signup.isInPopup
-        ? 'Waiting for Meta…'
+        ? t('Waiting for Meta…')
         : attempt.isPending
-          ? 'Connecting…'
-          : 'Connect WhatsApp'
+          ? t('Connecting…')
+          : t('Connect WhatsApp')
 
   // Meta failed a step after the number was saved: a retry finishes it, no new popup
   const canRetry = (isConnecting && !isSigningUp) || (isApiError(error) && error.isBadGateway)
@@ -81,25 +81,26 @@ export function ConnectWhatsApp() {
         </Button>
 
         {isConnected ? (
-          <p>Connected: {connection.phone_number}</p>
+          <p>{t('Connected: {phone_number}', { phone_number: connection.phone_number })}</p>
         ) : (
           <>
-            {!signup.isReady && !signup.sdkError && <p className="text-body-sm text-muted-foreground">Loading Meta's signup…</p>}
+            {!signup.isReady && !signup.sdkError && <p className="text-body-sm text-muted-foreground">{t('Loading Meta\'s signup…')}</p>}
             {signup.sdkError && <p role="alert" className="text-body-sm text-destructive">{signup.sdkError}</p>}
             {signup.interruption?.kind === 'failed' ? (
               <div role="alert" className="flex flex-col gap-1">
                 <p className="text-body-sm text-destructive">
-                  Meta stopped the signup{signup.interruption.error.message ? `: ${signup.interruption.error.message}` : '.'}
+                  {signup.interruption.error.message
+                    ? t('Meta stopped the signup: {message}', { message: signup.interruption.error.message })
+                    : t('Meta stopped the signup.')}
                 </p>
                 {(signup.interruption.error.code || signup.interruption.error.sessionId) && (
                   <small className="text-muted-foreground">
-                    {[
-                      signup.interruption.error.code && `Error code ${signup.interruption.error.code}`,
-                      signup.interruption.error.sessionId && `Session ${signup.interruption.error.sessionId}`,
+                    {t('{details} (Meta\'s support asks for these)', { details: [
+                      signup.interruption.error.code && t('Error code {code}', { code: signup.interruption.error.code }),
+                      signup.interruption.error.sessionId && t('Session {sessionId}', { sessionId: signup.interruption.error.sessionId }),
                     ]
                       .filter(Boolean)
-                      .join(' · ')}{' '}
-                    (Meta's support asks for these)
+                      .join(' · ') })}
                   </small>
                 )}
               </div>
@@ -109,7 +110,7 @@ export function ConnectWhatsApp() {
               )
             )}
             {isConnecting && !isSigningUp && (
-              <p>Your number {connection.phone_number} is saved, but Meta hasn't finished setting it up.</p>
+              <p>{t('Your number {phone_number} is saved, but Meta hasn\'t finished setting it up.', { phone_number: connection.phone_number })}</p>
             )}
             {error && <p role="alert" className="text-body-sm text-destructive">{connectErrorText(error)}</p>}
           </>
@@ -117,7 +118,7 @@ export function ConnectWhatsApp() {
 
         {canRetry && !isConnected && (
           <Button writes type="button" variant="outline" onClick={() => finish.mutate()} disabled={isBusy}>
-            Retry
+            {t('Retry')}
           </Button>
         )}
 

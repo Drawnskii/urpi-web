@@ -1,5 +1,7 @@
 // What Urpi tells a member about, and their choices about it
 
+import { t } from '@/shared/i18n'
+
 import type { AlertCost, ChannelBlock } from './whatsapp-alerts'
 
 // Mirrors NoticeType (app/core/domain/notices.py). TEST is asked for, never chosen
@@ -84,70 +86,70 @@ export interface NotificationFeed {
 }
 
 export const CHANNEL_LABELS: Record<NotificationChannel, string> = {
-  IN_APP: 'In the app',
-  WEB_PUSH: 'Push',
+  IN_APP: t('In the app'),
+  WEB_PUSH: t('Push'),
   WHATSAPP: 'WhatsApp',
-  EMAIL: 'Email',
+  EMAIL: t('Email'),
 }
 
 export const EVENT_INFO: Record<ChoosableNoticeType, { label: string; hint: string }> = {
   CHAT_NEEDS_PERSON: {
-    label: 'A chat needs a person',
-    hint: 'Urpi handed a chat to your team, or couldn’t answer it.',
+    label: t('A chat needs a person'),
+    hint: t('Urpi handed a chat to your team, or couldn’t answer it.'),
   },
-  ORDER_PLACED: { label: 'New order', hint: 'A client placed an order.' },
-  APPOINTMENT_BOOKED: { label: 'New appointment', hint: 'A client booked an appointment.' },
-  APPOINTMENT_CANCELLED: { label: 'Appointment cancelled', hint: 'By the client or a teammate.' },
-  ENROLLMENT_CREATED: { label: 'New enrollment', hint: 'A client enrolled in a plan and waits for its confirmation.' },
-  WAITLIST_OFFER_MADE: { label: 'A seat freed for a client in line', hint: 'A seat is held for the first in line.' },
-  RECEIPT_RECEIVED: { label: 'A client sent a payment receipt', hint: 'A receipt waits for you to confirm or reject it.' },
+  ORDER_PLACED: { label: t('New order'), hint: t('A client placed an order.') },
+  APPOINTMENT_BOOKED: { label: t('New appointment'), hint: t('A client booked an appointment.') },
+  APPOINTMENT_CANCELLED: { label: t('Appointment cancelled'), hint: t('By the client or a teammate.') },
+  ENROLLMENT_CREATED: { label: t('New enrollment'), hint: t('A client enrolled in a plan and waits for its confirmation.') },
+  WAITLIST_OFFER_MADE: { label: t('A seat freed for a client in line'), hint: t('A seat is held for the first in line.') },
+  RECEIPT_RECEIVED: { label: t('A client sent a payment receipt'), hint: t('A receipt waits for you to confirm or reject it.') },
   TEMPLATE_REVIEWED: {
-    label: 'Template approved or rejected',
-    hint: 'WhatsApp finished reviewing a message template.',
+    label: t('Template approved or rejected'),
+    hint: t('WhatsApp finished reviewing a message template.'),
   },
   WHATSAPP_DISCONNECTED: {
-    label: 'WhatsApp number disconnected',
-    hint: 'Meta ended Urpi’s access to your number.',
+    label: t('WhatsApp number disconnected'),
+    hint: t('Meta ended Urpi’s access to your number.'),
   },
   LEAD_LOST_BY_AGENT: {
-    label: 'Lead lost by the assistant',
-    hint: 'The assistant moved a lead to Lost because the client no longer wants it.',
+    label: t('Lead lost by the assistant'),
+    hint: t('The assistant moved a lead to Lost because the client no longer wants it.'),
   },
   PAYMENT_METHOD_MISSING: {
-    label: 'Payment method missing',
-    hint: 'Meta has no payment method for your number, so templates stop. On a plan that needs one, everything stops.',
+    label: t('Payment method missing'),
+    hint: t('Meta has no payment method for your number, so templates stop. On a plan that needs one, everything stops.'),
   },
   SUPPORT_APPROVAL_NEEDED: {
-    label: 'Urpi support asks to enter',
-    hint: 'A support visit waits for your approval, on the Business page.',
+    label: t('Urpi support asks to enter'),
+    hint: t('A support visit waits for your approval, on the Business page.'),
   },
   SUPPORT_ACT_STARTED: {
-    label: 'Urpi support can make changes',
-    hint: 'A support visit switched from looking to changing things.',
+    label: t('Urpi support can make changes'),
+    hint: t('A support visit switched from looking to changing things.'),
   },
   USAGE_NEAR_LIMIT: {
-    label: 'The agent is near its monthly limit',
-    hint: 'It used 80% of the plan’s agent messages for the period.',
+    label: t('The agent is near its monthly limit'),
+    hint: t('It used 80% of the plan’s agent messages for the period.'),
   },
   USAGE_LIMIT_REACHED: {
-    label: 'The agent paused: monthly limit reached',
-    hint: 'The plan’s agent messages are used: your team answers every chat until the next period.',
+    label: t('The agent paused: monthly limit reached'),
+    hint: t('The plan’s agent messages are used: your team answers every chat until the next period.'),
   },
   FREE_TIER_LOW: {
-    label: 'WhatsApp’s free messages are running out',
-    hint: 'Without a payment method at Meta, WhatsApp stops delivering at 1,000 messages a month.',
+    label: t('WhatsApp’s free messages are running out'),
+    hint: t('Without a payment method at Meta, WhatsApp stops delivering at 1,000 messages a month.'),
   },
   PLAN_ENDING: {
-    label: 'The plan ends soon',
-    hint: 'Five days and one day before the period or pilot ends, when it isn’t renewed by itself.',
+    label: t('The plan ends soon'),
+    hint: t('Five days and one day before the period or pilot ends, when it isn’t renewed by itself.'),
   },
   PAYMENT_DUE: {
-    label: 'The plan’s payment is due',
-    hint: 'The period ended and the next one isn’t paid: you have 7 days before the account becomes read-only.',
+    label: t('The plan’s payment is due'),
+    hint: t('The period ended and the next one isn’t paid: you have 7 days before the account becomes read-only.'),
   },
   DAILY_DIGEST: {
-    label: 'Daily summary',
-    hint: 'Each morning, the chats still waiting for an answer.',
+    label: t('Daily summary'),
+    hint: t('Each morning, the chats still waiting for an answer.'),
   },
 }
 
@@ -170,7 +172,7 @@ export function endsNextDay({ start, end }: QuietHours) {
 
 // What's wrong with quiet hours before saving them, if anything
 export function checkQuietHours({ start, end }: QuietHours) {
-  return start === end ? 'Start and end at different times.' : undefined
+  return start === end ? t('Start and end at different times.') : undefined
 }
 
 // The test asked for at queuedAt, once it's in the list. An older test's notification is updated, not
@@ -181,8 +183,8 @@ export function findTest(notifications: Notification[], queuedAt: string) {
 }
 
 const UNCHOSEN_LABELS: Record<Exclude<NoticeType, ChoosableNoticeType>, string> = {
-  ALERT_NUMBER_REMOVED: 'Your WhatsApp alert number was removed',
-  TEST: 'Test notification',
+  ALERT_NUMBER_REMOVED: t('Your WhatsApp alert number was removed'),
+  TEST: t('Test notification'),
 }
 
 export function notificationLabel(type: NoticeType) {
@@ -264,5 +266,5 @@ export function badgeText(unread: number) {
 
 // "(3) Urpi"
 export function tabTitle(unread: number) {
-  return unread > 0 ? `(${unread}) Urpi` : 'Urpi'
+  return unread > 0 ? `(${unread}) Urpi` : t('Urpi')
 }

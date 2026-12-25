@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 // Meta's JavaScript SDK, loaded once on demand. Only what Embedded Signup uses is typed
 
 interface FacebookLoginResponse {
@@ -32,7 +34,7 @@ export function loadFacebookSdk(options: { appId: string; version: string }) {
   loading ??= new Promise<FacebookSdk>((resolve, reject) => {
     window.fbAsyncInit = () => {
       const sdk = window.FB
-      if (!sdk) return reject(new Error("Facebook's SDK didn't start"))
+      if (!sdk) return reject(new Error(t("Facebook's SDK didn't start")))
       sdk.init({ appId: options.appId, autoLogAppEvents: true, xfbml: false, version: options.version })
       resolve(sdk)
     }
@@ -44,7 +46,7 @@ export function loadFacebookSdk(options: { appId: string; version: string }) {
     script.onerror = () => {
       script.remove()
       loading = undefined
-      reject(new Error("Couldn't load Facebook's SDK (blocked by the browser or offline)"))
+      reject(new Error(t("Couldn't load Facebook's SDK (blocked by the browser or offline)")))
     }
     document.head.append(script)
   })

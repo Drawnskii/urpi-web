@@ -4,6 +4,7 @@ import { useId, useState, type SubmitEvent } from 'react'
 import { TimeSelect } from '@/shared/components/time-select'
 import { Button } from '@/shared/components/ui/button'
 import { Label } from '@/shared/components/ui/label'
+import { t } from '@/shared/i18n'
 
 import { useChangeQuietHours } from '../api/notification-mutations'
 import { notificationQueries } from '../api/notification-queries'
@@ -43,12 +44,12 @@ export function QuietHoursForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <output className="block">
-        {saved ? `On from ${saved.start} to ${saved.end}, ${settings.timezone} time.` : 'Off.'}
+        {saved ? t('On from {start} to {end}, {timezone} time.', { start: saved.start, end: saved.end, timezone: settings.timezone }) : t('Off.')}
       </output>
       <div className="flex flex-wrap items-end gap-3">
         {(['start', 'end'] as const).map((field) => (
           <div key={field} className="flex flex-col gap-1">
-            <Label htmlFor={`${id}-${field}`}>{field === 'start' ? 'From' : 'To'}</Label>
+            <Label htmlFor={`${id}-${field}`}>{field === 'start' ? t('From') : t('To')}</Label>
             <TimeSelect
               id={`${id}-${field}`}
               value={values[field]}
@@ -59,16 +60,16 @@ export function QuietHoursForm() {
           </div>
         ))}
         <Button type="submit" disabled={changeQuietHours.isPending || isUnchanged}>
-          {saved ? 'Save hours' : 'Turn on'}
+          {saved ? t('Save hours') : t('Turn on')}
         </Button>
         {saved && (
           <Button type="button" variant="ghost" disabled={changeQuietHours.isPending} onClick={handleTurnOff}>
-            Turn off
+            {t('Turn off')}
           </Button>
         )}
       </div>
       {endsNextDay(values) && (
-        <p className="text-body-sm text-muted-foreground">Overnight: {values.end} is the next day.</p>
+        <p className="text-body-sm text-muted-foreground">{t('Overnight: {end} is the next day.', { end: values.end })}</p>
       )}
       {shownError && (
         <p id={`${id}-error`} role="alert" className="text-body-sm text-destructive">

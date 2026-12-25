@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 
 import { Badge } from '@/shared/components/ui/badge'
 import { Switch } from '@/shared/components/ui/switch'
+import { t } from '@/shared/i18n'
 
 import { useChangeNotificationChoice } from '../api/notification-mutations'
 import { notificationQueries } from '../api/notification-queries'
@@ -26,7 +27,7 @@ export function NotificationChoices() {
         <thead className="max-sm:sr-only">
           <tr className="border-b text-body-sm text-muted-foreground">
             <th scope="col" className="py-2 pr-4 font-normal">
-              Event
+              {t('Event')}
             </th>
             {CHANNELS.map((channel) => (
               <th key={channel} scope="col" className="w-24 py-2 text-center font-normal">
@@ -43,7 +44,7 @@ export function NotificationChoices() {
                 <th scope="row" className="py-3 font-normal max-sm:w-full sm:pr-4">
                   <span className="flex flex-wrap items-center gap-2">
                     {label}
-                    {event.urgency === 'HIGH' && <Badge variant="secondary">Urgent</Badge>}
+                    {event.urgency === 'HIGH' && <Badge variant="secondary">{t('Urgent')}</Badge>}
                   </span>
                   <span className="block text-body-sm text-muted-foreground">{hint}</span>
                 </th>
@@ -64,7 +65,7 @@ export function NotificationChoices() {
                           <span aria-hidden="true" className="text-muted-foreground">
                             –
                           </span>
-                          <span className="sr-only">{name}: not available</span>
+                          <span className="sr-only">{t('{name}: not available', { name })}</span>
                         </>
                       ) : (
                         <ChoiceSwitch

@@ -2,6 +2,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useEffectEvent, useRef } from 'react'
 import { toast } from 'sonner'
 
+import { t } from '@/shared/i18n'
+
 import { isPushedHere } from '../api/push'
 import { claimAcrossTabs } from '../model/alert-claim'
 import { canPlayChime, playChime } from '../model/chime'
@@ -37,7 +39,7 @@ export function useNotificationAlerts(items: Notification[] | undefined, onOpen:
           id: item.id, // a repeat replaces its toast
           description: item.chat_name,
           duration: TOAST_MS,
-          action: { label: 'Open', onClick: () => onOpen(item) },
+          action: { label: t('Open'), onClick: () => onOpen(item) },
         })
       })
       // A tab that can't or shouldn't play leaves the chime to one that does

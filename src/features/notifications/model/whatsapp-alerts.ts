@@ -1,5 +1,7 @@
 // Alerts to a member's own WhatsApp, sent from the business's number and billed to the business
 
+import { t } from '@/shared/i18n'
+
 import type { ChoosableNoticeType, EventSetting, NotificationChannel } from './notification'
 
 // Mirrors ChannelBlock (app/modules/notification/domain/enums.py): why a member can't get an event
@@ -49,14 +51,14 @@ export interface TeamAlertChange {
 }
 
 export const BLOCK_NOTES: Record<ChannelBlock, string> = {
-  NOT_CONNECTED: 'Connect your business’s WhatsApp number to get alerts there.',
+  NOT_CONNECTED: t('Connect your business’s WhatsApp number to get alerts there.'),
   NO_PAYMENT_METHOD:
-    'WhatsApp bills your business for alerts, so it needs a payment method at Meta. Switch one on to add it.',
-  TEMPLATE_PENDING: 'WhatsApp is still reviewing some alert messages. Their switches work once approved.',
-  TEMPLATE_REJECTED: 'WhatsApp didn’t approve some alert messages, so those can’t be sent.',
-  BLOCKED_BY_OWNER: 'The owner turned some WhatsApp alerts off for you.',
-  NO_NUMBER: 'Confirm your WhatsApp number below, or nothing is sent to it.',
-  NOT_SUPPORTED: 'A dash means that channel can’t send that one.',
+    t('WhatsApp bills your business for alerts, so it needs a payment method at Meta. Switch one on to add it.'),
+  TEMPLATE_PENDING: t('WhatsApp is still reviewing some alert messages. Their switches work once approved.'),
+  TEMPLATE_REJECTED: t('WhatsApp didn’t approve some alert messages, so those can’t be sent.'),
+  BLOCKED_BY_OWNER: t('The owner turned some WhatsApp alerts off for you.'),
+  NO_NUMBER: t('Confirm your WhatsApp number below, or nothing is sent to it.'),
+  NOT_SUPPORTED: t('A dash means that channel can’t send that one.'),
 }
 
 // How an event's switch on a channel stands. What the business can't send shows off; what is on can
@@ -87,4 +89,4 @@ export function alertCosts({ usd_per_message, people, sent_last_30_days }: Alert
   return { isGuess, messages, usd: messages * price, price, people: atLeastOne }
 }
 
-export const usd = (amount: number, digits = 2) => `US$${amount.toFixed(digits)}`
+export const usd = (amount: number, digits = 2) => t('US${fixed}', { fixed: amount.toFixed(digits) })

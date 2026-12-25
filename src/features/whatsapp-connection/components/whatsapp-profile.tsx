@@ -6,6 +6,7 @@ import { FormField } from '@/shared/components/form-field'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 
 import { useChangeWhatsAppProfile } from '../api/whatsapp-connection-mutations'
 import { whatsAppConnectionQueries } from '../api/whatsapp-connection-queries'
@@ -27,16 +28,16 @@ export function WhatsAppProfile() {
   return (
     <section aria-labelledby={titleId} className="flex w-full flex-col gap-3 rounded-xl border bg-card p-4">
       <h2 id={titleId} className="text-body font-medium">
-        Profile clients see
+        {t('Profile clients see')}
       </h2>
       {profile ? (
         <ProfileForm profile={profile} />
       ) : error ? (
         <p role="alert" className="text-body-sm text-destructive">
-          Couldn't read the profile from WhatsApp: {error.message}
+          {t('Couldn\'t read the profile from WhatsApp: {message}', { message: error.message })}
         </p>
       ) : (
-        <output className="text-body-sm text-muted-foreground">Reading it from WhatsApp…</output>
+        <output className="text-body-sm text-muted-foreground">{t('Reading it from WhatsApp…')}</output>
       )}
     </section>
   )
@@ -58,7 +59,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         onSuccess: () => {
           setPhoto(null)
           if (fileInput.current) fileInput.current.value = ''
-          toast.success('Saved. WhatsApp can take a few minutes to show it.')
+          toast.success(t('Saved. WhatsApp can take a few minutes to show it.'))
         },
         onError: (error) => toast.error(error.message),
       },
@@ -67,9 +68,9 @@ function ProfileForm({ profile }: { profile: Profile }) {
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col items-start gap-3">
-      {profile.photo_url && <img src={profile.photo_url} alt="What clients see now" className="size-20 rounded-full border" />}
+      {profile.photo_url && <img src={profile.photo_url} alt={t('What clients see now')} className="size-20 rounded-full border" />}
       <div className="flex w-full flex-col gap-3">
-        <FormField id="profile-photo" label="Photo" hint="A JPEG or PNG. It is cropped to a square.">
+        <FormField id="profile-photo" label={t('Photo')} hint={t('A JPEG or PNG. It is cropped to a square.')}>
           <Input
             ref={fileInput}
             id="profile-photo"
@@ -79,7 +80,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
             onChange={(event) => setPhoto(event.target.files?.[0] ?? null)}
           />
         </FormField>
-        <FormField id="profile-about" label="About" hint="A short line. Left empty, WhatsApp keeps the one it has.">
+        <FormField id="profile-about" label={t('About')} hint={t('A short line. Left empty, WhatsApp keeps the one it has.')}>
           <Input
             id="profile-about"
             value={about}
@@ -88,7 +89,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
             onChange={(event) => setAbout(event.target.value)}
           />
         </FormField>
-        <FormField id="profile-description" label="Description">
+        <FormField id="profile-description" label={t('Description')}>
           <Textarea
             id="profile-description"
             value={description}
@@ -99,7 +100,7 @@ function ProfileForm({ profile }: { profile: Profile }) {
         </FormField>
       </div>
       <Button type="submit" disabled={change.isPending}>
-        {change.isPending ? 'Saving…' : 'Save'}
+        {change.isPending ? t('Saving…') : t('Save')}
       </Button>
     </form>
   )

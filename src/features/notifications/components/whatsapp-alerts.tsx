@@ -6,6 +6,7 @@ import { canOpen, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Checkbox } from '@/shared/components/ui/checkbox'
 import { Label } from '@/shared/components/ui/label'
+import { t, tn, tx } from '@/shared/i18n'
 import { formatTime, whatsappLink } from '@/shared/lib'
 
 import { useRequestAlertCode, useStopAlerts } from '../api/notification-mutations'
@@ -45,10 +46,10 @@ function NumberState({ number }: { number: AlertNumber }) {
       {phone && (
         <>
           <output className="block">
-            On: alerts go to {phone}. Your replies there are ignored; write STOP to end them.
+            {t('On: alerts go to {phone}. Your replies there are ignored; write STOP to end them.', { phone })}
           </output>
           <Button type="button" variant="outline" disabled={stop.isPending} onClick={() => stop.mutate()}>
-            Stop WhatsApp alerts
+            {t('Stop WhatsApp alerts')}
           </Button>
           {stop.error && (
             <p role="alert" className="text-body-sm text-destructive">
@@ -72,15 +73,18 @@ function NumberState({ number }: { number: AlertNumber }) {
 function NoBusinessNumber() {
   const tenant = useCurrentTenant()
   if (!canOpen(tenant, '/whatsapp')) {
-    return <p>Alerts start once your business’s WhatsApp number is connected: ask its owner.</p>
+    return <p>{t('Alerts start once your business’s WhatsApp number is connected: ask its owner.')}</p>
   }
 
   return (
     <p>
-      <Link to="/whatsapp" className="underline underline-offset-4">
-        Connect your business’s WhatsApp number
-      </Link>{' '}
-      first.
+      {tx('{connect} first.', {
+        connect: (
+          <Link to="/whatsapp" className="underline underline-offset-4">
+            {t('Connect your business’s WhatsApp number')}
+          </Link>
+        ),
+      })}
     </p>
   )
 }
@@ -95,11 +99,11 @@ function CodeRequest({ business, hasNumber }: { business: string; hasNumber: boo
       <div className="flex items-start gap-2">
         <Checkbox id={consentId} checked={isAgreed} onCheckedChange={(checked) => setIsAgreed(checked === true)} />
         <Label htmlFor={consentId} className="leading-snug font-normal">
-          Send me alerts on WhatsApp from {business}. I can stop them at any time.
+          {t('Send me alerts on WhatsApp from {business}. I can stop them at any time.', { business })}
         </Label>
       </div>
       <Button type="button" disabled={!isAgreed || request.isPending} onClick={() => request.mutate()}>
-        {request.isPending ? 'Getting a code…' : hasNumber ? 'Use another number' : 'Get a code'}
+        {request.isPending ? t('Getting a code…') : hasNumber ? t('Use another number') : t('Get a code')}
       </Button>
       {request.error && (
         <p role="alert" className="text-body-sm text-destructive">
@@ -114,16 +118,16 @@ function PendingCode({ code, business, expiresAt }: { code: string; business: st
   return (
     <div className="flex flex-col items-start gap-2 rounded-xl border bg-card p-4">
       <p>
-        From the WhatsApp that should get the alerts, send this code to <strong>{business}</strong>:
+        {tx('From the WhatsApp that should get the alerts, send this code to {business}:', { business: <strong>{business}</strong> })}
       </p>
       <p className="font-mono text-title select-all">{code}</p>
       <Button asChild>
         <a href={whatsappLink(business, code)} target="_blank" rel="noreferrer">
-          Open WhatsApp
+          {t('Open WhatsApp')}
         </a>
       </Button>
       <output className="text-body-sm text-muted-foreground">
-        Waiting for your message{expiresAt && <> until {formatTime(expiresAt)}</>}…
+        {expiresAt ? t('Waiting for your message until {time}…', { time: formatTime(expiresAt) }) : t('Waiting for your message…')}
       </output>
     </div>
   )
@@ -132,14 +136,14 @@ function PendingCode({ code, business, expiresAt }: { code: string; business: st
 function Costs() {
   const { data: settings } = useSuspenseQuery(notificationQueries.settings())
   const { isGuess, messages, usd: total, price, people } = alertCosts(settings.alert_cost)
-  const who = `${people} ${people === 1 ? 'person' : 'people'}`
+  const who = tn(people, '{count} person', '{count} people')
 
   return (
     <p className="text-body-sm text-muted-foreground">
-      Each alert costs about {usd(price, 3)} per person, billed by WhatsApp to your business.{' '}
+      {t('Each alert costs about {usd} per person, billed by WhatsApp to your business.', { usd: usd(price, 3) })}{' '}
       {isGuess
-        ? `With ${who} and ${messages} alerts a month: about ${usd(total)} a month.`
-        : `Last 30 days: ${messages} ${messages === 1 ? 'alert' : 'alerts'}, about ${usd(total)}.`}
+        ? t('With {who} and {messages} alerts a month: about {usd} a month.', { who, messages, usd: usd(total) })
+        : tn(messages, 'Last 30 days: {count} alert, about {usd}.', 'Last 30 days: {count} alerts, about {usd}.', { usd: usd(total) })}
     </p>
   )
 }

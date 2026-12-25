@@ -4,6 +4,7 @@ import { Link } from '@tanstack/react-router'
 import { DialogView } from '@/shared/components/dialog-view'
 import { Button } from '@/shared/components/ui/button'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
+import { t } from '@/shared/i18n'
 
 import { whatsAppConnectionQueries } from '../api/whatsapp-connection-queries'
 import { PaymentMethodCard } from './payment-method-card'
@@ -26,7 +27,7 @@ export function PaymentMethodDialog({ title, description, open, onOpenChange }: 
           <PaymentMethodCard />
           {connection && connection.status !== 'ACTIVE' && (
             <Button asChild variant="outline">
-              <Link to="/whatsapp">Connect your number</Link>
+              <Link to="/whatsapp">{t('Connect your number')}</Link>
             </Button>
           )}
         </DialogView>
