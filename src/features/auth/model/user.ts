@@ -24,8 +24,3 @@ export function userDisplayName(user: User) {
   const name = [user.first_name, user.last_name].filter(Boolean).join(' ')
   return name || user.email
 }
-
-// One letter for the avatar
-export function userInitial(user: User) {
-  return userDisplayName(user).charAt(0).toUpperCase()
-}
