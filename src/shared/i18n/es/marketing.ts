@@ -33,6 +33,8 @@ export default {
   'Talk to us': 'Habla con nosotros',
   'Play video with sound': 'Ver el video con sonido',
   'Mute video': 'Silenciar el video',
+  'Pause video': 'Pausar el video',
+  'Play video': 'Reproducir el video',
   'appointments booked': 'citas agendadas',
   '1 in 3': '1 de 3',
   'booked after closing': 'agendadas fuera de horario',
