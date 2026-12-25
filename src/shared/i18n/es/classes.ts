@@ -114,7 +114,7 @@ export default {
   '{used} hours used, {left} left.': 'Horas usadas: {used}. Restantes: {left}.',
   'It holds no classes.': 'No incluye clases.',
   'No class booked yet: book them one by one.': 'Todavía no hay clases reservadas: resérvalas una por una.',
-  'Drop': 'Dejar',
+  'Drop': 'Quitar',
   'No enrollments here.': 'No hay inscripciones aquí.',
   'That day only': 'Solo ese día',
   'Choose the client': 'Elige el cliente',
@@ -271,4 +271,5 @@ export default {
   '{count} class left.': 'Queda {count} clase.',
   '{count} classes left.': 'Quedan {count} clases.',
   '{name} was added, but not to the plan: {message}': '{name} se agregó, pero no al plan: {message}',
+  'Confirmed##payment': 'Confirmado',
 }

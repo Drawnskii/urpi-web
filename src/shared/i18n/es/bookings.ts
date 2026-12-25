@@ -40,12 +40,12 @@ export default {
   'Time between appointments': 'Tiempo entre citas',
   'Kept free after each one, to get ready for the next.':
     'Se deja libre después de cada una, para preparar la siguiente.',
-  'Clients can book up to': 'Los clientes pueden agendar hasta',
+  'Clients can book up to': 'Anticipación máxima para agendar',
   'Members can still book further ahead by hand.': 'El equipo puede agendar más adelante a mano.',
   'Clients can cancel or move': 'Los clientes pueden cancelar o mover',
   'Up to this long before the start, from the chat. After it, a member helps them; members can always cancel and move.':
     'Hasta este tiempo antes del inicio, desde el chat. Después, alguien del equipo los ayuda; el equipo siempre puede cancelar y mover.',
-  'Clients confirm they’re coming by': 'Los clientes confirman que van antes de',
+  'Clients confirm they’re coming by': 'Plazo para confirmar asistencia',
   'Clients are asked to confirm. One who hasn’t by then shows “Did not answer: you may call them”; their time stays taken.':
     'A los clientes se les pide confirmar. Quien no lo haya hecho para entonces aparece como «No contestó: puedes llamar»; su horario sigue ocupado.',
   'Orders need notice of': 'Los pedidos necesitan una anticipación de',
@@ -66,7 +66,7 @@ export default {
   'Cancel the appointment?': '¿Cancelar la cita?',
   '{clientLabel}, {rangeLabel}, {appointmentTimeLabel}. It frees the time. They are not messaged: tell them in the chat.':
     '{clientLabel}, {rangeLabel}, {appointmentTimeLabel}. Libera el horario. No se le envía mensaje: avísale en el chat.',
-  'Keep it': 'Conservarla',
+  'Keep it': 'Conservar',
   'Why it is cancelled': 'Motivo de la cancelación',
   'The appointments could not be loaded.': 'No se pudieron cargar las citas.',
   'No appointments yet.': 'Todavía no hay citas.',
@@ -176,4 +176,8 @@ export default {
   'Fulfillment': 'Modalidad de entrega',
   'Currency': 'Moneda',
   'Amount paid': 'Valor pagado',
+  'Completed##order': 'Completado',
+  'Rejected##fem': 'Rechazada',
+  'From##move': 'De',
+  'To##move': 'A',
 }

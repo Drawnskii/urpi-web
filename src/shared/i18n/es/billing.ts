@@ -95,4 +95,5 @@ export default {
   'Ends {shortDate}': 'Termina el {shortDate}',
   'Renews {shortDate}': 'Se renueva el {shortDate}',
   'Up to {people}': 'Hasta {people}',
+  'Cancelled##fem': 'Cancelada',
 }

@@ -137,7 +137,7 @@ export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
   ACCEPTED: t('Accepted'),
   IN_PROGRESS: t('In progress'),
   READY: t('Ready'),
-  COMPLETED: t('Completed'),
+  COMPLETED: t('Completed##order'),
   CANCELLED: t('Cancelled'),
   REJECTED: t('Rejected'),
 }
@@ -184,7 +184,7 @@ export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
   BOOKED: t('Booked'),
   COMPLETED: t('Completed'),
   NO_SHOW: t('No show'),
-  CANCELLED: t('Cancelled'),
+  CANCELLED: t('Cancelled##fem'),
 }
 
 export const ORDER_PAYMENT_LABELS: Record<OrderPaymentStatus, string> = {

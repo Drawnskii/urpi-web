@@ -77,7 +77,7 @@ export function PaymentDrawer({ payment, onClose }: PaymentDrawerProps) {
           <div className="flex flex-col gap-4 px-4 pb-4">
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-body-sm">
               <Row label={t('Owed')}>{owedLabel(payment)}</Row>
-              {payment.amount_confirmed !== null && <Row label={t('Confirmed')}>{paidLabel(payment)}</Row>}
+              {payment.amount_confirmed !== null && <Row label={t('Confirmed##payment')}>{paidLabel(payment)}</Row>}
               {payment.method_label && <Row label={t('Paid by')}>{payment.method_label}</Row>}
               <Row label={t('Pay before')}>
                 <time dateTime={payment.due_at}>{formatDateTime(payment.due_at)}</time>

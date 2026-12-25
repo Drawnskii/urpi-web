@@ -102,7 +102,7 @@ export function classEvent(cell: ClassCell, timetable: Timetable, today: string)
     durationEditable: movable,
     extendedProps: {
       item: { kind: 'class', cell, name, stripe } satisfies CalendarItem,
-      status: cancelled ? t('Cancelled') : cell.change ? t('Moved') : '',
+      status: cancelled ? t('Cancelled##fem') : cell.change ? t('Moved') : '',
     },
   }
 }

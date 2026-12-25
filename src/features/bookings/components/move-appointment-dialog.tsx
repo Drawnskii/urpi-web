@@ -48,11 +48,11 @@ export function MoveAppointmentDialog({ appointment, day, start, onClose }: Move
           submit={{ label: t('Move'), pendingLabel: t('Moving…'), isPending: reschedule.isPending, onSubmit: handleSubmit }}
         >
           <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-body-sm">
-            <dt className="text-muted-foreground">{t('From')}</dt>
+            <dt className="text-muted-foreground">{t('From##move')}</dt>
             <dd>
               {rangeLabel('day', appointment.day)}, {appointmentTimeLabel(appointment)}
             </dd>
-            <dt className="text-muted-foreground">{t('To')}</dt>
+            <dt className="text-muted-foreground">{t('To##move')}</dt>
             <dd>
               {rangeLabel('day', day)}, {timeLabel(start)}
             </dd>

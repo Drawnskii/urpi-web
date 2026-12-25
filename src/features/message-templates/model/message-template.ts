@@ -25,7 +25,7 @@ export const CATEGORY_LABELS: Record<MessageTemplate['category'], string> = {
 export const STATUS_INFO: Record<MessageTemplateStatus, { label: string; help: string }> = {
   PENDING: { label: t('In review'), help: t('Meta is checking it, usually within a day. It can\'t be sent yet.') },
   APPROVED: { label: t('Approved'), help: t('Ready to send.') },
-  REJECTED: { label: t('Rejected'), help: t('Meta didn\'t accept it. Fix the problem and send a new one with another name.') },
+  REJECTED: { label: t('Rejected##fem'), help: t('Meta didn\'t accept it. Fix the problem and send a new one with another name.') },
   PAUSED: { label: t('Paused'), help: t('Clients blocked or reported it, so Meta paused it for a while. It comes back on its own.') },
   DISABLED: { label: t('Disabled'), help: t('Meta turned it off after repeated complaints or a policy problem. It can\'t be sent.') },
   IN_APPEAL: { label: t('In appeal'), help: t('Meta is looking at the appeal. It can\'t be sent meanwhile.') },

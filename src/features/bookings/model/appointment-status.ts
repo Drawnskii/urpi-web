@@ -1,16 +1,16 @@
 import { t } from '@/shared/i18n'
 
-import type { AgendaAppointment } from './booking'
+import { APPOINTMENT_STATUS_LABELS, type AgendaAppointment } from './booking'
 
 // How an appointment is colored: its status, and for a booked one whether the client said they're coming
 export type AppointmentTone = 'waiting' | 'coming' | 'completed' | 'no-show' | 'cancelled'
 
 export const TONE_LABELS: Record<AppointmentTone, string> = {
-  waiting: t('Booked'),
+  waiting: APPOINTMENT_STATUS_LABELS.BOOKED,
   coming: t('Booked, coming'),
-  completed: t('Completed'),
-  'no-show': t('No show'),
-  cancelled: t('Cancelled'),
+  completed: APPOINTMENT_STATUS_LABELS.COMPLETED,
+  'no-show': APPOINTMENT_STATUS_LABELS.NO_SHOW,
+  cancelled: APPOINTMENT_STATUS_LABELS.CANCELLED,
 }
 
 export function appointmentTone(appointment: Pick<AgendaAppointment, 'status' | 'confirmation'>): AppointmentTone {

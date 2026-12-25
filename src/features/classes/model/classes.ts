@@ -290,7 +290,7 @@ export const PLAN_PERIOD_LABELS: Record<PlanPeriod, string> = { WEEK: t('Week'),
 export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {
   RESERVED: t('Reserved'),
   CONFIRMED: t('Confirmed'),
-  CANCELLED: t('Cancelled'),
+  CANCELLED: t('Cancelled##fem'),
 }
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
