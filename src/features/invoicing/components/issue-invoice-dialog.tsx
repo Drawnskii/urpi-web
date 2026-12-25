@@ -66,7 +66,7 @@ export function IssueInvoiceDialog({ charge, businesses, ivaRate, paymentForm, o
 
   return (
     <Dialog open onOpenChange={(open) => !open && !issue.isPending && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogView
           title="Issue an invoice"
           description={

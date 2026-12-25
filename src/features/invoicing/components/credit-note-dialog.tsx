@@ -39,7 +39,7 @@ export function CreditNoteDialog({ invoice, onClose }: { invoice: AdminInvoice; 
 
   return (
     <Dialog open onOpenChange={(open) => !open && !issue.isPending && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogView
           title={`Credit note for ${invoice.number}`}
           description={`Only when the sale was cancelled, something was returned or a discount given. Up to ${formatMoney(invoice.creditable, 'USD')} can be credited. It returns no money and changes no subscription.`}

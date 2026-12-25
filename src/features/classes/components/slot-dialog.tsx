@@ -7,7 +7,7 @@ import { SlotView } from './slot-view'
 export function SlotDialog(props: Omit<ComponentProps<typeof SlotView>, 'initial'>) {
   return (
     <Dialog open onOpenChange={(open) => !open && props.onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent>
         <SlotView {...props} />
       </DialogContent>
     </Dialog>

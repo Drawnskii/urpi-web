@@ -62,7 +62,7 @@ export function FixInvoiceDialog({ invoice, onClose }: InvoiceDialogProps) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && !retry.isPending && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent>
         <DialogView
           title={`Fix ${invoice.number}`}
           description={invoice.messages.join(' ') || 'The SRI refused it.'}

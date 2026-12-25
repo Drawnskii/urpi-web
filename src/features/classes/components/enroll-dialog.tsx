@@ -53,7 +53,7 @@ export function EnrollDialog({ plans, timetable, today, slotId, day, canAddPlan,
           Enroll a client
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent>
         {/* Its own state is thrown away with the dialog's content: the next one starts empty */}
         <EnrollView
           plans={plans}

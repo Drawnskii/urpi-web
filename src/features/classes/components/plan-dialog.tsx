@@ -12,7 +12,7 @@ interface PlanDialogProps {
 export function PlanDialog({ classTypes, plan, onClose }: PlanDialogProps) {
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent>
         <PlanForm classTypes={classTypes} plan={plan} onSaved={onClose} onCancel={onClose} />
       </DialogContent>
     </Dialog>

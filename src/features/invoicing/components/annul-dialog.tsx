@@ -33,7 +33,7 @@ export function AnnulDialog({ invoice, onClose }: { invoice: AdminInvoice; onClo
 
   return (
     <Dialog open onOpenChange={(open) => !open && !confirm.isPending && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogView
           title={`Annul ${invoice.number}`}
           description={

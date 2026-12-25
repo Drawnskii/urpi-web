@@ -24,7 +24,7 @@ export function ClassTypesDialog({ classTypes, plans, onClose }: ClassTypesDialo
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+      <DialogContent>
         {isAdding ? (
           <ClassTypeForm classTypes={classTypes} plans={plans} onBack={back} onCancel={back} onAdded={back} />
         ) : (
