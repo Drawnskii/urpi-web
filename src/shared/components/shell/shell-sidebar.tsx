@@ -17,6 +17,7 @@ import {
   SidebarTrigger,
   useSidebar,
 } from '@/shared/components/ui/sidebar'
+import { t } from '@/shared/i18n'
 
 // What a link of the sidebar is given
 interface ShellLinkProps {
@@ -66,7 +67,7 @@ export function ShellSidebar({ renderHome, items, switcher, footer }: ShellSideb
         {/* A plain link, not a menu button: no hover background, and the logo keeps its own size, 48px
             tall and 10px in from the link's edge. Hidden when the sidebar is collapsed */}
         {renderHome({
-          'aria-label': 'Urpi, home',
+          'aria-label': t('Urpi, home'),
           onClick: handleNavigate,
           className:
             'flex h-12 items-center rounded-md pl-2.5 text-primary outline-hidden ring-sidebar-ring group-data-[collapsible=icon]:hidden focus-visible:ring-2 dark:text-sidebar-foreground',

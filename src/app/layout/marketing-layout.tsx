@@ -3,6 +3,7 @@ import { Outlet } from '@tanstack/react-router'
 import { APP_LOGIN_URL } from '@/features/auth'
 import { ClosingPanel, CtaSection } from '@/features/marketing'
 import { CONTACT_PHONE } from '@/shared/config'
+import { t } from '@/shared/i18n'
 
 import { MarketingFooter } from './marketing-footer'
 import { MarketingHeader } from './marketing-header'
@@ -16,7 +17,7 @@ export function MarketingLayout() {
       <Outlet />
       <ClosingPanel>
         <CtaSection
-          headline="Your Next Client Is Already on WhatsApp"
+          headline={t('Your Next Client Is Already on WhatsApp')}
           connectHref={APP_LOGIN_URL}
           contactPhone={CONTACT_PHONE}
         />

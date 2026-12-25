@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 // A picture shrunk in the browser before it's sent: it fits in size × size (never enlarged); square keeps the
 // middle. Rejects for a file that isn't an image
 export async function resizeImage(
@@ -12,7 +14,7 @@ export async function resizeImage(
   canvas.width = Math.round(width * scale)
   canvas.height = Math.round(height * scale)
   const context = canvas.getContext('2d')
-  if (!context) throw new Error("This browser can't resize the image")
+  if (!context) throw new Error(t("This browser can't resize the image"))
   if (type === 'image/jpeg') {
     context.fillStyle = 'white' // JPEG has no transparency: what was see-through would turn black
     context.fillRect(0, 0, canvas.width, canvas.height)
@@ -21,6 +23,6 @@ export async function resizeImage(
   context.drawImage(image, left, top, width, height, 0, 0, canvas.width, canvas.height)
   image.close()
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.9))
-  if (!blob) throw new Error("Couldn't read the image")
+  if (!blob) throw new Error(t("Couldn't read the image"))
   return new File([blob], type === 'image/png' ? 'image.png' : 'image.jpg', { type })
 }

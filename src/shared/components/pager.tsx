@@ -1,4 +1,5 @@
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 interface PagerProps {
   page: number // from 1
@@ -10,13 +11,13 @@ interface PagerProps {
 export function Pager({ page, hasNext, onPageChange }: PagerProps) {
   return (
     <div className="flex items-center justify-between gap-3 text-body-sm text-muted-foreground">
-      <p aria-live="polite">Page {page}</p>
+      <p aria-live="polite">{t('Page {page}', { page })}</p>
       <div className="flex gap-2">
         <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => onPageChange(page - 1)}>
-          Previous
+          {t('Previous')}
         </Button>
         <Button type="button" variant="outline" size="sm" disabled={!hasNext} onClick={() => onPageChange(page + 1)}>
-          Next
+          {t('Next')}
         </Button>
       </div>
     </div>

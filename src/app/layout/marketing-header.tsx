@@ -24,6 +24,7 @@ import {
   NavigationMenuTrigger,
 } from '@/shared/components/ui/navigation-menu'
 import { Separator } from '@/shared/components/ui/separator'
+import { t, tx } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 interface NavLink {
@@ -35,27 +36,27 @@ interface NavLink {
 
 const featureLinks: NavLink[] = [
   {
-    title: 'Client Support',
+    title: t('Client Support'),
     href: '/#client-support',
-    description: 'Automate inquiries and assist clients 24/7 via WhatsApp.',
+    description: t('Automate inquiries and assist clients 24/7 via WhatsApp.'),
     icon: SparklesIcon,
   },
   {
-    title: 'Orders',
+    title: t('Orders'),
     href: '/#orders',
-    description: 'Manage and track customer orders effortlessly.',
+    description: t('Manage and track customer orders effortlessly.'),
     icon: Package,
   },
   {
-    title: 'Bookings',
+    title: t('Bookings'),
     href: '/#bookings',
-    description: 'Manage appointments and schedules with your clients.',
+    description: t('Manage appointments and schedules with your clients.'),
     icon: Calendar,
   },
   {
-    title: 'Enrollments',
+    title: t('Enrollments'),
     href: '/#enrollments',
-    description: 'Handle your courses, registrations, and students.',
+    description: t('Handle your courses, registrations, and students.'),
     icon: GraduationCap,
   },
 ]
@@ -79,9 +80,9 @@ export function MarketingHeader() {
         'border-border bg-background/95 backdrop-blur-lg supports-backdrop-filter:bg-background/80'
       )}
     >
-      <nav aria-label="Main navigation" className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 md:grid md:grid-cols-[1fr_auto_1fr]">
+      <nav aria-label={t('Main navigation')} className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-4 md:grid md:grid-cols-[1fr_auto_1fr]">
         <div className="justify-self-start">
-          <Link to="/" aria-label="Urpi home" className="inline-flex items-center">
+          <Link to="/" aria-label={t('Urpi home')} className="inline-flex items-center">
             <CombinationMark className="h-11 w-auto overflow-visible text-primary dark:text-sidebar-foreground" />
           </Link>
         </div>
@@ -90,7 +91,7 @@ export function MarketingHeader() {
           <NavigationMenuList className="flex-row gap-1">
             <NavigationMenuItem>
               <NavigationMenuTrigger className="bg-transparent text-body-sm font-normal">
-                Features
+                {t('Features')}
               </NavigationMenuTrigger>
               <NavigationMenuContent className="left-1/2 -translate-x-1/2 bg-background!">
                 <ul className="grid w-lg grid-cols-2 gap-1">
@@ -102,10 +103,13 @@ export function MarketingHeader() {
                 </ul>
                 <div className="p-2">
                   <p className="text-body-sm text-muted-foreground">
-                    Want to see it in action?{' '}
-                    <a href={APP_LOGIN_URL} className="font-medium text-foreground hover:underline">
-                      Register now
-                    </a>
+                    {tx('Want to see it in action? {register}', {
+                      register: (
+                        <a href={APP_LOGIN_URL} className="font-medium text-foreground hover:underline">
+                          {t('Register now')}
+                        </a>
+                      ),
+                    })}
                   </p>
                 </div>
               </NavigationMenuContent>
@@ -114,7 +118,7 @@ export function MarketingHeader() {
             <NavigationMenuItem>
               <NavigationMenuLink asChild>
                 <Link to="/pricing" className="rounded-md px-3 py-2 text-body-sm hover:bg-accent">
-                  Pricing
+                  {t('Pricing')}
                 </Link>
               </NavigationMenuLink>
             </NavigationMenuItem>
@@ -132,7 +136,7 @@ export function MarketingHeader() {
             onClick={() => setIsOpen(!isOpen)}
             aria-expanded={isOpen}
             aria-controls="mobile-menu"
-            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+            aria-label={isOpen ? t('Close menu') : t('Open menu')}
           >
             {isOpen ? <XIcon className="size-6" aria-hidden="true" /> : <MenuIcon className="size-6" aria-hidden="true" />}
           </Button>
@@ -158,7 +162,7 @@ function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
       className="fixed inset-x-0 top-16 bottom-0 z-40 flex flex-col justify-between overflow-y-auto border-t border-border bg-background/95 font-sans backdrop-blur-lg md:hidden"
     >
       <div className="flex flex-col gap-1 p-4">
-        <span className="font-mono text-caption text-muted-foreground uppercase">Features</span>
+        <span className="font-mono text-caption text-muted-foreground uppercase">{t('Features')}</span>
         <ul className="gap-1">
           {featureLinks.map((link) => (
             <li key={link.title}>
@@ -177,7 +181,7 @@ function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
           onClick={onClose}
           className="mt-2 rounded-md p-2 text-body-sm font-medium transition-colors hover:bg-muted"
         >
-          Pricing
+          {t('Pricing')}
         </Link>
       </div>
 
@@ -229,7 +233,7 @@ function GetStartedButton(props: Omit<ComponentProps<typeof Button>, 'asChild' |
   return (
     <Button {...props} asChild>
       <a href={APP_LOGIN_URL}>
-        Get Started
+        {t('Get Started')}
         <ArrowRightIcon data-icon="inline-end" aria-hidden="true" />
       </a>
     </Button>

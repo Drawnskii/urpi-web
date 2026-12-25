@@ -3,6 +3,7 @@ import type { ComponentType, ComponentProps, ReactNode } from 'react'
 import { BrandMark } from '@/shared/components/brand/brand-mark'
 import { Button } from '@/shared/components/ui/button'
 import { Separator } from '@/shared/components/ui/separator'
+import { t } from '@/shared/i18n'
 
 // Read once: a render must not call Date (React purity); a year changes rarely enough
 const YEAR = new Date().getFullYear()
@@ -38,7 +39,7 @@ export function SiteFooter({ homeHref, linksLabel, links, social = [], children 
   return (
     <footer className="w-full border-t border-border bg-background py-10 text-foreground">
       <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-4">
-        <a href={homeHref} aria-label="Urpi home">
+        <a href={homeHref} aria-label={t('Urpi home')}>
           <BrandMark className="h-12 w-auto overflow-visible text-primary dark:text-sidebar-foreground" aria-hidden="true" />
         </a>
 
@@ -61,7 +62,7 @@ export function SiteFooter({ homeHref, linksLabel, links, social = [], children 
         </nav>
 
         {social.length > 0 && (
-          <ul aria-label="Social media" className="flex flex-row items-center justify-center gap-2">
+          <ul aria-label={t('Social media')} className="flex flex-row items-center justify-center gap-2">
             {social.map((item) => (
               <li key={item.label}>
                 <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground" asChild>
@@ -81,7 +82,7 @@ export function SiteFooter({ homeHref, linksLabel, links, social = [], children 
 
       <div className="mx-auto flex max-w-6xl justify-center px-4">
         <small className="text-center text-caption text-muted-foreground">
-          &copy; {YEAR} Urpi. All rights reserved.
+          {t('© {YEAR} Urpi. All rights reserved.', { YEAR })}
         </small>
       </div>
     </footer>

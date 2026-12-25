@@ -8,6 +8,7 @@ import {
 } from '@/shared/components/ui/alert-dialog'
 import { Button } from '@/shared/components/ui/button'
 import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/shared/components/ui/dialog'
+import { t } from '@/shared/i18n'
 
 interface DialogViewProps {
   title: string
@@ -65,7 +66,7 @@ export function DialogView({
               variant="ghost"
               size="icon-sm"
               className="-my-1 -ml-2"
-              aria-label="Back"
+              aria-label={t('Back')}
               data-back
               disabled={isPending}
               onClick={onBack}
@@ -87,10 +88,10 @@ export function DialogView({
       )}
       <DialogFooter>
         {alert ? (
-          <AlertDialogCancel disabled={isPending}>{cancelLabel ?? 'Cancel'}</AlertDialogCancel>
+          <AlertDialogCancel disabled={isPending}>{cancelLabel ?? t('Cancel')}</AlertDialogCancel>
         ) : (
           <Button type="button" variant="outline" disabled={isPending} onClick={onCancel}>
-            {cancelLabel ?? (submit ? 'Cancel' : 'Close')}
+            {cancelLabel ?? (submit ? t('Cancel') : t('Close'))}
           </Button>
         )}
         {submit && (
@@ -105,7 +106,7 @@ export function DialogView({
           variant="ghost"
           size="icon-sm"
           className="absolute top-2 right-2"
-          aria-label="Close"
+          aria-label={t('Close')}
           disabled={isPending}
           onClick={onCancel}
         >

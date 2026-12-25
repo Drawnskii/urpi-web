@@ -1,4 +1,5 @@
 import * as React from "react"
+import { t } from '@/shared/i18n'
 import { cn } from "@/shared/lib/utils"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
@@ -75,7 +76,7 @@ function DialogContent({
             >
               <XIcon
               />
-              <span className="sr-only">Close</span>
+              <span className="sr-only">{t('Close')}</span>
             </Button>
           </DialogPrimitive.Close>
         )}
@@ -114,7 +115,7 @@ function DialogFooter({
       {children}
       {showCloseButton && (
         <DialogPrimitive.Close asChild>
-          <Button variant="outline">Close</Button>
+          <Button variant="outline">{t('Close')}</Button>
         </DialogPrimitive.Close>
       )}
     </div>

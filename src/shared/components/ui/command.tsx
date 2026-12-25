@@ -13,6 +13,7 @@ import {
   InputGroup,
   InputGroupAddon,
 } from "@/shared/components/ui/input-group"
+import { t } from '@/shared/i18n'
 import { SearchIcon, CheckIcon } from "lucide-react"
 
 function Command({
@@ -32,8 +33,8 @@ function Command({
 }
 
 function CommandDialog({
-  title = "Command Palette",
-  description = "Search for a command to run...",
+  title = t('Command Palette'),
+  description = t('Search for a command to run...'),
   children,
   className,
   showCloseButton = false,

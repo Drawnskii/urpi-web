@@ -3,9 +3,11 @@ import type { ComponentProps } from 'react'
 import { LEGAL_SLUGS, ORIGIN, legalUrl } from '@/public/pages'
 import { LABELS } from '@/public/text'
 import { SiteFooter } from '@/shared/components/site/site-footer'
+import { currentLanguage, t } from '@/shared/i18n'
 
 // The legal pages are the public site's (urpi.app), whichever host this page is on: the addresses Meta has
-const footerLinks = LEGAL_SLUGS.map((slug) => ({ label: LABELS.en[slug], href: `${ORIGIN}${legalUrl('en', slug)}` }))
+const lang = currentLanguage()
+const footerLinks = LEGAL_SLUGS.map((slug) => ({ label: LABELS[lang][slug], href: `${ORIGIN}${legalUrl(lang, slug)}` }))
 
 function XIcon(props: ComponentProps<'svg'>) {
   return (
@@ -40,12 +42,12 @@ function GitHubIcon(props: ComponentProps<'svg'>) {
 }
 
 const socialLinks = [
-  { label: 'Urpi on X', href: 'https://x.com', icon: XIcon },
-  { label: 'Urpi on LinkedIn', href: 'https://linkedin.com', icon: LinkedInIcon },
-  { label: 'Urpi on Instagram', href: 'https://instagram.com', icon: InstagramIcon },
-  { label: 'Urpi on GitHub', href: 'https://github.com', icon: GitHubIcon },
+  { label: t('Urpi on X'), href: 'https://x.com', icon: XIcon },
+  { label: t('Urpi on LinkedIn'), href: 'https://linkedin.com', icon: LinkedInIcon },
+  { label: t('Urpi on Instagram'), href: 'https://instagram.com', icon: InstagramIcon },
+  { label: t('Urpi on GitHub'), href: 'https://github.com', icon: GitHubIcon },
 ]
 
 export function MarketingFooter() {
-  return <SiteFooter homeHref="/" linksLabel="Footer navigation" links={footerLinks} social={socialLinks} />
+  return <SiteFooter homeHref="/" linksLabel={t('Footer navigation')} links={footerLinks} social={socialLinks} />
 }

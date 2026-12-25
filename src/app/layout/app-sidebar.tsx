@@ -22,6 +22,7 @@ import { usePaymentsToConfirm } from '@/features/payments'
 import { canOpen, isSupport, TenantSwitcher, useCurrentTenant } from '@/features/tenants'
 import { ShellSidebar } from '@/shared/components/shell/shell-sidebar'
 import { SidebarMenuBadge, useSidebar } from '@/shared/components/ui/sidebar'
+import { t } from '@/shared/i18n'
 
 interface NavItem {
   to: NonNullable<LinkProps['to']>
@@ -30,20 +31,20 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/chats', label: 'Chats', icon: MessagesSquareIcon },
-  { to: '/clients', label: 'Clients', icon: UsersIcon },
-  { to: '/calendar', label: 'Calendar', icon: CalendarDaysIcon },
-  { to: '/orders', label: 'Orders', icon: ShoppingBagIcon },
-  { to: '/payments', label: 'Payments', icon: BanknoteIcon },
-  { to: '/deals', label: 'Deals', icon: HandshakeIcon },
-  { to: '/knowledge', label: 'Knowledge', icon: BookOpenIcon },
-  { to: '/agent', label: 'Agent', icon: BotIcon },
-  { to: '/whatsapp', label: 'WhatsApp number', icon: PhoneIcon },
-  { to: '/templates', label: 'Message templates', icon: FileTextIcon },
-  { to: '/saved-replies', label: 'Saved replies', icon: MessageSquareTextIcon },
-  { to: '/notifications', label: 'Notifications', icon: BellIcon },
-  { to: '/business', label: 'Business', icon: StoreIcon },
-  { to: '/billing', label: 'Billing', icon: CreditCardIcon },
+  { to: '/chats', label: t('Chats'), icon: MessagesSquareIcon },
+  { to: '/clients', label: t('Clients'), icon: UsersIcon },
+  { to: '/calendar', label: t('Calendar'), icon: CalendarDaysIcon },
+  { to: '/orders', label: t('Orders'), icon: ShoppingBagIcon },
+  { to: '/payments', label: t('Payments'), icon: BanknoteIcon },
+  { to: '/deals', label: t('Deals'), icon: HandshakeIcon },
+  { to: '/knowledge', label: t('Knowledge'), icon: BookOpenIcon },
+  { to: '/agent', label: t('Agent'), icon: BotIcon },
+  { to: '/whatsapp', label: t('WhatsApp number'), icon: PhoneIcon },
+  { to: '/templates', label: t('Message templates'), icon: FileTextIcon },
+  { to: '/saved-replies', label: t('Saved replies'), icon: MessageSquareTextIcon },
+  { to: '/notifications', label: t('Notifications'), icon: BellIcon },
+  { to: '/business', label: t('Business'), icon: StoreIcon },
+  { to: '/billing', label: t('Billing'), icon: CreditCardIcon },
 ]
 
 // Every cached chat and template is the old business's, and the stream is per business: a reload
@@ -55,7 +56,7 @@ function handleTenantChange() {
 // The receipts that wait for a member, on the menu entry of the payments
 function ToConfirmBadge() {
   const waiting = usePaymentsToConfirm()
-  return waiting > 0 ? <SidebarMenuBadge aria-label={`${waiting} to confirm`}>{waiting}</SidebarMenuBadge> : null
+  return waiting > 0 ? <SidebarMenuBadge aria-label={t('{waiting} to confirm', { waiting })}>{waiting}</SidebarMenuBadge> : null
 }
 
 export function AppSidebar() {

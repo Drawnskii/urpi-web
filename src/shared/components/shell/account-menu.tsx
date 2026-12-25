@@ -11,6 +11,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/shared/components/ui/sidebar'
+import { t } from '@/shared/i18n'
 
 interface AccountSummaryProps {
   /** The email again for someone without one */
@@ -74,11 +75,11 @@ export function AccountMenu({ name, email, logout, children }: AccountMenuProps)
             {children}
             <DropdownMenuItem disabled={logout.isPending} onSelect={handleLogoutSelect}>
               <LogOutIcon aria-hidden="true" />
-              {logout.isPending ? 'Logging out…' : 'Log out'}
+              {logout.isPending ? t('Logging out…') : t('Log out')}
             </DropdownMenuItem>
             {logout.isError && (
               <p role="alert" className="px-2 py-1 text-body-sm text-destructive">
-                Couldn't log out. Try again.
+                {t('Couldn\'t log out. Try again.')}
               </p>
             )}
           </DropdownMenuContent>
