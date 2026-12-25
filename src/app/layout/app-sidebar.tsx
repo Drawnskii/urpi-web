@@ -106,8 +106,9 @@ export function AppSidebar() {
         >
           <CombinationMark aria-hidden="true" className="h-12 w-auto shrink-0" />
         </Link>
-        {/* Centered in what the logo leaves. Not in the phone sheet: a link or a tap outside closes it */}
-        <SidebarTrigger className="mx-auto max-md:hidden" />
+        {/* Centered in what the logo leaves, and 9px down, on the middle of its letters: the pigeon is above them.
+            Not in the phone sheet: a link or a tap outside closes it */}
+        <SidebarTrigger className="relative top-2.25 mx-auto max-md:hidden" />
       </SidebarHeader>
       {/* The app's logo is Urpi's; the business the user works in is its own block under it.
           Where the user works first, who they are last (the footer) */}

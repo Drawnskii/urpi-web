@@ -130,8 +130,9 @@ export function AdminPage() {
       return (
         <div className="flex min-h-svh flex-col">
           <header className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-3">
-            <p className="flex items-center gap-3">
-              <CombinationMark className="h-6 w-auto text-primary" aria-label="Urpi" />
+            {/* The logo's letters stand on its bottom edge: one baseline with the word */}
+            <p className="flex items-baseline gap-3">
+              <CombinationMark className="h-12 w-auto text-primary" aria-label="Urpi" />
               <span className="text-h4">Admin</span>
             </p>
             <div className="flex items-center gap-3">
