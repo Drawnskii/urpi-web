@@ -14,7 +14,7 @@ import {
 } from '@/features/payments'
 import { can, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
-import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
+import { ViewTabs } from '@/shared/components/view-tabs'
 import { t } from '@/shared/i18n'
 
 const TABS = {
@@ -24,6 +24,8 @@ const TABS = {
 } as const
 
 type Tab = keyof typeof TABS
+
+const TAB_OPTIONS = Object.entries(TABS).map(([value, { label }]) => ({ value: value as Tab, label }))
 
 // The business's payments: the receipts a member has to confirm first (oldest first), then who was asked and has not
 // answered, then what was decided. Every member confirms and rejects; who manages the business sets how it is paid
@@ -47,15 +49,7 @@ export function PaymentsPage() {
       <p className="text-body-sm text-muted-foreground">
         {t('Clients pay you directly and send the receipt in the chat. Urpi reads it, but only you confirm that the money is there: then the order goes on or the seat is taken.')}
       </p>
-      <Tabs value={tab} onValueChange={(value) => setTab(value as Tab)}>
-        <TabsList>
-          {Object.entries(TABS).map(([key, { label }]) => (
-            <TabsTrigger key={key} value={key}>
-              {label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <ViewTabs label={t('What to see')} value={tab} options={TAB_OPTIONS} onChange={setTab} />
       {isPending && <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>}
       {isError && (
         <p role="alert" className="text-body-sm text-destructive">

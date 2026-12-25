@@ -4,7 +4,7 @@ import { Clock3Icon, PlusIcon, TagsIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { bookingQueries } from '@/features/bookings'
-import { CALENDAR_TABS, resolveCalendar, type CalendarSearch, type CalendarSpan, type CalendarTab } from '@/features/calendar'
+import { CALENDAR_TABS, resolveCalendar, type CalendarSearch, type CalendarSpan } from '@/features/calendar'
 import {
   CancelCourseDialog,
   ClassesSettingsDialog,
@@ -22,7 +22,7 @@ import {
 import { SubjectPayments } from '@/features/payments'
 import { can, tenantQueries, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
-import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
+import { ViewTabs } from '@/shared/components/view-tabs'
 import { isMobileScreen } from '@/shared/hooks'
 import { t } from '@/shared/i18n'
 import { todayIn } from '@/shared/lib'
@@ -124,15 +124,7 @@ export function CalendarPage() {
         </div>
       </header>
       {modules.classes && (
-        <Tabs value={tab} onValueChange={(next) => handleChange({ tab: next as CalendarTab })}>
-          <TabsList aria-label={t('What to see')}>
-            {CALENDAR_TABS.map(({ value, label }) => (
-              <TabsTrigger key={value} value={value}>
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <ViewTabs label={t('What to see')} value={tab} options={CALENDAR_TABS} onChange={(next) => handleChange({ tab: next })} />
       )}
       {tab === 'calendar' && (
         <CalendarView

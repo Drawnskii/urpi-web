@@ -1,4 +1,5 @@
-import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
+import { ViewTabs } from '@/shared/components/view-tabs'
+import { t } from '@/shared/i18n'
 
 import { PERIODS, type Period } from '../model/stats'
 
@@ -9,15 +10,5 @@ interface PeriodTabsProps {
 
 // The days a page's numbers cover
 export function PeriodTabs({ period, onChange }: PeriodTabsProps) {
-  return (
-    <Tabs value={period} onValueChange={(value) => onChange(value as Period)}>
-      <TabsList>
-        {PERIODS.map(({ value, label }) => (
-          <TabsTrigger key={value} value={value}>
-            {label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
-  )
+  return <ViewTabs label={t('Period')} value={period} options={PERIODS} onChange={onChange} />
 }

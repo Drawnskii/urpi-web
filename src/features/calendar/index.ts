@@ -19,7 +19,6 @@ export {
   parseCalendarSearch,
   resolveCalendar,
   type CalendarSearch,
-  type CalendarTab,
 } from './model/calendar-search'
 
 // FullCalendar is heavy and only this page uses it: its own chunk, fetched when the page opens

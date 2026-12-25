@@ -2,7 +2,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from 'lucide-react'
 
 import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Button } from '@/shared/components/ui/button'
-import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
+import { ViewTabs } from '@/shared/components/view-tabs'
 import { t } from '@/shared/i18n'
 import { rangeLabel, stepDay, type CalendarView } from '@/shared/lib'
 
@@ -45,15 +45,12 @@ export function CalendarToolbar({ view, date, today, show, showOptions, onChange
             onChange={(next) => onChange({ show: next === 'all' ? undefined : next })}
           />
         )}
-        <Tabs value={view} onValueChange={(next) => onChange({ view: next as CalendarView })}>
-          <TabsList aria-label={t('How to see the calendar')}>
-            {CALENDAR_VIEWS.map((option) => (
-              <TabsTrigger key={option.value} value={option.value}>
-                {option.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <ViewTabs
+          label={t('How to see the calendar')}
+          value={view}
+          options={CALENDAR_VIEWS}
+          onChange={(next) => onChange({ view: next })}
+        />
       </div>
     </div>
   )

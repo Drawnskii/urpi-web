@@ -16,10 +16,15 @@ import {
   type DealsSearch,
   type DealsView,
 } from '@/features/deals'
-import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
+import { ViewTabs } from '@/shared/components/view-tabs'
 import { t } from '@/shared/i18n'
 
 const route = getRouteApi('/_app/deals')
+
+const VIEWS: { value: DealsView; label: string }[] = [
+  { value: 'board', label: t('Board') },
+  { value: 'table', label: t('Table') },
+]
 
 export function DealsPage() {
   const search = route.useSearch()
@@ -43,12 +48,12 @@ export function DealsPage() {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-h2">{t('Deals')}</h1>
         <div className="flex flex-wrap items-center gap-3">
-          <Tabs value={search.view} onValueChange={(view) => handleSearchChange({ view: view as DealsView, page: 1 })}>
-            <TabsList aria-label={t('How to see the deals')}>
-              <TabsTrigger value="board">{t('Board')}</TabsTrigger>
-              <TabsTrigger value="table">{t('Table')}</TabsTrigger>
-            </TabsList>
-          </Tabs>
+          <ViewTabs
+            label={t('How to see the deals')}
+            value={search.view}
+            options={VIEWS}
+            onChange={(view) => handleSearchChange({ view, page: 1 })}
+          />
           <DealSettingsButton />
           <AddDealDialog stages={stages} />
         </div>

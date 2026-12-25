@@ -6,7 +6,7 @@ import type { CalendarSpan } from '@/features/calendar'
 import { SlotView, type Plan, type Timetable } from '@/features/classes'
 import { ScheduleOverrideView } from '@/features/tenants'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
-import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
+import { ViewTabs } from '@/shared/components/view-tabs'
 import { t } from '@/shared/i18n'
 
 import { ClosureImpact } from './closure-impact'
@@ -54,20 +54,15 @@ export function NewDialog({
       <DialogContent>
         {/* The tabs give way while a view opened over one of them has its back arrow */}
         {kinds.length > 1 && (
-          <Tabs
+          <ViewTabs
+            label={t('What to add')}
             value={kind}
-            onValueChange={(next) => setKind(next as NewKind)}
+            options={kinds.map((each) => ({ value: each, label: KIND_LABELS[each] }))}
+            onChange={setKind}
             className="pr-8 in-[[data-slot=dialog-content]:has([data-back])]:hidden"
-          >
-            <TabsList aria-label={t('What to add')}>
-              {kinds.map((each) => (
-                // The labels wrap on a phone, where the three don't fit beside the dialog's X
-                <TabsTrigger key={each} value={each} className="whitespace-normal">
-                  {KIND_LABELS[each]}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+            // The labels wrap on a phone, where the three don't fit beside the dialog's X
+            triggerClassName="whitespace-normal"
+          />
         )}
         {kind === 'appointment' && (
           <BookAppointmentView
