@@ -24,6 +24,7 @@ import { can, tenantQueries, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
 import { isMobileScreen } from '@/shared/hooks'
+import { t } from '@/shared/i18n'
 import { todayIn } from '@/shared/lib'
 
 import { CalendarPageSkeleton } from './calendar-page-skeleton'
@@ -87,28 +88,28 @@ export function CalendarPage() {
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 md:p-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-h2">Calendar</h1>
+        <h1 className="text-h2">{t('Calendar')}</h1>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" onClick={() => setOpen({ kind: 'hours' })}>
             <Clock3Icon aria-hidden="true" />
-            Hours and rules
+            {t('Hours and rules')}
           </Button>
           {modules.classes && canManageBusiness && (
             <Button variant="outline" onClick={() => setOpen({ kind: 'types' })}>
               <TagsIcon aria-hidden="true" />
-              Class types
+              {t('Class types')}
             </Button>
           )}
           {tab === 'calendar' && kinds.length > 0 && (
             <Button onClick={() => setOpen({ kind: 'new' })}>
               <PlusIcon aria-hidden="true" />
-              New
+              {t('New')}
             </Button>
           )}
           {tab === 'plans' && canManageBusiness && (
             <Button onClick={() => setOpen({ kind: 'plan' })}>
               <PlusIcon aria-hidden="true" />
-              Add a plan
+              {t('Add a plan')}
             </Button>
           )}
           {tab === 'enrollments' && timetable && (
@@ -124,7 +125,7 @@ export function CalendarPage() {
       </header>
       {modules.classes && (
         <Tabs value={tab} onValueChange={(next) => handleChange({ tab: next as CalendarTab })}>
-          <TabsList aria-label="What to see">
+          <TabsList aria-label={t('What to see')}>
             {CALENDAR_TABS.map(({ value, label }) => (
               <TabsTrigger key={value} value={value}>
                 {label}

@@ -6,11 +6,12 @@ import { ClientDeals } from '@/features/deals'
 import { ClientPayments } from '@/features/payments'
 import { useCurrentTenant } from '@/features/tenants'
 import { useLiveEventsStatus, type LiveEventsStatus } from '@/shared/api'
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 const STREAM_NOTICES: Partial<Record<LiveEventsStatus, string>> = {
-  reconnecting: 'Reconnecting…',
-  ended: 'Your session ended. Sign in again.',
+  reconnecting: t('Reconnecting…'),
+  ended: t('Your session ended. Sign in again.'),
 }
 
 export function ChatsPage() {
@@ -25,7 +26,7 @@ export function ChatsPage() {
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
       {/* One h1 per page; the list and the conversation need no visible title */}
-      <h1 className="sr-only">Chats</h1>
+      <h1 className="sr-only">{t('Chats')}</h1>
       <output className="border-b px-3 py-1 text-body-sm empty:hidden">{streamNotice}</output>
       <AgentOffNotice />
       <AgentPausedNotice />
@@ -39,8 +40,8 @@ export function ChatsPage() {
               chat.client_phone_number && (
                 <>
                   {hasCrm && <ClientDeals clientId={chat.client_id} phoneNumber={chat.client_phone_number} />}
-                  <section aria-label="Payments" className="flex flex-col gap-1">
-                    <h4 className="text-body-sm font-medium">Payments</h4>
+                  <section aria-label={t('Payments')} className="flex flex-col gap-1">
+                    <h4 className="text-body-sm font-medium">{t('Payments')}</h4>
                     <ClientPayments clientId={chat.client_id} />
                   </section>
                 </>
@@ -49,7 +50,7 @@ export function ChatsPage() {
           />
         </aside>
         <section className={cn('min-h-0 min-w-0 flex-col lg:flex', hasSelectedChat ? 'flex' : 'hidden')}>
-          {hasSelectedChat ? <Outlet /> : <p className="m-auto text-muted-foreground">Select a chat</p>}
+          {hasSelectedChat ? <Outlet /> : <p className="m-auto text-muted-foreground">{t('Select a chat')}</p>}
         </section>
       </div>
     </div>

@@ -7,15 +7,16 @@ import { SlotView, type Plan, type Timetable } from '@/features/classes'
 import { ScheduleOverrideView } from '@/features/tenants'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Tabs, TabsList, TabsTrigger } from '@/shared/components/ui/tabs'
+import { t } from '@/shared/i18n'
 
 import { ClosureImpact } from './closure-impact'
 
 export type NewKind = 'appointment' | 'class' | 'hours'
 
 const KIND_LABELS: Record<NewKind, string> = {
-  appointment: 'Appointment',
-  class: 'Class',
-  hours: 'Special hours',
+  appointment: t('Appointment'),
+  class: t('Class'),
+  hours: t('Special hours'),
 }
 
 interface NewDialogProps {
@@ -58,7 +59,7 @@ export function NewDialog({
             onValueChange={(next) => setKind(next as NewKind)}
             className="pr-8 in-[[data-slot=dialog-content]:has([data-back])]:hidden"
           >
-            <TabsList aria-label="What to add">
+            <TabsList aria-label={t('What to add')}>
               {kinds.map((each) => (
                 // The labels wrap on a phone, where the three don't fit beside the dialog's X
                 <TabsTrigger key={each} value={each} className="whitespace-normal">
@@ -75,7 +76,7 @@ export function NewDialog({
             initialTime={span?.start}
             onClose={onClose}
             onBooked={(appointment) => {
-              toast.success('Appointment booked')
+              toast.success(t('Appointment booked'))
               onBooked(appointment.day)
               onClose()
             }}

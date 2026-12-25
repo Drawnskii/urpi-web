@@ -4,6 +4,7 @@ import { LoaderCircleIcon } from 'lucide-react'
 
 import { billingQueries } from '@/features/billing'
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 import { formatShortDate } from '@/shared/lib'
 
 interface BillingReturnPageProps {
@@ -20,27 +21,29 @@ export function BillingReturnPage({ clientTransactionId, cardToken }: BillingRet
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-start gap-3 p-6">
-      <h1>Your payment</h1>
+      <h1>{t('Your payment')}</h1>
       <output className="flex items-center gap-2">
         {isFetching && (
           <>
             <LoaderCircleIcon aria-hidden="true" className="size-5 animate-spin" />
-            Checking with Payphone…
+            {t('Checking with Payphone…')}
           </>
         )}
         {!isFetching && charge?.status === 'APPROVED' &&
-          `Payment received. Your plan is paid${charge.period_end ? ` until ${formatShortDate(charge.period_end)}` : ''}.`}
-        {!isFetching && charge?.status === 'FAILED' && 'The payment didn’t go through. Nothing was charged to your plan.'}
-        {!isFetching && charge?.status === 'PENDING' && 'Payphone hasn’t confirmed it yet.'}
+          charge.period_end
+            ? t('Payment received. Your plan is paid until {shortDate}.', { shortDate: formatShortDate(charge.period_end) })
+            : t('Payment received. Your plan is paid.')}
+        {!isFetching && charge?.status === 'FAILED' && t('The payment didn’t go through. Nothing was charged to your plan.')}
+        {!isFetching && charge?.status === 'PENDING' && t('Payphone hasn’t confirmed it yet.')}
       </output>
       {error && <p role="alert" className="text-destructive">{error.message}</p>}
       {!isFetching && (error || charge?.status === 'PENDING') && (
         <Button type="button" variant="secondary" onClick={() => void refetch()}>
-          Check again
+          {t('Check again')}
         </Button>
       )}
       <Button asChild variant="outline">
-        <Link to="/billing">Back to billing</Link>
+        <Link to="/billing">{t('Back to billing')}</Link>
       </Button>
     </div>
   )

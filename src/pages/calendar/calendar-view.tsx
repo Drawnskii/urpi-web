@@ -29,6 +29,7 @@ import { ReceiptToConfirm, SubjectPayments } from '@/features/payments'
 import type { ScheduleOverrideDay } from '@/features/tenants'
 import { Skeleton } from '@/shared/components/ui/skeleton'
 import { isMobileScreen, useWriteLock } from '@/shared/hooks'
+import { t } from '@/shared/i18n'
 import type { CalendarView as View } from '@/shared/lib'
 
 const BROWSER_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
@@ -129,7 +130,7 @@ export function CalendarView({
           </p>
         )}
         {timezone !== BROWSER_ZONE && (
-          <p className="text-body-sm text-muted-foreground">Times are in {timezone.replaceAll('_', ' ')}.</p>
+          <p className="text-body-sm text-muted-foreground">{t('Times are in {timezone}.', { timezone: timezone.replaceAll('_', ' ') })}</p>
         )}
       </div>
       <div className="min-h-96 flex-1">

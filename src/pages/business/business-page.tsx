@@ -16,6 +16,7 @@ import {
   useCurrentTenant,
   type BusinessModule,
 } from '@/features/tenants'
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 export function BusinessPage() {
@@ -30,7 +31,7 @@ export function BusinessPage() {
   function outsidePlan(module: BusinessModule) {
     if (!entitlements || entitlements.modules.includes(module)) return null
     const name = plans?.find((plan) => plan.modules.includes(module))?.name
-    const text = name ? `In the ${name} plan` : 'Not in your plan'
+    const text = name ? t('In the {name} plan', { name }) : t('Not in your plan')
     const className = 'shrink-0 text-body-sm'
     if (!can(tenant, 'MANAGE_BILLING') || isSupport(tenant)) {
       return <span className={cn(className, 'text-muted-foreground')}>{text}</span>
@@ -45,12 +46,12 @@ export function BusinessPage() {
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col gap-8 p-6">
       <header className="flex flex-col gap-2">
-        <h1>Business</h1>
-        <p className="text-muted-foreground">What {tenant?.name} does, and what the agent can do for it.</p>
+        <h1>{t('Business')}</h1>
+        <p className="text-muted-foreground">{t('What {name} does, and what the agent can do for it.', { name: tenant?.name ?? '' })}</p>
       </header>
       <div className="grid gap-10 md:grid-cols-2">
         <section className="flex min-w-0 flex-col gap-3 md:col-span-2">
-          <h2>Details</h2>
+          <h2>{t('Details')}</h2>
           <BusinessDetailsForm />
         </section>
         {/* The address and how to reach it: the same profile the agent answers from */}
@@ -58,32 +59,32 @@ export function BusinessPage() {
           <ProfileSection profile={knowledge.profile} canManage={can(tenant, 'MANAGE_AGENT')} />
         </div>
         <section className="flex min-w-0 flex-col gap-3">
-          <h2>Modules</h2>
+          <h2>{t('Modules')}</h2>
           <BusinessModuleList outsidePlan={outsidePlan} />
         </section>
         <section className="flex min-w-0 flex-col gap-3">
-          <h2>Type</h2>
+          <h2>{t('Type')}</h2>
           <BusinessTypeForm />
         </section>
         {takesBookings && (
           <section className="flex min-w-0 flex-col gap-3 md:col-span-2">
-            <h2>Bookings</h2>
+            <h2>{t('Bookings')}</h2>
             <BookingSettingsList />
           </section>
         )}
         {can(tenant, 'MANAGE_TEAM') && (
           <section className="flex min-w-0 flex-col gap-3">
-            <h2>Team</h2>
+            <h2>{t('Team')}</h2>
             <TeamList seats={entitlements?.seats ?? null} />
           </section>
         )}
         <section className="flex min-w-0 flex-col gap-3 md:col-span-2">
-          <h2>Security</h2>
+          <h2>{t('Security')}</h2>
           <SecuritySection canChange={!isSupport(tenant)} /> {/* support reads it and changes none of it */}
         </section>
         {tenant && !isSupport(tenant) && (
           <section className="flex min-w-0 flex-col gap-3 md:col-span-2">
-            <h2>Danger zone</h2>
+            <h2>{t('Danger zone')}</h2>
             <DangerZone businessName={tenant.name} />
           </section>
         )}

@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { bookingQueries } from '@/features/bookings'
 import { classCells } from '@/features/calendar'
 import { CancelClassDays, classesQueries } from '@/features/classes'
+import { tn } from '@/shared/i18n'
 import { addDays } from '@/shared/lib'
 
 interface ClosureImpactProps {
@@ -37,16 +38,22 @@ export function ClosureImpact({ from, to, closed, modules }: ClosureImpactProps)
     <output className="flex flex-col gap-2 rounded-md bg-muted p-3 text-body-sm">
       {booked > 0 && (
         <span>
-          {booked === 1 ? '1 appointment is' : `${booked} appointments are`} booked on those dates and{' '}
-          {booked === 1 ? 'stays' : 'stay'} booked: move or cancel {booked === 1 ? 'it' : 'them'}, and tell your clients.
+          {tn(
+            booked,
+            '1 appointment is booked on those dates and stays booked: move or cancel it, and tell your clients.',
+            '{count} appointments are booked on those dates and stay booked: move or cancel them, and tell your clients.',
+          )}
         </span>
       )}
       {seats > 0 && (
         <>
           <span>
-            {classes.length === 1 ? '1 class' : `${classes.length} classes`} with {seats} seats taken won’t meet.
-            Cancel {classes.length === 1 ? 'it' : 'them'} first: a closed date no longer lists{' '}
-            {classes.length === 1 ? 'it' : 'them'}.
+            {tn(
+              classes.length,
+              '1 class with {seats} seats taken won’t meet. Cancel it first: a closed date no longer lists it.',
+              '{count} classes with {seats} seats taken won’t meet. Cancel them first: a closed date no longer lists them.',
+              { seats },
+            )}
           </span>
           <CancelClassDays classes={classes.map(({ slot, day }) => ({ slotId: slot.id, day }))} />
         </>

@@ -3,10 +3,11 @@ import { useState } from 'react'
 
 import { classesQueries, ENROLLMENT_STATUS_LABELS, EnrollmentsTable, type Enrollment, type EnrollmentStatus } from '@/features/classes'
 import { LabelledSelect } from '@/shared/components/labelled-select'
+import { t } from '@/shared/i18n'
 
 type Shown = EnrollmentStatus | 'ALL'
 
-const SHOWN_LABELS: Record<Shown, string> = { ALL: 'All', ...ENROLLMENT_STATUS_LABELS }
+const SHOWN_LABELS: Record<Shown, string> = { ALL: t('All'), ...ENROLLMENT_STATUS_LABELS }
 
 interface EnrollmentsTabProps {
   onOpen: (enrollment: Enrollment) => void
@@ -21,11 +22,11 @@ export function EnrollmentsTab({ onOpen }: EnrollmentsTabProps) {
 
   return (
     <div className="flex flex-col gap-4">
-      <LabelledSelect id="enrollments-status" label="Show" value={shown} options={SHOWN_LABELS} onChange={setShown} />
-      {isPending && <p className="text-body-sm text-muted-foreground">Loading…</p>}
+      <LabelledSelect id="enrollments-status" label={t('Show')} value={shown} options={SHOWN_LABELS} onChange={setShown} />
+      {isPending && <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>}
       {isError && (
         <p role="alert" className="text-body-sm text-destructive">
-          The enrollments could not be loaded.
+          {t('The enrollments could not be loaded.')}
         </p>
       )}
       {enrollments && <EnrollmentsTable enrollments={enrollments} onOpen={onOpen} />}

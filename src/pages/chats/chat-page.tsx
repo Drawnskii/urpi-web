@@ -6,6 +6,7 @@ import { ChatConversation, chatDisplayName, chatQueries, ChatResponderBadge } fr
 import { CreateLeadButton } from '@/features/deals'
 import { useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 const route = getRouteApi('/_app/chats/$chatId')
 
@@ -21,7 +22,7 @@ export function ChatPage() {
           list too */}
       <header className="flex h-12 shrink-0 items-center gap-2 border-b px-2">
         <Button asChild variant="ghost" size="icon-sm" className="lg:hidden">
-          <Link to="/chats" aria-label="Back to chats">
+          <Link to="/chats" aria-label={t('Back to chats')}>
             <ArrowLeftIcon aria-hidden="true" />
           </Link>
         </Button>
@@ -31,7 +32,7 @@ export function ChatPage() {
           <CreateLeadButton
             chatId={chat.id}
             clientId={chat.client_id}
-            clientLabel={chat.client_name ?? chat.client_phone_number ?? 'The client'}
+            clientLabel={chat.client_name ?? chat.client_phone_number ?? t('The client')}
           />
         )}
       </header>
