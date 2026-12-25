@@ -117,6 +117,25 @@ function WebhookErrors({ errors }: { errors: Operations['webhook_errors'] }) {
   )
 }
 
+// The classifier is a provider apart from the model that writes: its calls and cost are read on their own
+function IntentClassification({ operations }: { operations: Operations }) {
+  const classification = operations.ai.find(({ operation }) => operation === 'INTENT_CLASSIFICATION')
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <StatCard
+        label="Intent classification calls"
+        help={PLATFORM_DEFINITIONS.classification}
+        value={formatCount(classification?.calls ?? 0)}
+      />
+      <StatCard
+        label="Intent classification cost"
+        help={PLATFORM_DEFINITIONS.classification}
+        value={formatCost(classification?.cost_usd ?? '0')}
+      />
+    </div>
+  )
+}
+
 function AICalls({ operations }: { operations: Operations }) {
   return (
     <section aria-labelledby="ai-title" className="flex flex-col gap-2">
@@ -234,6 +253,7 @@ export function OperationNumbers({ range }: { range: PlatformRange }) {
           format={formatCount}
         />
       </div>
+      <IntentClassification operations={operations} />
       <DayBars
         title="AI cost per day"
         days={operations.ai_cost_per_day.map(({ day, amount }) => ({ day, value: Number(amount) }))}

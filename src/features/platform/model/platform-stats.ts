@@ -137,7 +137,7 @@ export const WEBHOOK_ERROR_LABELS: Record<WebhookErrorKind, string> = {
 }
 
 export const AI_OPERATION_LABELS: Record<string, string> = {
-  INTENT_CLASSIFICATION: 'Intent routing',
+  INTENT_CLASSIFICATION: 'Intent classification',
   REPLY_GENERATION: 'Replies',
   MEMORY_SUMMARY: 'Chat memory',
   KNOWLEDGE_EXTRACTION: 'Reading documents',
@@ -158,6 +158,7 @@ export const PLATFORM_DEFINITIONS = {
   waiting: 'Chats handed off to a person right now, whatever the days.',
   failedSends: 'Messages that failed in the days: Meta refused them or they never left.',
   aiCost: 'What the AI’s paid calls cost in the days, in every business and the owners’ test chats.',
+  classification: 'The calls that work out what a client’s message asks for, made in the days to a provider of their own, failed ones too.',
   costMonth: 'This month so far, UTC. AI is the ledger; storage is chat files and uploaded documents, at the bucket’s price.',
   margin: 'Its plan’s net price less the payment fee, the AI and the storage: as if every business paid, pilots too.',
 } as const
