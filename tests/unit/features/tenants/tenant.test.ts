@@ -22,6 +22,7 @@ import {
 const pizza: UserTenant = {
   tenant_id: 'tenant-1',
   name: '  panadería Lupita',
+  country: 'EC',
   member_id: 'member-1',
   role: 'MEMBER',
   permissions: [],

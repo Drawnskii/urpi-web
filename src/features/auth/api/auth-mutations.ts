@@ -3,18 +3,24 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { turnOffPush } from '@/features/notifications'
 import { resetCurrentTenant, tenantKeys } from '@/features/tenants'
 import { leavePage } from '@/shared/api'
+import { followLanguage, type Language } from '@/shared/i18n'
 
+import type { ChangeNameInput } from '../model/user'
 import { authApi } from './auth-api'
 import { authQueries } from './auth-queries'
 
-// The team lists the name too
-export function useChangeName() {
+// The team lists the name too. A new language reloads the page in it
+export function useChangeProfile() {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: authApi.changeName,
+    mutationFn: async ({ language, ...name }: ChangeNameInput & { language: Language }) => {
+      const user = await authApi.changeName(name)
+      return language === user.language ? user : authApi.changeLanguage(language)
+    },
     onSuccess: (user) => {
       queryClient.setQueryData(authQueries.me().queryKey, user)
+      followLanguage(user.language)
       return queryClient.invalidateQueries({ queryKey: tenantKeys.members() })
     },
   })

@@ -1,4 +1,6 @@
 // Mirrors app/modules/tenant/api/schemas.py. The user's word for a tenant is "business": say that in the UI
+import { currentLanguage, t } from '@/shared/i18n'
+
 import type { Business, BusinessModule, BusinessType } from './business'
 
 // SUPPORT: Urpi's staff inside the business, only through a support session. REMOVED: taken out of it. Neither is
@@ -23,6 +25,7 @@ export type Permission =
 export interface UserTenant extends Business {
   tenant_id: string
   name: string
+  country: string // one of COUNTRIES: dates and money are written as there
   member_id: string
   role: TenantMemberRole
   permissions: Permission[]
@@ -63,16 +66,16 @@ export const EMAIL_MAX_LENGTH = 254
 
 // Only what is plainly not an address: the backend has the last word
 export function checkInviteEmail(email: string): string | undefined {
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Write their email address, like ana@example.com.'
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return t('Write their email address, like ana@example.com.')
 }
 
 // Where a business can be (ISO 3166-1), the backend's COUNTRIES: each named by the browser, in name order
-const regionNames = new Intl.DisplayNames('en', { type: 'region' })
+const regionNames = new Intl.DisplayNames(currentLanguage(), { type: 'region' })
 export const COUNTRIES: Record<string, string> = Object.fromEntries(
   'AR BO CL CO CR CU DO EC ES GT HN MX NI PA PE PR PY SV US UY VE'
     .split(' ')
     .map((code) => [code, regionNames.of(code)!] as const)
-    .sort(([, a], [, b]) => a.localeCompare(b)),
+    .sort(([, a], [, b]) => a.localeCompare(b, currentLanguage())),
 )
 export const DEFAULT_COUNTRY = 'EC'
 
@@ -99,11 +102,11 @@ export type BusinessDetailsInput = Pick<BusinessDetails, 'name' | 'timezone' | '
 
 export function checkBusinessDetails({ name, timezone }: BusinessDetailsInput) {
   const errors: Partial<BusinessDetailsInput> = {}
-  if (!name.trim()) errors.name = 'Write the business’s name.'
+  if (!name.trim()) errors.name = t('Write the business’s name.')
   try {
     Intl.DateTimeFormat('en', { timeZone: timezone }) // throws for one it doesn't know
   } catch {
-    errors.timezone = 'Pick a time zone from the list, like America/Guayaquil.'
+    errors.timezone = t('Pick a time zone from the list, like America/Guayaquil.')
   }
   return errors
 }
@@ -153,10 +156,10 @@ export function teamOf(members: TenantMember[]) {
 }
 
 const ROLE_LABELS: Record<TenantMemberRole, string> = {
-  OWNER: 'Owner',
-  MEMBER: 'Member',
-  SUPPORT: 'Urpi Support',
-  REMOVED: 'Removed',
+  OWNER: t('Owner'),
+  MEMBER: t('Member'),
+  SUPPORT: t('Urpi Support'),
+  REMOVED: t('Removed'),
 }
 
 export function roleLabel(role: TenantMemberRole) {
@@ -170,21 +173,27 @@ export function otherRole(role: TenantMemberRole): AssignableRole {
 
 // What to say before giving a member that role. name: null for oneself
 export function describeRoleChange(role: TenantMemberRole, name: string | null) {
-  const who = name ?? 'You'
+  // oneself and a teammate are two sentences: Spanish words the verb by who it is
   if (role === 'OWNER') {
     return {
-      action: 'Make owner',
-      effect: `${who} will be able to change everything: the business, WhatsApp, templates and roles, yours too.`,
+      action: t('Make owner'),
+      effect:
+        name === null
+          ? t('You will be able to change everything: the business, WhatsApp, templates and roles, yours too.')
+          : t('{who} will be able to change everything: the business, WhatsApp, templates and roles, yours too.', { who: name }),
     }
   }
   return {
-    action: 'Make member',
-    effect: `${who} will keep chats, appointments and orders, and lose the business’s settings.`,
+    action: t('Make member'),
+    effect:
+      name === null
+        ? t('You will keep chats, appointments and orders, and lose the business’s settings.')
+        : t('{who} will keep chats, appointments and orders, and lose the business’s settings.', { who: name }),
   }
 }
 
 // What to call a teammate without a name
-export const UNNAMED_MEMBER = 'A teammate'
+export const UNNAMED_MEMBER = t('A teammate')
 
 // "Ana García": the parts they have; null without a name
 export function memberFullName(member: TenantMember) {

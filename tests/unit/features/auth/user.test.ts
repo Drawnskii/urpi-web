@@ -4,7 +4,7 @@ import { loginUrl } from '@/features/auth/model/login-url'
 import { userDisplayName, type User } from '@/features/auth/model/user'
 
 function user(overrides: Partial<User> = {}): User {
-  return { id: 'user-1', email: 'ana@example.test', first_name: null, last_name: null, ...overrides }
+  return { id: 'user-1', email: 'ana@example.test', first_name: null, last_name: null, language: 'en', ...overrides }
 }
 
 describe('userDisplayName', () => {

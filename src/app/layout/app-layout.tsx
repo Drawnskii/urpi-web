@@ -7,16 +7,17 @@ import { SupportBanner, supportQueries } from '@/features/support'
 import { can, canOpen, isSupport, useCurrentTenant } from '@/features/tenants'
 import { CardNeededBanner } from '@/features/whatsapp-connection'
 import { ConnectionLockContext, WriteLockContext } from '@/shared/hooks'
+import { setCountry, t } from '@/shared/i18n'
 
 import { useLiveEvents } from '../live-events'
 import { AppShell } from './app-shell'
 
-const VIEW_ONLY = 'View only: switch to act'
+const VIEW_ONLY = t('View only: switch to act')
 // What each control says while nobody in the business can save anything
 const LOCKS: Record<BusinessLock, string> = {
-  SUSPENDED: 'Read-only: Urpi suspended this business',
-  PLAN_LAPSED: 'Read-only: your plan has lapsed',
-  CARD_NEEDED: 'Read-only: add a payment method at Meta',
+  SUSPENDED: t('Read-only: Urpi suspended this business'),
+  PLAN_LAPSED: t('Read-only: your plan has lapsed'),
+  CARD_NEEDED: t('Read-only: add a payment method at Meta'),
 }
 
 // Every signed-in page: the shell around it, and the business's live stream underneath. A page the
@@ -24,6 +25,8 @@ const LOCKS: Record<BusinessLock, string> = {
 export function AppLayout() {
   useLiveEvents() // one stream per tab, whichever page is open
   const tenant = useCurrentTenant()
+  // Set while rendering, before any page under this one writes a date or an amount
+  if (tenant) setCountry(tenant.country)
   const pathname = useLocation({ select: (location) => location.pathname })
   const isVisit = isSupport(tenant)
   const { data: session } = useQuery({ ...supportQueries.session(), enabled: isVisit })
@@ -46,7 +49,7 @@ export function AppLayout() {
     >
       {tenant?.suspended && (
         <p role="alert" className="border-b bg-destructive/10 px-4 py-2 text-body-sm text-destructive">
-          Urpi suspended this business: you can read, but nothing is saved or sent. Contact Urpi.
+          {t('Urpi suspended this business: you can read, but nothing is saved or sent. Contact Urpi.')}
         </p>
       )}
       {notice && <BillingBanner notice={notice} canPay={can(tenant, 'MANAGE_BILLING') && !isVisit} />}

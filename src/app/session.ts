@@ -4,6 +4,7 @@ import { redirect, type ParsedLocation } from '@tanstack/react-router'
 import { authQueries, loginUrl } from '@/features/auth'
 import { chooseTenant, getCurrentTenantId, resetCurrentTenant, setCurrentTenant, tenantQueries } from '@/features/tenants'
 import { isApiError, leavePage } from '@/shared/api'
+import { followLanguage } from '@/shared/i18n'
 
 // Two trips to sign in this close together mean the backend rejected the session it just issued:
 // stop on /signed-out instead of looping (WorkOS would answer too_many_requests)
@@ -46,10 +47,12 @@ export function redirectToLogin(returnTo: string = currentPath()): Promise<never
   return new Promise<never>(() => {})
 }
 
-// A signed-in user, or off to sign in and back here
+// A signed-in user, or off to sign in and back here. One who reads in another language than this browser held
+// gets the page again in theirs, and nothing renders meanwhile
 export async function requireUser(queryClient: QueryClient, location: ParsedLocation) {
   try {
-    await queryClient.ensureQueryData(authQueries.me())
+    const user = await queryClient.ensureQueryData(authQueries.me())
+    if (followLanguage(user.language)) return new Promise<never>(() => {})
   } catch (error) {
     if (isApiError(error) && error.isUnauthorized) return redirectToLogin(location.href)
     throw error

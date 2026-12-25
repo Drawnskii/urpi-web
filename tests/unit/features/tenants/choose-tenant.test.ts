@@ -7,6 +7,7 @@ function tenant(id: string): UserTenant {
   return {
     tenant_id: id,
     name: `Business ${id}`,
+    country: 'EC',
     member_id: `member-${id}`,
     role: 'OWNER',
     permissions: [],

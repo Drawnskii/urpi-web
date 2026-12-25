@@ -3,10 +3,12 @@ import { useState } from 'react'
 
 import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
+import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
+import { LANGUAGE_NAMES, t, tx } from '@/shared/i18n'
 
-import { useChangeName } from '../api/auth-mutations'
+import { useChangeProfile } from '../api/auth-mutations'
 import { NAME_MAX_LENGTH, type User } from '../model/user'
 
 interface ProfileDialogProps {
@@ -15,7 +17,7 @@ interface ProfileDialogProps {
   onClose: () => void
 }
 
-// Who the user is to their team. The content mounts on opening: the form starts from the saved name each time
+// Who the user is to their team, and what they read Urpi in. The content mounts on opening: the form starts from the saved name each time
 export function ProfileDialog({ user, isOpen, onClose }: ProfileDialogProps) {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -29,33 +31,36 @@ export function ProfileDialog({ user, isOpen, onClose }: ProfileDialogProps) {
 function ProfileForm({ user, onClose }: Omit<ProfileDialogProps, 'isOpen'>) {
   const [firstName, setFirstName] = useState(user.first_name ?? '')
   const [lastName, setLastName] = useState(user.last_name ?? '')
+  const [language, setLanguage] = useState(user.language)
   const [error, setError] = useState<string>()
-  const change = useChangeName()
+  const change = useChangeProfile()
 
   function handleSubmit() {
-    const missing = firstName.trim() ? undefined : 'Write your name.'
+    const missing = firstName.trim() ? undefined : t('Write your name.')
     setError(missing)
     if (missing) return
-    change.mutate({ first_name: firstName, last_name: lastName || null }, { onSuccess: onClose })
+    change.mutate({ first_name: firstName, last_name: lastName || null, language }, { onSuccess: onClose })
   }
 
   return (
     <DialogView
-      title="Your profile"
+      title={t('Your profile')}
       description={
         <p>
-          Your team sees this name. Your WhatsApp number for alerts is set in{' '}
-          <Link to="/notifications" className="underline underline-offset-4" onClick={onClose}>
-            Notifications
-          </Link>
-          .
+          {tx('Your team sees this name. Your WhatsApp number for alerts is set in {notifications}.', {
+            notifications: (
+              <Link to="/notifications" className="underline underline-offset-4" onClick={onClose}>
+                {t('Notifications')}
+              </Link>
+            ),
+          })}
         </p>
       }
       onCancel={onClose}
-      submit={{ label: 'Save', pendingLabel: 'Saving…', isPending: change.isPending, onSubmit: handleSubmit }}
+      submit={{ label: t('Save'), pendingLabel: t('Saving…'), isPending: change.isPending, onSubmit: handleSubmit }}
       error={change.error?.message}
     >
-      <FormField id="profile-first-name" label="First name" error={error}>
+      <FormField id="profile-first-name" label={t('First name')} error={error}>
         <Input
           id="profile-first-name"
           value={firstName}
@@ -66,7 +71,7 @@ function ProfileForm({ user, onClose }: Omit<ProfileDialogProps, 'isOpen'>) {
           onChange={(event) => setFirstName(event.target.value)}
         />
       </FormField>
-      <FormField id="profile-last-name" label="Last name">
+      <FormField id="profile-last-name" label={t('Last name')}>
         <Input
           id="profile-last-name"
           value={lastName}
@@ -75,6 +80,7 @@ function ProfileForm({ user, onClose }: Omit<ProfileDialogProps, 'isOpen'>) {
           onChange={(event) => setLastName(event.target.value)}
         />
       </FormField>
+      <LabelledSelect id="profile-language" label={t('Language')} value={language} options={LANGUAGE_NAMES} onChange={setLanguage} className="w-full" />
     </DialogView>
   )
 }

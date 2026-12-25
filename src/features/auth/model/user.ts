@@ -1,9 +1,12 @@
+import type { Language } from '@/shared/i18n'
+
 // Mirrors UserOut (app/modules/auth/api/schemas.py): who is signed in. Their businesses come from GET /tenants
 export interface User {
   id: string
   email: string
   first_name: string | null
   last_name: string | null
+  language: Language // what they read Urpi in, on any device
 }
 
 // Mirrors ChangeNameIn
