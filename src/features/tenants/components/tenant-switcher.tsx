@@ -62,7 +62,6 @@ export function TenantSwitcher({ onTenantChange, onNewBusiness }: TenantSwitcher
             <SidebarMenuButton
               size="lg"
               tooltip={current?.name ?? t('Business')}
-              aria-label={current ? t('Business: {name}. Switch business', { name: current.name }) : t('Choose a business')}
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               {current ? (
@@ -80,6 +79,8 @@ export function TenantSwitcher({ onTenantChange, onNewBusiness }: TenantSwitcher
                 <span className="truncate font-heading font-medium">{current?.name ?? t('No business yet')}</span>
                 {current && <span className="truncate font-mono text-caption">{roleLabel(current.role)}</span>}
               </span>
+              {/* Not an aria-label, which would replace the name and role the button shows */}
+              <span className="sr-only">{current ? t('Switch business') : t('Choose a business')}</span>
               <ChevronsUpDownIcon aria-hidden="true" className="ml-auto" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>

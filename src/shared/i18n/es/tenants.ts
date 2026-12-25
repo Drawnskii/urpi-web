@@ -65,7 +65,7 @@ export default {
   'Remove from team': 'Quitar del equipo',
   '{name} will no longer open this business. What they wrote keeps their name.':
     '{name} ya no podrá abrir este negocio. Lo que escribió conserva su nombre.',
-  'Business: {name}. Switch business': 'Negocio: {name}. Cambiar de negocio',
+  'Switch business': 'Cambiar de negocio',
   'Choose a business': 'Elige un negocio',
   'No business yet': 'Todavía no hay negocio',
   'Businesses': 'Negocios',
