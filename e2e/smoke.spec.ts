@@ -56,6 +56,10 @@ test('a new owner signs in, creates a business and is shown what comes next', as
 
   await expect(page.getByRole('heading', { name: 'Pon tu agente a responder' })).toBeVisible()
 
+  // The calendar is a library's: it has crashed on what it was handed while every other test passed
+  await page.goto('/calendar?view=list')
+  await expect(page.getByText('Nada esta semana')).toBeVisible()
+
   // Left as it was found, for the next run
   await page.goto('/business')
   await page.getByRole('button', { name: 'Eliminar negocio' }).click()

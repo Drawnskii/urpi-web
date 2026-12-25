@@ -18,6 +18,9 @@ import './business-calendar.css'
 
 const PLUGINS = [dayGridPlugin, timeGridPlugin, listPlugin, classicThemePlugin, interactionPlugin]
 
+// Held here: a new list on each render makes FullCalendar work its dates out again, without end
+const LOCALES = [esLocale]
+
 // FullCalendar's name for each view: the agenda is the week as a list
 const VIEWS: Record<CalendarView, string> = {
   day: 'timeGridDay',
@@ -97,7 +100,7 @@ export default function BusinessCalendar({
       }}
       eventDrop={handleMove}
       eventResize={handleMove}
-      locales={[esLocale]}
+      locales={LOCALES}
       locale={currentLocale()}
       eventTimeFormat={CLOCK}
       slotHeaderFormat={CLOCK}

@@ -69,7 +69,7 @@ export function HoursSheet({
             <section className="flex flex-col gap-2">
               <h3 className="text-h4">{t('Classes')}</h3>
               {canManageBusiness && (
-                <Button variant="outline" size="sm" className="self-start" onClick={onClassSettings}>
+                <Button variant="outline" size="sm" className="h-auto min-h-7 self-start py-1 text-left whitespace-normal" onClick={onClassSettings}>
                   <SettingsIcon aria-hidden="true" />
                   {t('Attendance, reminders and cancelling')}
                 </Button>
