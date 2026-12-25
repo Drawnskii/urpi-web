@@ -9,6 +9,7 @@ import {
 } from '@/features/bookings'
 import { classTypeColor, classTypeName, type DayChange, type Timetable, type TimetableSlot } from '@/features/classes'
 import type { ScheduleOverrideDay } from '@/features/tenants'
+import { t } from '@/shared/i18n'
 import { addDays, timeOfMinutes } from '@/shared/lib'
 
 // What is on the calendar, as FullCalendar takes it. Every time is a day and a clock time in the business's zone, which
@@ -101,7 +102,7 @@ export function classEvent(cell: ClassCell, timetable: Timetable, today: string)
     durationEditable: movable,
     extendedProps: {
       item: { kind: 'class', cell, name, stripe } satisfies CalendarItem,
-      status: cancelled ? 'Cancelled' : cell.change ? 'Moved' : '',
+      status: cancelled ? t('Cancelled') : cell.change ? t('Moved') : '',
     },
   }
 }
@@ -159,7 +160,7 @@ export function closureEvents(overrides: ScheduleOverrideDay[]) {
   return overrides
     .filter(({ windows }) => windows.length === 0)
     .map(({ day, reason }) => ({
-      title: reason ? `Closed: ${reason}` : 'Closed',
+      title: reason ? t('Closed: {reason}', { reason }) : t('Closed'),
       start: day,
       allDay: true, // the month shades only whole days
       display: 'background' as const,

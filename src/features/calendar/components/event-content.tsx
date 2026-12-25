@@ -2,6 +2,7 @@ import type { EventDisplayInfo } from '@fullcalendar/react'
 
 import { seatsLabel, seatsTone, type SeatsTone } from '@/features/classes'
 import { Badge } from '@/shared/components/ui/badge'
+import { t, tn } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import type { CalendarItem } from '../model/calendar-events'
@@ -79,10 +80,10 @@ export function renderEvent(info: EventDisplayInfo) {
         <span className="flex shrink-0 flex-wrap items-center gap-1">
           <Badge variant={SEATS_BADGE[seatsTone(taken, slot.capacity)]} className={cn('tabular-nums', month && 'px-1')}>
             {seatsLabel(taken, slot.capacity)}
-            <span className="sr-only"> seats taken</span>
+            <span className="sr-only">{' '}{t('seats taken')}</span>
           </Badge>
-          {!month && pending > 0 && <span className="text-muted-foreground">{pending} pending</span>}
-          {!month && slot.waiting > 0 && <span className="text-muted-foreground">{slot.waiting} in line</span>}
+          {!month && pending > 0 && <span className="text-muted-foreground">{tn(pending, '{count} pending##one', '{count} pending')}</span>}
+          {!month && slot.waiting > 0 && <span className="text-muted-foreground">{t('{waiting} in line', { waiting: slot.waiting })}</span>}
           {status && <span className="font-medium">{status}</span>}
         </span>
       </div>

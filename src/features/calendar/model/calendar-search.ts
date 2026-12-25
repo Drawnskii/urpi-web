@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n'
 import { isRealDay, todayIn, visibleRange, type CalendarView } from '@/shared/lib'
 
 // What the Calendar page keeps in its address: its tab, the view, the day it is on and what of it is shown
@@ -6,16 +7,16 @@ export type CalendarTab = 'calendar' | 'plans' | 'enrollments'
 
 // The tabs besides the calendar are the classes': a business without them sees no tabs
 export const CALENDAR_TABS: { value: CalendarTab; label: string }[] = [
-  { value: 'calendar', label: 'Calendar' },
-  { value: 'plans', label: 'Plans' },
-  { value: 'enrollments', label: 'Enrollments' },
+  { value: 'calendar', label: t('Calendar') },
+  { value: 'plans', label: t('Plans') },
+  { value: 'enrollments', label: t('Enrollments') },
 ]
 
 export const CALENDAR_VIEWS: { value: CalendarView; label: string }[] = [
-  { value: 'day', label: 'Day' },
-  { value: 'week', label: 'Week' },
-  { value: 'month', label: 'Month' },
-  { value: 'list', label: 'Agenda' },
+  { value: 'day', label: t('Day') },
+  { value: 'week', label: t('Week') },
+  { value: 'month', label: t('Month') },
+  { value: 'list', label: t('Agenda') },
 ]
 
 export interface CalendarSearch {

@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 import type { ClassCell } from './calendar-events'
 
 // "Show": everything, one kind, or one teacher's or room's classes
@@ -13,14 +15,14 @@ export function showOptions(modules: { appointments: boolean; classes: boolean }
   const narrower = [
     ...(modules.appointments && modules.classes
       ? [
-          ['appointments', 'Appointments'],
-          ['classes', 'Classes'],
+          ['appointments', t('Appointments')],
+          ['classes', t('Classes')],
         ]
       : []),
-    ...named(TEACHER, 'Teacher', cells.map((cell) => cell.slot.teacher)),
-    ...named(ROOM, 'Room', cells.map((cell) => cell.slot.room)),
+    ...named(TEACHER, t('Teacher'), cells.map((cell) => cell.slot.teacher)),
+    ...named(ROOM, t('Room'), cells.map((cell) => cell.slot.room)),
   ]
-  return narrower.length === 0 ? {} : (Object.fromEntries([['all', 'Everything'], ...narrower]) as Record<string, string>)
+  return narrower.length === 0 ? {} : (Object.fromEntries([['all', t('Everything')], ...narrower]) as Record<string, string>)
 }
 
 // What a choice leaves on the calendar. A teacher or a room has classes only
