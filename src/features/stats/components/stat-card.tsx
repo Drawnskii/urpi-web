@@ -2,6 +2,7 @@ import { InfoIcon, MinusIcon, TrendingDownIcon, TrendingUpIcon } from 'lucide-re
 import type { ReactNode } from 'react'
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip'
+import { t } from '@/shared/i18n'
 
 import { formatChange } from '../model/stats'
 
@@ -23,7 +24,7 @@ export function StatCard({ label, help, value, change, detail }: StatCardProps) 
         {label}
         <Tooltip>
           <TooltipTrigger asChild>
-            <button type="button" aria-label={`What “${label}” counts`} className="touch-target rounded-full">
+            <button type="button" aria-label={t('What “{label}” counts', { label })} className="touch-target rounded-full">
               <InfoIcon aria-hidden="true" className="size-3.5" />
             </button>
           </TooltipTrigger>
@@ -34,7 +35,7 @@ export function StatCard({ label, help, value, change, detail }: StatCardProps) 
       {change !== undefined && (
         <p className="flex items-center gap-1 text-body-sm text-muted-foreground">
           <Trend aria-hidden="true" className="size-4" />
-          {change === null ? 'Nothing to compare to' : `${formatChange(change)} vs previous days`}
+          {change === null ? t('Nothing to compare to') : t('{change} vs previous days', { change: formatChange(change) ?? '' })}
         </p>
       )}
       {detail && <p className="text-body-sm text-muted-foreground">{detail}</p>}

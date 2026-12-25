@@ -4,6 +4,7 @@ import { DialogView } from '@/shared/components/dialog-view'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 
 import { clientLabel, PAYMENT_REASON_MAX_LENGTH, type Payment } from '../model/payments'
 
@@ -21,7 +22,7 @@ export function RejectPaymentDialog({ payment, isPending, error, onSubmit, onClo
   const [formError, setFormError] = useState<string>()
 
   function handleSubmit() {
-    if (!reason.trim()) return setFormError('Say why: the client reads it')
+    if (!reason.trim()) return setFormError(t('Say why: the client reads it'))
     setFormError(undefined)
     onSubmit(reason.trim())
   }
@@ -30,20 +31,20 @@ export function RejectPaymentDialog({ payment, isPending, error, onSubmit, onClo
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogView
-          title="Reject the receipt?"
-          description={`${clientLabel(payment)} is told why, and has the same time to pay again.`}
+          title={t('Reject the receipt?')}
+          description={t('{clientLabel} is told why, and has the same time to pay again.', { clientLabel: clientLabel(payment) })}
           onCancel={onClose}
-          cancelLabel="Keep it"
+          cancelLabel={t('Keep it')}
           error={formError ?? error}
-          submit={{ label: 'Reject', pendingLabel: 'Rejecting…', isPending, destructive: true, onSubmit: handleSubmit }}
+          submit={{ label: t('Reject'), pendingLabel: t('Rejecting…'), isPending, destructive: true, onSubmit: handleSubmit }}
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="reject-reason">Why</Label>
+            <Label htmlFor="reject-reason">{t('Why')}</Label>
             <Textarea
               id="reject-reason"
               value={reason}
               maxLength={PAYMENT_REASON_MAX_LENGTH}
-              placeholder="The amount is half of what is owed"
+              placeholder={t('The amount is half of what is owed')}
               onChange={(event) => setReason(event.target.value)}
             />
           </div>

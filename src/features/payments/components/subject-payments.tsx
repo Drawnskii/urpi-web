@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 import { paymentsQueries } from '../api/payments-queries'
 import {
@@ -29,15 +30,15 @@ export function SubjectPayments({ subject }: SubjectPaymentsProps) {
   const hasOpen = payments?.some((payment) => payment.status === 'PENDING' || payment.status === 'RECEIVED')
 
   return (
-    <section aria-label="Payments" className="flex flex-col gap-2">
-      <h3 className="text-body-sm font-medium">Payments</h3>
-      {isPending && <p className="text-body-sm text-muted-foreground">Loading…</p>}
+    <section aria-label={t('Payments')} className="flex flex-col gap-2">
+      <h3 className="text-body-sm font-medium">{t('Payments')}</h3>
+      {isPending && <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>}
       {isError && (
         <p role="alert" className="text-body-sm text-destructive">
-          The payments could not be loaded.
+          {t('The payments could not be loaded.')}
         </p>
       )}
-      {payments && payments.length === 0 && <p className="text-body-sm text-muted-foreground">No payment yet.</p>}
+      {payments && payments.length === 0 && <p className="text-body-sm text-muted-foreground">{t('No payment yet.')}</p>}
       {payments && payments.length > 0 && (
         <ul className="flex flex-col gap-1">
           {payments.map((payment) => (
@@ -57,11 +58,11 @@ export function SubjectPayments({ subject }: SubjectPaymentsProps) {
       <div className="flex gap-2">
         {!hasOpen && (
           <Button type="button" size="sm" variant="outline" onClick={() => setDialog('request')}>
-            Ask to pay
+            {t('Ask to pay')}
           </Button>
         )}
         <Button type="button" size="sm" variant="outline" onClick={() => setDialog('record')}>
-          Record a payment
+          {t('Record a payment')}
         </Button>
       </div>
       {dialog && <SubjectPaymentDialog mode={dialog} subject={subject} onClose={() => setDialog(undefined)} />}

@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n'
 import { formatMoney } from '@/shared/lib'
 
 // Mirrors app/stats.py (GET /stats/summary). Money is a decimal string on the wire: never a float
@@ -80,10 +81,10 @@ export interface DayRange {
 }
 
 export const PERIODS = [
-  { value: 'today', label: 'Today' },
-  { value: '7d', label: '7 days' },
-  { value: '30d', label: '30 days' },
-  { value: 'month', label: 'This month' },
+  { value: 'today', label: t('Today') },
+  { value: '7d', label: t('7 days') },
+  { value: '30d', label: t('30 days') },
+  { value: 'month', label: t('This month') },
 ] as const
 
 export type Period = (typeof PERIODS)[number]['value']

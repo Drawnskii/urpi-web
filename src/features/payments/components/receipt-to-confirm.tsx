@@ -3,6 +3,7 @@ import { ReceiptTextIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 import { paymentsQueries } from '../api/payments-queries'
 import { TO_CONFIRM } from '../model/payments'
@@ -20,7 +21,7 @@ export function ReceiptToConfirm({ subjectId }: { subjectId: string }) {
     <>
       <Button size="sm" className="self-start" onClick={() => setIsOpen(true)}>
         <ReceiptTextIcon aria-hidden="true" />
-        Review the receipt
+        {t('Review the receipt')}
       </Button>
       {isOpen && <PaymentDrawer payment={payment} onClose={() => setIsOpen(false)} />}
     </>

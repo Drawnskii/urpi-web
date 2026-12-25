@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 import {
   METHOD_LABEL_MAX_LENGTH,
   type PaymentMethod,
@@ -58,13 +60,13 @@ export const FIELDS_OF_KIND: Record<PaymentMethodKind, (keyof MethodDraft)[]> = 
 
 // What the backend refuses (PaymentMethodDetails), told before it travels. Nothing: it can be sent
 export function validateMethod(draft: MethodDraft): string | undefined {
-  if (!draft.label.trim()) return 'Give it a name, like “Banco Pichincha”'
-  if (draft.label.trim().length > METHOD_LABEL_MAX_LENGTH) return `The name is at most ${METHOD_LABEL_MAX_LENGTH} characters`
+  if (!draft.label.trim()) return t('Give it a name, like “Banco Pichincha”')
+  if (draft.label.trim().length > METHOD_LABEL_MAX_LENGTH) return t('The name is at most {METHOD_LABEL_MAX_LENGTH} characters', { METHOD_LABEL_MAX_LENGTH })
   if (draft.kind === 'BANK_ACCOUNT' && !(draft.bank.trim() && draft.account_number.trim())) {
-    return 'A bank account needs its bank and its number'
+    return t('A bank account needs its bank and its number')
   }
   if (draft.kind === 'DEUNA' && !(draft.link.trim() || draft.account_number.trim())) {
-    return 'DeUna needs its link or the number it is paid to'
+    return t('DeUna needs its link or the number it is paid to')
   }
   return undefined
 }

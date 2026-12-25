@@ -1,5 +1,6 @@
 import { Badge } from '@/shared/components/ui/badge'
 import { formatDateTime } from '@/shared/lib'
+import { tx } from '@/shared/i18n'
 
 import {
   clientLabel,
@@ -43,13 +44,9 @@ export function PaymentsList({ payments, emptyText, onOpen }: PaymentsListProps)
               <span className="text-body-sm text-muted-foreground">
                 {SUBJECT_KIND_LABELS[payment.subject_kind]} ·{' '}
                 {payment.received_at ? (
-                  <>
-                    receipt <time dateTime={payment.received_at}>{formatDateTime(payment.received_at)}</time>
-                  </>
+                  tx('receipt {time}', { time: <time dateTime={payment.received_at}>{formatDateTime(payment.received_at)}</time> })
                 ) : (
-                  <>
-                    pay before <time dateTime={payment.due_at}>{formatDateTime(payment.due_at)}</time>
-                  </>
+                  tx('pay before {time}', { time: <time dateTime={payment.due_at}>{formatDateTime(payment.due_at)}</time> })
                 )}
               </span>
               {warnings.length > 0 && <span className="text-body-sm text-destructive">{warnings.join(' · ')}</span>}

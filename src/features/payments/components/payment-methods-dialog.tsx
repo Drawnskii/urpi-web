@@ -9,6 +9,7 @@ import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
+import { t } from '@/shared/i18n'
 
 import { useChangePaymentSettings, useRemoveMethod } from '../api/payments-mutations'
 import { paymentsQueries } from '../api/payments-queries'
@@ -39,12 +40,12 @@ export function PaymentMethodsDialog({ canManage, onClose }: PaymentMethodsDialo
 
   function handleSaveHours() {
     if (!validHours(enrollmentHours) || !validHours(orderHours)) {
-      return setFormError(`The hours to pay are whole, from 1 to ${MAX_HOLD_HOURS}`)
+      return setFormError(t('The hours to pay are whole, from 1 to {MAX_HOLD_HOURS}', { MAX_HOLD_HOURS }))
     }
     setFormError(undefined)
     save.mutate(
       { enrollment_hold_hours: hours(enrollmentHours), order_hold_hours: hours(orderHours) },
-      { onSuccess: () => toast.success('Saved'), onError: (error) => setFormError(error.message) },
+      { onSuccess: () => toast.success(t('Saved')), onError: (error) => setFormError(error.message) },
     )
   }
 
@@ -53,16 +54,16 @@ export function PaymentMethodsDialog({ canManage, onClose }: PaymentMethodsDialo
       <Dialog open onOpenChange={(open) => !open && onClose()}>
         <DialogContent>
           <DialogView
-            title="How you get paid"
-            description="Clients are told these ways to pay when an order is accepted or a seat is reserved."
+            title={t('How you get paid')}
+            description={t('Clients are told these ways to pay when an order is accepted or a seat is reserved.')}
             onCancel={onClose}
-            cancelLabel="Close"
+            cancelLabel={t('Close')}
             error={formError}
           >
             <div className="flex flex-col gap-4">
               {methods.length === 0 ? (
                 <p className="text-body-sm text-muted-foreground">
-                  No payment method yet: clients are not asked to pay until there is one that takes a transfer.
+                  {t('No payment method yet: clients are not asked to pay until there is one that takes a transfer.')}
                 </p>
               ) : (
                 <ul className="flex flex-col gap-2">
@@ -71,13 +72,13 @@ export function PaymentMethodsDialog({ canManage, onClose }: PaymentMethodsDialo
                       <span className="flex items-center gap-2">
                         <span className="min-w-0 flex-1 truncate font-medium">{method.label}</span>
                         <Badge variant="outline">{METHOD_KIND_LABELS[method.kind]}</Badge>
-                        {!method.is_active && <Badge variant="secondary">Off</Badge>}
+                        {!method.is_active && <Badge variant="secondary">{t('Off')}</Badge>}
                       </span>
                       <span className="text-body-sm text-muted-foreground wrap-break-word">{method.description}</span>
                       {canManage && (
                         <span className="flex gap-2">
                           <Button type="button" size="sm" variant="outline" onClick={() => setEditing(method)}>
-                            Change
+                            {t('Change')}
                           </Button>
                           <Button
                             writes
@@ -87,7 +88,7 @@ export function PaymentMethodsDialog({ canManage, onClose }: PaymentMethodsDialo
                             disabled={remove.isPending}
                             onClick={() => remove.mutate(method.id, { onError: (error) => setFormError(error.message) })}
                           >
-                            Remove
+                            {t('Remove')}
                           </Button>
                         </span>
                       )}
@@ -97,11 +98,11 @@ export function PaymentMethodsDialog({ canManage, onClose }: PaymentMethodsDialo
               )}
               {canManage && (
                 <Button type="button" variant="outline" className="self-start" onClick={() => setEditing(null)}>
-                  <PlusIcon /> Add a payment method
+                  <PlusIcon />{' '}{t('Add a payment method')}
                 </Button>
               )}
               <div className="field-grid sm:grid-cols-2">
-                <FormField id={`${id}-enrollment`} label="Hours to pay to keep seats" hint="Then the seats are released">
+                <FormField id={`${id}-enrollment`} label={t('Hours to pay to keep seats')} hint={t('Then the seats are released')}>
                   <Input
                     id={`${id}-enrollment`}
                     inputMode="numeric"
@@ -111,7 +112,7 @@ export function PaymentMethodsDialog({ canManage, onClose }: PaymentMethodsDialo
                     onChange={(event) => setEnrollmentHours(event.target.value)}
                   />
                 </FormField>
-                <FormField id={`${id}-order`} label="Hours to pay an order" hint="Then it is cancelled">
+                <FormField id={`${id}-order`} label={t('Hours to pay an order')} hint={t('Then it is cancelled')}>
                   <Input
                     id={`${id}-order`}
                     inputMode="numeric"
@@ -124,7 +125,7 @@ export function PaymentMethodsDialog({ canManage, onClose }: PaymentMethodsDialo
               </div>
               {canManage && (
                 <Button writes type="button" className="self-start" disabled={!changed || save.isPending} onClick={handleSaveHours}>
-                  {save.isPending ? 'Saving…' : 'Save the hours'}
+                  {save.isPending ? t('Saving…') : t('Save the hours')}
                 </Button>
               )}
             </div>

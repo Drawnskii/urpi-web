@@ -6,6 +6,7 @@ import { toast } from 'sonner'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
+import { t } from '@/shared/i18n'
 import { formatDateTime } from '@/shared/lib'
 
 import { useCancelPayment, useConfirmPayment, useRejectPayment } from '../api/payments-mutations'
@@ -75,13 +76,13 @@ export function PaymentDrawer({ payment, onClose }: PaymentDrawerProps) {
           </SheetHeader>
           <div className="flex flex-col gap-4 px-4 pb-4">
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-body-sm">
-              <Row label="Owed">{owedLabel(payment)}</Row>
-              {payment.amount_confirmed !== null && <Row label="Confirmed">{paidLabel(payment)}</Row>}
-              {payment.method_label && <Row label="Paid by">{payment.method_label}</Row>}
-              <Row label="Pay before">
+              <Row label={t('Owed')}>{owedLabel(payment)}</Row>
+              {payment.amount_confirmed !== null && <Row label={t('Confirmed')}>{paidLabel(payment)}</Row>}
+              {payment.method_label && <Row label={t('Paid by')}>{payment.method_label}</Row>}
+              <Row label={t('Pay before')}>
                 <time dateTime={payment.due_at}>{formatDateTime(payment.due_at)}</time>
               </Row>
-              {payment.reason && <Row label="Reason">{payment.reason}</Row>}
+              {payment.reason && <Row label={t('Reason')}>{payment.reason}</Row>}
             </dl>
 
             {warnings.length > 0 && (
@@ -96,18 +97,18 @@ export function PaymentDrawer({ payment, onClose }: PaymentDrawerProps) {
               <ReceiptFile chatId={payment.chat_id} messageId={payment.receipt_message_id} />
             )}
             {reading && (
-              <section aria-label="What was read on the receipt" className="flex flex-col gap-1">
-                <h3 className="text-body-sm font-medium">What the model read (check it yourself)</h3>
+              <section aria-label={t('What was read on the receipt')} className="flex flex-col gap-1">
+                <h3 className="text-body-sm font-medium">{t('What the model read (check it yourself)')}</h3>
                 {reading.is_receipt ? (
                   <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-body-sm">
-                    <Row label="Amount">{reading.amount ? `${reading.amount} ${reading.currency ?? ''}` : 'Not read'}</Row>
-                    <Row label="Date">{reading.paid_on ?? 'Not read'}</Row>
-                    <Row label="Paid to">{reading.destination ?? 'Not read'}</Row>
-                    <Row label="Reference">{reading.reference ?? 'Not read'}</Row>
-                    <Row label="Paid by">{reading.payer ?? 'Not read'}</Row>
+                    <Row label={t('Amount')}>{reading.amount ? `${reading.amount} ${reading.currency ?? ''}` : t('Not read')}</Row>
+                    <Row label={t('Date')}>{reading.paid_on ?? t('Not read')}</Row>
+                    <Row label={t('Paid to')}>{reading.destination ?? t('Not read')}</Row>
+                    <Row label={t('Reference')}>{reading.reference ?? t('Not read')}</Row>
+                    <Row label={t('Paid by')}>{reading.payer ?? t('Not read')}</Row>
                   </dl>
                 ) : (
-                  <p className="text-body-sm text-muted-foreground">It doesn’t look like a proof of payment.</p>
+                  <p className="text-body-sm text-muted-foreground">{t('It doesn’t look like a proof of payment.')}</p>
                 )}
               </section>
             )}
@@ -116,16 +117,16 @@ export function PaymentDrawer({ payment, onClose }: PaymentDrawerProps) {
               {payment.status === 'RECEIVED' && (
                 <>
                   <Button type="button" onClick={() => setAsking('confirm')}>
-                    Confirm payment
+                    {t('Confirm payment')}
                   </Button>
                   <Button type="button" variant="outline" onClick={() => setAsking('reject')}>
-                    Reject receipt
+                    {t('Reject receipt')}
                   </Button>
                 </>
               )}
               {payment.status === 'PENDING' && (
                 <Button type="button" onClick={() => setAsking('confirm')}>
-                  Confirm without a receipt
+                  {t('Confirm without a receipt')}
                 </Button>
               )}
               {open && (
@@ -134,15 +135,15 @@ export function PaymentDrawer({ payment, onClose }: PaymentDrawerProps) {
                   type="button"
                   variant="ghost"
                   disabled={cancel.isPending}
-                  onClick={() => cancel.mutate({ paymentId: payment.id }, done('Payment cancelled'))}
+                  onClick={() => cancel.mutate({ paymentId: payment.id }, done(t('Payment cancelled')))}
                 >
-                  Nobody owes it
+                  {t('Nobody owes it')}
                 </Button>
               )}
               {payment.chat_id && (
                 <Button asChild variant="outline">
                   <Link to="/chats/$chatId" params={{ chatId: payment.chat_id }}>
-                    <MessageSquareIcon /> Open the chat
+                    <MessageSquareIcon />{' '}{t('Open the chat')}
                   </Link>
                 </Button>
               )}
@@ -160,7 +161,7 @@ export function PaymentDrawer({ payment, onClose }: PaymentDrawerProps) {
           payment={payment}
           isPending={confirm.isPending}
           error={confirm.error?.message}
-          onSubmit={(amount) => confirm.mutate({ paymentId: payment.id, amount }, done('Payment confirmed'))}
+          onSubmit={(amount) => confirm.mutate({ paymentId: payment.id, amount }, done(t('Payment confirmed')))}
           onClose={() => setAsking(undefined)}
         />
       )}
@@ -169,7 +170,7 @@ export function PaymentDrawer({ payment, onClose }: PaymentDrawerProps) {
           payment={payment}
           isPending={reject.isPending}
           error={reject.error?.message}
-          onSubmit={(reason) => reject.mutate({ paymentId: payment.id, reason }, done('Receipt rejected: the client was told'))}
+          onSubmit={(reason) => reject.mutate({ paymentId: payment.id, reason }, done(t('Receipt rejected: the client was told')))}
           onClose={() => setAsking(undefined)}
         />
       )}

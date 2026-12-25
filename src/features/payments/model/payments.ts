@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n'
 import { formatMoney } from '@/shared/lib'
 
 // Mirrors app/modules/payments/api/schemas.py. Money is a decimal string on the wire: never a float
@@ -110,25 +111,25 @@ export const METHOD_LABEL_MAX_LENGTH = 100
 export const MAX_HOLD_HOURS = 720
 
 export const METHOD_KIND_LABELS: Record<PaymentMethodKind, string> = {
-  BANK_ACCOUNT: 'Bank account',
+  BANK_ACCOUNT: t('Bank account'),
   DEUNA: 'DeUna',
-  CASH: 'Cash',
-  OTHER: 'Other',
+  CASH: t('Cash'),
+  OTHER: t('Other'),
 }
 
 export const SUBJECT_KIND_LABELS: Record<PaymentSubjectKind, string> = {
-  ORDER: 'Order',
-  ENROLLMENT: 'Enrollment',
-  APPOINTMENT: 'Appointment',
+  ORDER: t('Order'),
+  ENROLLMENT: t('Enrollment'),
+  APPOINTMENT: t('Appointment'),
 }
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
-  PENDING: 'Waiting for the receipt',
-  RECEIVED: 'To confirm',
-  CONFIRMED: 'Paid',
-  REJECTED: 'Rejected',
-  EXPIRED: 'Expired',
-  CANCELLED: 'Cancelled',
+  PENDING: t('Waiting for the receipt'),
+  RECEIVED: t('To confirm'),
+  CONFIRMED: t('Paid'),
+  REJECTED: t('Rejected'),
+  EXPIRED: t('Expired'),
+  CANCELLED: t('Cancelled'),
 }
 
 type BadgeVariant = 'default' | 'secondary' | 'destructive' | 'outline'
@@ -141,16 +142,16 @@ export function paymentStatusVariant(status: PaymentStatus): BadgeVariant {
 }
 
 const RECEIPT_CHECK_LABELS: Record<ReceiptCheck, string> = {
-  MATCHES: 'The amount matches',
-  PARTIAL: 'Less than is owed',
-  MISMATCH: 'Another amount or currency',
-  UNREADABLE: 'Could not be read',
+  MATCHES: t('The amount matches'),
+  PARTIAL: t('Less than is owed'),
+  MISMATCH: t('Another amount or currency'),
+  UNREADABLE: t('Could not be read'),
 }
 
 const PAYMENT_FLAG_LABELS: Record<PaymentFlag, string> = {
-  DUPLICATE_FILE: 'This same photo was sent for another payment',
-  DUPLICATE_REFERENCE: 'This bank reference was used for another payment',
-  ACCOUNT_DIFFERS: 'Paid to an account that is not one of the business’s',
+  DUPLICATE_FILE: t('This same photo was sent for another payment'),
+  DUPLICATE_REFERENCE: t('This bank reference was used for another payment'),
+  ACCOUNT_DIFFERS: t('Paid to an account that is not one of the business’s'),
 }
 
 export const owedLabel = (payment: Pick<Payment, 'amount_expected' | 'currency'>) =>
@@ -165,7 +166,7 @@ export function warningsOf(payment: Pick<Payment, 'receipt_check' | 'flags'>): s
   return [...check, ...payment.flags.map((flag) => PAYMENT_FLAG_LABELS[flag])]
 }
 
-export const clientLabel = (payment: Pick<Payment, 'client_name'>) => payment.client_name ?? 'A client'
+export const clientLabel = (payment: Pick<Payment, 'client_name'>) => payment.client_name ?? t('A client')
 
 // Waiting for a member first (oldest first, as the backend sends them), then the rest
 export const TO_CONFIRM: PaymentStatus[] = ['RECEIVED']

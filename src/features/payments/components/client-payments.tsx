@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 
 import { Badge } from '@/shared/components/ui/badge'
+import { t } from '@/shared/i18n'
 
 import { paymentsQueries } from '../api/payments-queries'
 import { owedLabel, PAYMENT_STATUS_LABELS, paymentStatusVariant, type Payment } from '../model/payments'
@@ -17,15 +18,15 @@ export function ClientPayments({ clientId }: ClientPaymentsProps) {
   const { data: payments, isPending, isError } = useQuery(paymentsQueries.list({ clientId }))
   const [open, setOpen] = useState<Payment>()
 
-  if (isPending) return <p className="text-body-sm text-muted-foreground">Loading…</p>
+  if (isPending) return <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>
   if (isError) {
     return (
       <p role="alert" className="text-body-sm text-destructive">
-        The payments could not be loaded.
+        {t('The payments could not be loaded.')}
       </p>
     )
   }
-  if (payments.length === 0) return <p className="text-body-sm text-muted-foreground">No payments yet.</p>
+  if (payments.length === 0) return <p className="text-body-sm text-muted-foreground">{t('No payments yet.')}</p>
 
   return (
     <>

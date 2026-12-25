@@ -7,6 +7,7 @@ import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
 import { Switch } from '@/shared/components/ui/switch'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 
 import { useAddMethod, useChangeMethod } from '../api/payments-mutations'
 import {
@@ -24,13 +25,13 @@ interface MethodDialogProps {
 }
 
 const FIELD_LABELS: Partial<Record<keyof MethodDraft, string>> = {
-  bank: 'Bank',
-  account_type: 'Account type',
-  account_number: 'Account number',
-  holder_name: 'Holder',
-  holder_id: 'Holder’s ID (cédula or RUC)',
-  link: 'Link or QR address',
-  notes: 'What the client should do (optional)',
+  bank: t('Bank'),
+  account_type: t('Account type'),
+  account_number: t('Account number'),
+  holder_name: t('Holder'),
+  holder_id: t('Holder’s ID (cédula or RUC)'),
+  link: t('Link or QR address'),
+  notes: t('What the client should do (optional)'),
 }
 
 // A way the business is paid, with what a client needs to pay it: the agent copies it to them exactly as written
@@ -60,22 +61,22 @@ export function MethodDialog({ method, onClose }: MethodDialogProps) {
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogView
-          title={method ? 'Change the payment method' : 'Add a payment method'}
-          description="Clients are told to pay to what you write here: check every number."
+          title={method ? t('Change the payment method') : t('Add a payment method')}
+          description={t('Clients are told to pay to what you write here: check every number.')}
           onCancel={onClose}
           error={formError}
-          submit={{ label: method ? 'Save' : 'Add', pendingLabel: 'Saving…', isPending, onSubmit: handleSubmit }}
+          submit={{ label: method ? t('Save') : t('Add'), pendingLabel: t('Saving…'), isPending, onSubmit: handleSubmit }}
         >
           <div className="flex flex-col gap-3">
             <LabelledSelect
               id={`${id}-kind`}
-              label="Kind"
+              label={t('Kind')}
               value={draft.kind}
               options={METHOD_KIND_LABELS}
               className="w-full"
               onChange={(value) => set('kind', value)}
             />
-            <FormField id={`${id}-label`} label="Name" hint="How you call it: Banco Pichincha, DeUna, Efectivo">
+            <FormField id={`${id}-label`} label={t('Name')} hint={t('How you call it: Banco Pichincha, DeUna, Efectivo')}>
               <Input
                 id={`${id}-label`}
                 value={draft.label}
@@ -102,7 +103,7 @@ export function MethodDialog({ method, onClose }: MethodDialogProps) {
               <div className="flex items-center gap-2">
                 <Switch id={`${id}-active`} checked={draft.is_active} onCheckedChange={(on) => set('is_active', on)} />
                 <label htmlFor={`${id}-active`} className="text-body-sm">
-                  Offered to clients
+                  {t('Offered to clients')}
                 </label>
               </div>
             )}

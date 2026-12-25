@@ -4,6 +4,7 @@ import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
+import { t } from '@/shared/i18n'
 import { normalizeAmount } from '@/shared/lib'
 
 import { clientLabel, owedLabel, type Payment } from '../model/payments'
@@ -25,7 +26,7 @@ export function ConfirmPaymentDialog({ payment, isPending, error, onSubmit, onCl
 
   function handleSubmit() {
     const value = normalizeAmount(amount)
-    if (!(Number(value) > 0)) return setFormError('The amount that arrived, above 0')
+    if (!(Number(value) > 0)) return setFormError(t('The amount that arrived, above 0'))
     setFormError(undefined)
     onSubmit(Number(value) === Number(payment.amount_expected) ? undefined : value)
   }
@@ -34,13 +35,13 @@ export function ConfirmPaymentDialog({ payment, isPending, error, onSubmit, onCl
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogView
-          title="Confirm the payment?"
-          description={`${clientLabel(payment)} owes ${owedLabel(payment)} for ${payment.label}. Check the money is in your account: confirming goes on with it and tells the client.`}
+          title={t('Confirm the payment?')}
+          description={t('{clientLabel} owes {owedLabel} for {label}. Check the money is in your account: confirming goes on with it and tells the client.', { clientLabel: clientLabel(payment), owedLabel: owedLabel(payment), label: payment.label })}
           onCancel={onClose}
           error={formError ?? error}
-          submit={{ label: 'Confirm payment', pendingLabel: 'Confirming…', isPending, onSubmit: handleSubmit }}
+          submit={{ label: t('Confirm payment'), pendingLabel: t('Confirming…'), isPending, onSubmit: handleSubmit }}
         >
-          <FormField id={id} label={`Amount that arrived (${payment.currency})`} error={formError}>
+          <FormField id={id} label={t('Amount that arrived ({currency})', { currency: payment.currency })} error={formError}>
             <Input
               id={id}
               inputMode="decimal"

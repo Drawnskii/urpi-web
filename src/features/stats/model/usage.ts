@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 // Mirrors app/modules/usage/api/schemas.py (GET /usage). Money is a decimal string of US dollars on the wire
 
 export type UsagePurpose =
@@ -25,13 +27,13 @@ export interface UsageSummary {
 }
 
 export const PURPOSE_LABELS: Record<UsagePurpose, string> = {
-  REPLY_GENERATION: 'Writing replies',
-  INTENT_CLASSIFICATION: 'Understanding messages',
-  MEMORY_SUMMARY: 'Remembering long chats',
-  KNOWLEDGE_EXTRACTION: 'Reading what you gave it',
-  EMBEDDING_DOCUMENTS: 'Preparing your knowledge for search',
-  EMBEDDING_QUERY: 'Searching your knowledge',
-  AUDIO_TRANSCRIPTION: 'Listening to voice notes',
-  RECEIPT_READING: 'Reading payment receipts',
-  TEST_CHAT: 'Test chat',
+  REPLY_GENERATION: t('Writing replies'),
+  INTENT_CLASSIFICATION: t('Understanding messages'),
+  MEMORY_SUMMARY: t('Remembering long chats'),
+  KNOWLEDGE_EXTRACTION: t('Reading what you gave it'),
+  EMBEDDING_DOCUMENTS: t('Preparing your knowledge for search'),
+  EMBEDDING_QUERY: t('Searching your knowledge'),
+  AUDIO_TRANSCRIPTION: t('Listening to voice notes'),
+  RECEIPT_READING: t('Reading payment receipts'),
+  TEST_CHAT: t('Test chat'),
 }
