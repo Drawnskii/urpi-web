@@ -1,3 +1,4 @@
+import { currentLocale, t } from '@/shared/i18n'
 import { formatMoney, timeLabel } from '@/shared/lib'
 
 // Mirrors app/modules/booking/api/schemas.py. Money is a decimal string on the wire: never a float
@@ -132,13 +133,13 @@ export const APPOINTMENT_NOTES_MAX_LENGTH = 1000
 export const APPOINTMENT_REASON_MAX_LENGTH = 500
 
 export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
-  PLACED: 'Placed',
-  ACCEPTED: 'Accepted',
-  IN_PROGRESS: 'In progress',
-  READY: 'Ready',
-  COMPLETED: 'Completed',
-  CANCELLED: 'Cancelled',
-  REJECTED: 'Rejected',
+  PLACED: t('Placed'),
+  ACCEPTED: t('Accepted'),
+  IN_PROGRESS: t('In progress'),
+  READY: t('Ready'),
+  COMPLETED: t('Completed'),
+  CANCELLED: t('Cancelled'),
+  REJECTED: t('Rejected'),
 }
 
 // Where a member can take an order from each status, as the backend allows it (_ORDER_TRANSITIONS): the first is
@@ -161,13 +162,13 @@ export const ORDER_REASON_MAX_LENGTH = 500
 // The button that takes an order to a status: a pickup is handed over, a delivery is delivered
 export function orderMoveLabel(status: OrderStatus, fulfillment: Order['fulfillment']) {
   const labels: Record<OrderStatus, string> = {
-    PLACED: 'Place',
-    ACCEPTED: 'Accept',
-    IN_PROGRESS: 'Start preparing',
-    READY: 'Mark ready',
-    COMPLETED: fulfillment === 'DELIVERY' ? 'Mark delivered' : 'Mark picked up',
-    CANCELLED: 'Cancel order',
-    REJECTED: 'Reject',
+    PLACED: t('Place'),
+    ACCEPTED: t('Accept'),
+    IN_PROGRESS: t('Start preparing'),
+    READY: t('Mark ready'),
+    COMPLETED: fulfillment === 'DELIVERY' ? t('Mark delivered') : t('Mark picked up'),
+    CANCELLED: t('Cancel order'),
+    REJECTED: t('Reject'),
   }
   return labels[status]
 }
@@ -180,16 +181,16 @@ export function orderStatusVariant(status: OrderStatus): 'default' | 'secondary'
 }
 
 export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
-  BOOKED: 'Booked',
-  COMPLETED: 'Completed',
-  NO_SHOW: 'No show',
-  CANCELLED: 'Cancelled',
+  BOOKED: t('Booked'),
+  COMPLETED: t('Completed'),
+  NO_SHOW: t('No show'),
+  CANCELLED: t('Cancelled'),
 }
 
 export const ORDER_PAYMENT_LABELS: Record<OrderPaymentStatus, string> = {
-  UNPAID: 'Not paid',
-  DEPOSIT: 'Deposit',
-  PAID: 'Paid',
+  UNPAID: t('Not paid'),
+  DEPOSIT: t('Deposit'),
+  PAID: t('Paid'),
 }
 
 // "Not paid", "Deposit $5.00", "Paid"
@@ -201,7 +202,7 @@ export function orderPaymentLabel(order: Pick<Order, 'payment_status' | 'amount_
 
 // "2 × Pan", "0.5 × Queso (por kilo)", "1 × Torta (Grande, Chocolate)": one line, without what was asked for it
 export function orderLineLabel(line: Pick<OrderLine, 'quantity' | 'name' | 'unit' | 'options'>) {
-  const quantity = new Intl.NumberFormat(undefined, { maximumFractionDigits: 3 }).format(Number(line.quantity))
+  const quantity = new Intl.NumberFormat(currentLocale(), { maximumFractionDigits: 3 }).format(Number(line.quantity))
   const details = [...line.options, ...(line.unit ? [line.unit] : [])]
   return `${quantity} × ${line.name}${details.length ? ` (${details.join(', ')})` : ''}`
 }
@@ -213,7 +214,7 @@ export function orderItemsLabel(order: Pick<Order, 'lines'>) {
 
 // "$12.50", or "To confirm" while a price is still to be
 export function orderTotalLabel(order: Pick<Order, 'total' | 'currency'>) {
-  return order.total !== null && order.currency !== null ? formatMoney(order.total, order.currency) : 'To confirm'
+  return order.total !== null && order.currency !== null ? formatMoney(order.total, order.currency) : t('To confirm')
 }
 
 // "09:00–10:00" from the backend's "09:00:00" and "10:00:00"

@@ -2,12 +2,14 @@ import FullCalendar, { useCalendarController, type EventChangeInfo } from '@full
 import dayGridPlugin from '@fullcalendar/react/daygrid'
 import interactionPlugin from '@fullcalendar/react/interaction'
 import listPlugin from '@fullcalendar/react/list'
+import esLocale from '@fullcalendar/react/locales/es'
 import '@fullcalendar/react/skeleton.css'
 import classicThemePlugin from '@fullcalendar/react/themes/classic'
 import '@fullcalendar/react/themes/classic/theme.css'
 import timeGridPlugin from '@fullcalendar/react/timegrid'
 import { useEffect, type ComponentProps } from 'react'
 
+import { currentLocale, t } from '@/shared/i18n'
 import type { CalendarView } from '@/shared/lib'
 
 import { isOneDay, spanOf, type CalendarItem, type CalendarSpan } from '../model/calendar-events'
@@ -95,7 +97,8 @@ export default function BusinessCalendar({
       }}
       eventDrop={handleMove}
       eventResize={handleMove}
-      locale={navigator.language}
+      locales={[esLocale]}
+      locale={currentLocale()}
       eventTimeFormat={CLOCK}
       slotHeaderFormat={CLOCK}
       // The app's type roles: hours are small print, a day's name is a title
@@ -113,7 +116,7 @@ export default function BusinessCalendar({
       dayMaxEvents
       scrollTime={scrollTime}
       height="100%"
-      noEventsContent="Nothing this week"
+      noEventsContent={t('Nothing this week')}
     />
   )
 }

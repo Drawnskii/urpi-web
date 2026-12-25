@@ -24,15 +24,12 @@ describe('toLocalDay', () => {
 })
 
 describe('formatDayLabel', () => {
-  const relative = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
-  const capitalized = (text: string) => text.charAt(0).toLocaleUpperCase() + text.slice(1)
-
   it('says today for any time today', () => {
-    expect(formatDayLabel(localIso(24, 0, 1), now)).toBe(capitalized(relative.format(0, 'day')))
+    expect(formatDayLabel(localIso(24, 0, 1), now)).toBe('Today')
   })
 
   it('says yesterday by calendar day, even 20 minutes ago', () => {
-    expect(formatDayLabel(localIso(23, 23, 50), now)).toBe(capitalized(relative.format(-1, 'day')))
+    expect(formatDayLabel(localIso(23, 23, 50), now)).toBe('Yesterday')
   })
 
   it('gives the full date from two days back', () => {
@@ -42,7 +39,7 @@ describe('formatDayLabel', () => {
   })
 
   it('treats a date slightly ahead of now as today', () => {
-    expect(formatDayLabel(localIso(24, 0, 15), now)).toBe(capitalized(relative.format(0, 'day')))
+    expect(formatDayLabel(localIso(24, 0, 15), now)).toBe('Today')
   })
 })
 
@@ -52,8 +49,7 @@ describe('formatListTime', () => {
   })
 
   it('says yesterday, by calendar day', () => {
-    const yesterday = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' }).format(-1, 'day')
-    expect(formatListTime(localIso(23, 23, 50), now)).toBe(yesterday.charAt(0).toLocaleUpperCase() + yesterday.slice(1))
+    expect(formatListTime(localIso(23, 23, 50), now)).toBe('Yesterday')
   })
 
   it('is year-month-day, two digits each, before yesterday', () => {

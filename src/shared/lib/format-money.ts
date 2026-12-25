@@ -1,12 +1,14 @@
-// "$120.50", "120.50 USD" where the locale has no symbol: in the viewer's locale. Money is a decimal string on the
+import { currentLocale, perLocale } from '@/shared/i18n/language'
+
+// "$120.50", "120.50 USD" where the locale has no symbol: in the app's locale. Money is a decimal string on the
 // wire ("120.50"), never a float
 export function formatMoney(amount: string, currency: string) {
-  return new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(Number(amount))
+  return new Intl.NumberFormat(currentLocale(), { style: 'currency', currency }).format(Number(amount))
 }
 
 // "$20", "$19.50": a price on offer, as short as it is said
 export function formatPrice(amount: string, currency: string) {
-  return new Intl.NumberFormat(undefined, {
+  return new Intl.NumberFormat(currentLocale(), {
     style: 'currency',
     currency,
     currencyDisplay: 'narrowSymbol',
@@ -27,9 +29,11 @@ export function normalizeAmount(value: string) {
 // What the AI costs, in US dollars. Fractions of a cent are the usual size: up to 4 decimals, and never "$0.00"
 // for something that cost
 const SMALLEST_COST = 0.0001
-const usd = new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 4 })
+const usd = perLocale(
+  (locale) => new Intl.NumberFormat(locale, { style: 'currency', currency: 'USD', maximumFractionDigits: 4 }),
+)
 
 export function formatCost(amount: string | number) {
   const value = Number(amount)
-  return value > 0 && value < SMALLEST_COST ? `< ${usd.format(SMALLEST_COST)}` : usd.format(value)
+  return value > 0 && value < SMALLEST_COST ? `< ${usd().format(SMALLEST_COST)}` : usd().format(value)
 }

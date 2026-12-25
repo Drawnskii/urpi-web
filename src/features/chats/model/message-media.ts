@@ -1,7 +1,9 @@
+import { perLocale, t } from '@/shared/i18n'
+
 import type { MediaRef, ReadyMediaRef } from './chat'
 
-const kilobytes = new Intl.NumberFormat('en', { style: 'unit', unit: 'kilobyte', maximumFractionDigits: 0 })
-const megabytes = new Intl.NumberFormat('en', { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 })
+const kilobytes = perLocale((locale) => new Intl.NumberFormat(locale, { style: 'unit', unit: 'kilobyte', maximumFractionDigits: 0 }))
+const megabytes = perLocale((locale) => new Intl.NumberFormat(locale, { style: 'unit', unit: 'megabyte', maximumFractionDigits: 1 }))
 
 // Short names for the document types the backend keeps (media_files.py _DOCUMENTS)
 const DOCUMENT_KINDS: Record<string, string> = {
@@ -28,12 +30,12 @@ const LINK_EXPIRY_MARGIN_MS = 60_000
 
 // The line under a file that isn't in the bucket yet. A failure's code stays out of the UI
 export function mediaStateLabel(media: Exclude<MediaRef, ReadyMediaRef>): string {
-  return media.status === 'FAILED' ? "Couldn't download this file" : 'Downloading…'
+  return media.status === 'FAILED' ? t('Couldn\'t download this file') : t('Downloading…')
 }
 
 export function fileSize(bytes: number): string {
   const kb = bytes / 1024
-  return kb < 1024 ? kilobytes.format(Math.max(1, Math.round(kb))) : megabytes.format(kb / 1024)
+  return kb < 1024 ? kilobytes().format(Math.max(1, Math.round(kb))) : megabytes().format(kb / 1024)
 }
 
 // "PDF · 179 kB": the kind from the file name's extension, else from its type, else only the size

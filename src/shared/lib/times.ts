@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 // Times of day with no date: "HH:MM", or "HH:MM:SS" as the backend sends them
 
 export interface TimeWindow {
@@ -17,15 +19,15 @@ export function timeOfMinutes(minutes: number) {
 
 // "09:00–13:00, 15:00–18:00", or Closed
 export function windowsLabel(windows: TimeWindow[]) {
-  if (windows.length === 0) return 'Closed'
+  if (windows.length === 0) return t('Closed')
   return windows.map((window) => `${timeLabel(window.start)}–${timeLabel(window.end)}`).join(', ')
 }
 
 // Why a day's windows can't be saved: each ends after it starts, and they don't overlap. None: they can
 export function windowsError(windows: TimeWindow[]) {
-  if (windows.some((window) => window.start >= window.end)) return 'A window must end after it starts'
+  if (windows.some((window) => window.start >= window.end)) return t('A window must end after it starts')
   const sorted = [...windows].sort((a, b) => a.start.localeCompare(b.start))
-  if (sorted.some((window, index) => index > 0 && window.start < sorted[index - 1].end)) return 'Windows overlap'
+  if (sorted.some((window, index) => index > 0 && window.start < sorted[index - 1].end)) return t('Windows overlap')
 }
 
 // The times of day a list offers: every step minutes, the end of the day, and the chosen one when it falls between two

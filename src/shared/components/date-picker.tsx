@@ -1,16 +1,20 @@
 import { CalendarIcon, XIcon } from 'lucide-react'
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import type { DateRange } from 'react-day-picker'
+import { es } from 'react-day-picker/locale/es'
 
 import { Button } from '@/shared/components/ui/button'
 import { Calendar } from '@/shared/components/ui/calendar'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover'
+import { currentLanguage, perLocale, t } from '@/shared/i18n'
 import { toLocalDay } from '@/shared/lib'
 
 type FieldProps = Pick<ComponentProps<typeof Button>, 'id' | 'aria-label' | 'aria-describedby'>
 
-const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
-const shortDayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const dayFormat = perLocale((locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric' }))
+const shortDayFormat = perLocale((locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric' }))
+// The calendar's month and day names
+const calendarLocale = currentLanguage() === 'es' ? es : undefined
 
 // "2026-12-05" as that day at the viewer's midnight (new Date("2026-12-05") would be UTC's, a day behind in the Americas)
 function parseDay(day: string) {
@@ -51,7 +55,7 @@ function DayPopover({ text, placeholder, onClear, children, ...props }: DayPopov
               type="button"
               variant="ghost"
               size="icon"
-              aria-label="Clear"
+              aria-label={t('Clear')}
               className="active:not-aria-[haspopup]:translate-y-0" // no press nudge (the button's own 1px)
               onClick={onClear}
             >
@@ -84,12 +88,12 @@ interface DatePickerProps extends FieldProps {
 }
 
 // A day picked from a calendar in a popover, read and written as "YYYY-MM-DD" like the date input it stands for
-export function DatePicker({ value, onChange, min, max, placeholder = 'Pick a day', clearable, ...props }: DatePickerProps) {
+export function DatePicker({ value, onChange, min, max, placeholder = t('Pick a day'), clearable, ...props }: DatePickerProps) {
   const selected = value ? parseDay(value) : undefined
 
   return (
     <DayPopover
-      text={selected && dayFormat.format(selected)}
+      text={selected && dayFormat().format(selected)}
       placeholder={placeholder}
       onClear={clearable && value ? () => onChange('') : undefined}
       {...props}
@@ -98,6 +102,7 @@ export function DatePicker({ value, onChange, min, max, placeholder = 'Pick a da
         <Calendar
           className="w-full"
           mode="single"
+          locale={calendarLocale}
           weekStartsOn={1}
           selected={selected}
           defaultMonth={selected}
@@ -126,16 +131,16 @@ interface DateRangePickerProps extends FieldProps {
 }
 
 function rangeText({ from, to }: DayRange) {
-  if (from && to) return `${shortDayFormat.format(parseDay(from))} – ${shortDayFormat.format(parseDay(to))}`
-  if (from) return `From ${shortDayFormat.format(parseDay(from))}`
-  if (to) return `Until ${shortDayFormat.format(parseDay(to))}`
+  if (from && to) return `${shortDayFormat().format(parseDay(from))} – ${shortDayFormat().format(parseDay(to))}`
+  if (from) return t('From {day}', { day: shortDayFormat().format(parseDay(from)) })
+  if (to) return t('Until {day}', { day: shortDayFormat().format(parseDay(to)) })
   return undefined
 }
 
 // Two days picked from one calendar: the first click is the start (a range open at its end is already set), the second
 // the end. The popover stays open to adjust it (outside click or Esc closes it) and, with something picked,
 // an X beside the field clears it. Used where two day fields would say "from" and "to", like a filter's range
-export function DateRangePicker({ value, onChange, placeholder = 'Pick the days', ...props }: DateRangePickerProps) {
+export function DateRangePicker({ value, onChange, placeholder = t('Pick the days'), ...props }: DateRangePickerProps) {
   const selected: DateRange | undefined =
     value.from || value.to
       ? {
@@ -157,6 +162,7 @@ export function DateRangePicker({ value, onChange, placeholder = 'Pick the days'
         <Calendar
           className="w-full"
           mode="range"
+          locale={calendarLocale}
           weekStartsOn={1}
           selected={selected}
           defaultMonth={selected?.from ?? selected?.to}

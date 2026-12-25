@@ -1,3 +1,7 @@
+import { perLocale } from '@/shared/i18n/language'
+
+import { capitalize } from './format-date'
+
 // Days as the backend sends them, YYYY-MM-DD, with no clock: plain arithmetic in UTC that no time zone or daylight
 // saving change can bend
 
@@ -71,28 +75,24 @@ export function stepDay(view: CalendarView, day: string, direction: -1 | 1) {
   return addDays(day, 7 * direction)
 }
 
-const monthFormat = new Intl.DateTimeFormat(undefined, { month: 'long', year: 'numeric', timeZone: 'UTC' })
-const dayFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' })
-const dayWithYearFormat = new Intl.DateTimeFormat(undefined, {
-  day: 'numeric',
-  month: 'short',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
-const fullDayFormat = new Intl.DateTimeFormat(undefined, {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC',
-})
+const monthFormat = perLocale(
+  (locale) => new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }),
+)
+const dayFormat = perLocale((locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }))
+const dayWithYearFormat = perLocale(
+  (locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }),
+)
+const fullDayFormat = perLocale(
+  (locale) =>
+    new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+)
 
 // "December 2026", "7 – 13 Dec 2026", "Monday, 7 December 2026": what a calendar says it is showing
 export function rangeLabel(view: CalendarView, day: string) {
-  if (view === 'month') return monthFormat.format(utc(day))
-  if (view === 'day') return fullDayFormat.format(utc(day))
+  if (view === 'month') return capitalize(monthFormat().format(utc(day)))
+  if (view === 'day') return capitalize(fullDayFormat().format(utc(day)))
   const { from, to } = visibleRange(view, day)
-  return `${dayFormat.format(utc(from))} – ${dayWithYearFormat.format(utc(to))}`
+  return `${dayFormat().format(utc(from))} – ${dayWithYearFormat().format(utc(to))}`
 }
 
 // The business's today, YYYY-MM-DD, in its own time zone

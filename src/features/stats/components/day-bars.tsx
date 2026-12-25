@@ -1,10 +1,11 @@
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip'
+import { perLocale, t } from '@/shared/i18n'
 
-const dayFormat = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' })
+const dayFormat = perLocale((locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }))
 
 // "2026-10-09" as "9 Oct": noon, so no timezone moves it to another day
 function formatDay(day: string) {
-  return dayFormat.format(new Date(`${day}T12:00:00`))
+  return dayFormat().format(new Date(`${day}T12:00:00`))
 }
 
 interface DayBarsProps {
@@ -25,7 +26,7 @@ export function DayBars({ title, days, format }: DayBarsProps) {
     <figure className="flex flex-col gap-2 rounded-xl border bg-card p-4">
       <figcaption className="flex items-baseline justify-between gap-2">
         <span className="text-body font-medium">{title}</span>
-        {max > 0 && <span className="text-body-sm text-muted-foreground">Most in a day: {format(max)}</span>}
+        {max > 0 && <span className="text-body-sm text-muted-foreground">{t('Most in a day: {most}', { most: format(max) })}</span>}
       </figcaption>
       <div className="flex h-32 items-end gap-0.5 border-b" aria-hidden="true">
         {days.map(({ day, value }) => (
