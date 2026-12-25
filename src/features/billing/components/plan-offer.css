@@ -1,0 +1,67 @@
+@property --aura-angle {
+  syntax: '<angle>';
+  initial-value: 215deg;
+  inherits: false;
+}
+
+@keyframes plan-aura-wave {
+  to {
+    --aura-angle: 575deg;
+  }
+}
+
+/* The featured plan card: a flowing green-to-teal aura border with a soft outer halo.
+   The card surface sits inset inside so every plan shares the same grainy card background. */
+.plan-offer-aura {
+  --aura-border: 1.5px;
+  --aura-peak: color-mix(in oklch, var(--secondary), var(--chart-1) 45%);
+  padding: var(--aura-border);
+}
+
+.dark .plan-offer-aura {
+  --aura-peak: var(--secondary);
+}
+
+.plan-offer-aura::before,
+.plan-offer-aura::after {
+  content: '';
+  position: absolute;
+  border-radius: inherit;
+  background-image: conic-gradient(
+    from var(--aura-angle) at 50% 50%,
+    var(--primary) 0deg,
+    var(--chart-5) 55deg,
+    var(--chart-3) 115deg,
+    var(--chart-1) 170deg,
+    var(--aura-peak) 215deg,
+    var(--chart-2) 265deg,
+    var(--chart-4) 315deg,
+    var(--primary) 360deg
+  );
+  pointer-events: none;
+}
+
+/* Soft outer aura halo behind the border */
+.plan-offer-aura::before {
+  inset: -1px;
+  z-index: -2;
+  filter: blur(16px);
+  opacity: 0.26;
+}
+
+.dark .plan-offer-aura::before {
+  opacity: 0.38;
+}
+
+/* Crisp gradient border revealed through the outer padding */
+.plan-offer-aura::after {
+  inset: 0;
+  z-index: -1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .plan-offer-aura::before,
+  .plan-offer-aura::after {
+    animation: plan-aura-wave 6s linear infinite;
+  }
+}
