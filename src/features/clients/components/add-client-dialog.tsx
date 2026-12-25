@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
 import { Dialog, DialogContent, DialogTrigger } from '@/shared/components/ui/dialog'
+import { t } from '@/shared/i18n'
 
 import type { Client } from '../model/client'
 import { NewClientForm } from './new-client-form'
@@ -20,7 +21,7 @@ export function AddClientDialog({ onAdded }: AddClientDialogProps) {
       <DialogTrigger asChild>
         <Button>
           <UserPlusIcon aria-hidden="true" />
-          Add client
+          {t('Add client')}
         </Button>
       </DialogTrigger>
       <DialogContent>

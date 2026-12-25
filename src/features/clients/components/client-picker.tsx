@@ -14,6 +14,7 @@ import {
   CommandSeparator,
 } from '@/shared/components/ui/command'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover'
+import { t } from '@/shared/i18n'
 
 import { clientQueries } from '../api/client-queries'
 import { clientLabel, type Client } from '../model/client'
@@ -31,7 +32,7 @@ interface ClientPickerProps {
 export function ClientPicker({
   id,
   value,
-  placeholder = 'Choose a client',
+  placeholder = t('Choose a client'),
   onChange,
   onAddProspect,
 }: ClientPickerProps) {
@@ -66,10 +67,10 @@ export function ClientPicker({
       </PopoverTrigger>
       <PopoverContent align="start" className="w-(--radix-popover-trigger-width) min-w-72 p-0">
         <Command shouldFilter={false}>
-          <CommandInput value={text} onValueChange={setText} placeholder="Search by name or number" />
+          <CommandInput value={text} onValueChange={setText} placeholder={t('Search by name or number')} />
           <CommandList>
-            {clients?.length === 0 && !isFetching && <CommandEmpty>No client matches.</CommandEmpty>}
-            {!clients && <p className="p-3 text-body-sm text-muted-foreground">Searching…</p>}
+            {clients?.length === 0 && !isFetching && <CommandEmpty>{t('No client matches.')}</CommandEmpty>}
+            {!clients && <p className="p-3 text-body-sm text-muted-foreground">{t('Searching…')}</p>}
             <CommandGroup>
               {clients?.map((client) => (
                 <CommandItem key={client.id} value={client.id} onSelect={() => handlePick(client)}>
@@ -86,7 +87,7 @@ export function ClientPicker({
                 <CommandGroup>
                   <CommandItem value="add-a-prospect" onSelect={handleAddProspect}>
                     <UserPlusIcon aria-hidden="true" />
-                    Add a prospect found elsewhere
+                    {t('Add a prospect found elsewhere')}
                   </CommandItem>
                 </CommandGroup>
               </>

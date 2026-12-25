@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type SubmitEvent } from 'react'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
+import { t } from '@/shared/i18n'
 
 import { useRenameClient } from '../api/client-mutations'
 import { CLIENT_NAME_MAX_LENGTH, clientLabel, type Client } from '../model/client'
@@ -38,9 +39,9 @@ export function ClientHeader({ client }: ClientHeaderProps) {
     event.preventDefault()
     const first = firstName.trim()
     const last = lastName.trim()
-    if (!first) return setError('A first name is needed')
+    if (!first) return setError(t('A first name is needed'))
     if (first.length > CLIENT_NAME_MAX_LENGTH || last.length > CLIENT_NAME_MAX_LENGTH) {
-      return setError(`${CLIENT_NAME_MAX_LENGTH} characters at most`)
+      return setError(t('{CLIENT_NAME_MAX_LENGTH} characters at most', { CLIENT_NAME_MAX_LENGTH }))
     }
     rename.mutate(
       { first_name: first, last_name: last || null },
@@ -54,7 +55,7 @@ export function ClientHeader({ client }: ClientHeaderProps) {
         <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
           <div className="grid max-w-md grid-cols-2 gap-3">
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="client-first-name">First name</Label>
+              <Label htmlFor="client-first-name">{t('First name')}</Label>
               <Input
                 id="client-first-name"
                 autoComplete="off"
@@ -65,7 +66,7 @@ export function ClientHeader({ client }: ClientHeaderProps) {
               />
             </div>
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="client-last-name">Last name</Label>
+              <Label htmlFor="client-last-name">{t('Last name')}</Label>
               <Input
                 id="client-last-name"
                 autoComplete="off"
@@ -81,25 +82,25 @@ export function ClientHeader({ client }: ClientHeaderProps) {
           )}
           <div className="flex gap-2">
             <Button type="submit" size="sm" disabled={rename.isPending}>
-              {rename.isPending ? 'Saving…' : 'Save name'}
+              {rename.isPending ? t('Saving…') : t('Save name')}
             </Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => setIsEditing(false)}>
-              Cancel
+              {t('Cancel')}
             </Button>
           </div>
         </form>
       ) : (
         <div className="flex items-center gap-2">
           <h1 className="text-h2">{clientLabel(client)}</h1>
-          <Button type="button" variant="ghost" size="icon-sm" aria-label="Edit the name" onClick={startEditing}>
+          <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Edit the name')} onClick={startEditing}>
             <PencilIcon aria-hidden="true" />
           </Button>
         </div>
       )}
       <p className="text-body-sm text-muted-foreground tabular-nums">
         {client.display_name && `${client.phone_number} · `}
-        {client.source === 'MANUAL' ? 'Added by hand' : 'Wrote first on WhatsApp'}
-        {client.whatsapp_name && client.whatsapp_name !== client.display_name && ` · WhatsApp name: ${client.whatsapp_name}`}
+        {client.source === 'MANUAL' ? t('Added by hand') : t('Wrote first on WhatsApp')}
+        {client.whatsapp_name && client.whatsapp_name !== client.display_name && t(' · WhatsApp name: {whatsapp_name}', { whatsapp_name: client.whatsapp_name })}
       </p>
     </header>
   )

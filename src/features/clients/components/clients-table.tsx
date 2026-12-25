@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { Badge } from '@/shared/components/ui/badge'
 import { Pager } from '@/shared/components/pager'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table'
+import { t } from '@/shared/i18n'
 import { formatListTime } from '@/shared/lib'
 
 import { clientLabel, type Client } from '../model/client'
@@ -33,10 +34,10 @@ export function ClientsTable({
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Client</TableHead>
-              <TableHead className="hidden md:table-cell">Tags</TableHead>
-              <TableHead>Last contact</TableHead>
-              {openDeals && <TableHead className="text-right">Open deals</TableHead>}
+              <TableHead>{t('Client')}</TableHead>
+              <TableHead className="hidden md:table-cell">{t('Tags')}</TableHead>
+              <TableHead>{t('Last contact')}</TableHead>
+              {openDeals && <TableHead className="text-right">{t('Open deals')}</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -55,7 +56,7 @@ export function ClientsTable({
                     </Link>
                     <p className="text-body-sm text-muted-foreground tabular-nums">
                       {client.display_name && `${client.phone_number} · `}
-                      {client.source === 'MANUAL' ? 'Added by hand' : 'Wrote first'}
+                      {client.source === 'MANUAL' ? t('Added by hand') : t('Wrote first')}
                     </p>
                   </TableCell>
                   <TableCell className="hidden md:table-cell">
@@ -68,7 +69,7 @@ export function ClientsTable({
                     </div>
                   </TableCell>
                   <TableCell>
-                    {last ? <time dateTime={last}>{formatListTime(last)}</time> : <span className="text-muted-foreground">Never wrote</span>}
+                    {last ? <time dateTime={last}>{formatListTime(last)}</time> : <span className="text-muted-foreground">{t('Never wrote')}</span>}
                   </TableCell>
                   {openDeals && <TableCell className="text-right tabular-nums">{openDeals(client.id) ?? ''}</TableCell>}
                 </TableRow>
@@ -77,7 +78,7 @@ export function ClientsTable({
             {clients.length === 0 && (
               <TableRow>
                 <TableCell colSpan={openDeals ? 4 : 3} className="py-8 text-center text-muted-foreground">
-                  No clients match.
+                  {t('No clients match.')}
                 </TableCell>
               </TableRow>
             )}

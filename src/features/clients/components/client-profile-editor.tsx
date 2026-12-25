@@ -8,6 +8,7 @@ import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
 import { useWriteLock } from '@/shared/hooks'
+import { t } from '@/shared/i18n'
 
 import { useChangeClientProfile } from '../api/client-mutations'
 import { addTag, CLIENT_NOTES_MAX_LENGTH, CLIENT_TAG_MAX_LENGTH, type Client } from '../model/client'
@@ -57,7 +58,7 @@ export function ClientProfileEditor({ client }: ClientProfileEditorProps) {
     <div className="flex flex-col gap-6">
       <section aria-labelledby="client-tags" className="flex flex-col gap-2">
         <h2 id="client-tags" className="text-h4">
-          Tags
+          {t('Tags')}
         </h2>
         {client.tags.length > 0 && (
           <div className="flex flex-wrap gap-1.5">
@@ -66,7 +67,7 @@ export function ClientProfileEditor({ client }: ClientProfileEditorProps) {
                 {tag}
                 <button
                   type="button"
-                  aria-label={`Remove the tag ${tag}`}
+                  aria-label={t('Remove the tag {tag}', { tag })}
                   disabled={change.isPending || lock !== null}
                   title={lock ?? undefined}
                   onClick={() => saveTags(client.tags.filter((kept) => kept !== tag))}
@@ -80,37 +81,37 @@ export function ClientProfileEditor({ client }: ClientProfileEditorProps) {
         )}
         <form onSubmit={handleAddTag} className="flex max-w-sm gap-2">
           <Label htmlFor="client-new-tag" className="sr-only">
-            New tag
+            {t('New tag')}
           </Label>
           <Input
             id="client-new-tag"
             autoComplete="off"
-            placeholder="Add a tag"
+            placeholder={t('Add a tag')}
             maxLength={CLIENT_TAG_MAX_LENGTH + 1}
             value={tagText}
             onChange={(event) => setTagText(event.target.value)}
             aria-invalid={Boolean(tagError)}
           />
           <Button type="submit" variant="outline" disabled={change.isPending || !tagText.trim()}>
-            Add
+            {t('Add')}
           </Button>
         </form>
         {tagError && <p className="text-body-sm text-destructive">{tagError}</p>}
       </section>
       <form onSubmit={handleSaveNotes} className="flex flex-col gap-2">
         <Label htmlFor="client-notes" className="text-h4">
-          Notes
+          {t('Notes')}
         </Label>
         <Textarea
           id="client-notes"
           value={notes}
           maxLength={CLIENT_NOTES_MAX_LENGTH}
           onChange={(event) => setNotes(event.target.value)}
-          placeholder="What the team should know about them"
+          placeholder={t('What the team should know about them')}
           rows={4}
         />
         <Button type="submit" size="sm" className="self-end" disabled={change.isPending || !notesChanged}>
-          {change.isPending ? 'Saving…' : 'Save notes'}
+          {change.isPending ? t('Saving…') : t('Save notes')}
         </Button>
       </form>
     </div>

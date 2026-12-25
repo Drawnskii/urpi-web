@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 // Mirrors ClientOut (app/modules/client/api/schemas.py)
 type ClientSource = 'CHAT' | 'MANUAL'
 
@@ -57,8 +59,8 @@ export const CLIENT_NOTES_MAX_LENGTH = 2000
 export function addTag(tags: string[], text: string): { tags: string[]; error?: string } {
   const tag = text.trim()
   if (!tag) return { tags }
-  if (tag.length > CLIENT_TAG_MAX_LENGTH) return { tags, error: `${CLIENT_TAG_MAX_LENGTH} characters at most` }
+  if (tag.length > CLIENT_TAG_MAX_LENGTH) return { tags, error: t('{CLIENT_TAG_MAX_LENGTH} characters at most', { CLIENT_TAG_MAX_LENGTH }) }
   if (tags.some((kept) => kept.toLowerCase() === tag.toLowerCase())) return { tags }
-  if (tags.length >= CLIENT_TAGS_MAX) return { tags, error: `A client has ${CLIENT_TAGS_MAX} tags at most` }
+  if (tags.length >= CLIENT_TAGS_MAX) return { tags, error: t('A client has {CLIENT_TAGS_MAX} tags at most', { CLIENT_TAGS_MAX }) }
   return { tags: [...tags, tag] }
 }
