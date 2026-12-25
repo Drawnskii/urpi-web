@@ -44,7 +44,8 @@ export function ClientsTable({
               const last = lastContactAt(client.id)
               return (
                 <TableRow key={client.id}>
-                  <TableCell>
+                  {/* A long name wraps: on one line it pushes the other columns off a phone's screen */}
+                  <TableCell className="whitespace-normal">
                     <Link
                       to="/clients/$clientId"
                       params={{ clientId: client.id }}

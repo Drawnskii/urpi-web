@@ -161,7 +161,7 @@ function OpenChatComposer({ chat, minutesLeft, attachment, draft, noteButton }: 
         />
         {noteButton}
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 pointer-coarse:flex-wrap">
         <AttachButton disabled={isSending} onChoose={attachment.choose} />
         <SendTemplateDialog chatId={chatId} label="Template" variant="ghost" size="sm" className="shrink-0">
           <ChevronDownIcon data-icon="inline-end" aria-hidden="true" className="hidden sm:block" />
@@ -201,7 +201,7 @@ function ReadOnlyComposer({ chat, noteButton, action, size, children }: ReadOnly
     <div className="p-4">
       <ComposerCard>
         <p className="px-2 py-1 text-body-sm text-muted-foreground">{children}</p>
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 pointer-coarse:flex-wrap">
           <ClientChatsPicker chat={chat} size={size} />
           {noteButton && (
             <>

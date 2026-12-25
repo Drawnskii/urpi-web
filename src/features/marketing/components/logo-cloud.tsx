@@ -18,7 +18,7 @@ export function LogoCloud({ clients }: LogoCloudProps) {
             const hasWebsite = Boolean(client.website)
 
             const itemClasses = cn(
-              'flex items-center justify-center transition-[opacity,filter,scale] duration-300 ease-out',
+              'flex items-center justify-center transition-[opacity,filter,scale] duration-300 ease-out pointer-coarse:min-h-11',
               'opacity-60 saturate-20 hover:opacity-100 hover:saturate-100',
               'dark:opacity-60 dark:brightness-0 dark:invert dark:hover:opacity-100',
               hasWebsite && 'hover:scale-110',

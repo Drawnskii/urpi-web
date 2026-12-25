@@ -37,7 +37,8 @@ export function SourcesSection({ canManage }: SourcesSectionProps) {
       description="Files and texts it reads to learn about the business."
       action={
         canManage && (
-          <div className="flex flex-wrap justify-end gap-2">
+          // Stacked on phones: side by side they leave the title a column one word wide
+          <div className="flex flex-col gap-2 sm:flex-row">
             <Button type="button" size="sm" onClick={() => setDialog('FILE')}>
               <FileUpIcon aria-hidden="true" />
               Upload a file

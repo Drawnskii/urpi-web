@@ -27,8 +27,9 @@ export function ClientChatsPicker({ chat, size = 'default' }: ClientChatsPickerP
   }
 
   return (
-    // Shrinks with the composer's row: the label is cut with … rather than pushing the row wider
-    <ButtonGroup className="min-w-0">
+    // Shrinks with the composer's row: the label is cut with … rather than pushing the row wider.
+    // On touch screens, whose controls are wider, the row wraps before the label is too short to read
+    <ButtonGroup className="min-w-0 pointer-coarse:min-w-36 pointer-coarse:flex-1">
       <CloseChatButton chat={chat} size={size === 'sm' ? 'icon-sm' : 'icon'} />
       <Select value={chat.id} onValueChange={handleChange}>
         <SelectTrigger size={size} aria-label="This client's chats" className="min-w-0 font-mono tracking-tight">

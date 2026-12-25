@@ -24,7 +24,7 @@ export function ComposerField({ onSend, onKeyDown, className, ...props }: Compos
       {...props}
       onKeyDown={handleKeyDown}
       className={cn(
-        'max-h-50 min-h-10 resize-none rounded-none border-0 bg-transparent px-2 text-body-sm shadow-none focus-visible:ring-0 md:text-body-sm dark:bg-transparent',
+        'max-h-50 min-h-10 pointer-coarse:min-h-11 resize-none rounded-none border-0 bg-transparent px-2 text-body-sm shadow-none focus-visible:ring-0 md:text-body-sm dark:bg-transparent',
         className,
       )}
     />

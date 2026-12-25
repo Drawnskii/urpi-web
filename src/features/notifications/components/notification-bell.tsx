@@ -98,7 +98,7 @@ export function NotificationBell({ userId }: NotificationBellProps) {
         <Link
           to="/notifications"
           onClick={() => setIsOpen(false)}
-          className="border-t px-3 py-2 text-center text-muted-foreground outline-hidden hover:bg-muted focus-visible:bg-muted"
+          className="border-t px-3 py-2 text-center text-muted-foreground outline-hidden hover:bg-muted focus-visible:bg-muted pointer-coarse:py-3"
         >
           Notification settings
         </Link>
