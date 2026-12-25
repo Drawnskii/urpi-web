@@ -1,5 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react'
 
+import { CONTENT_ID, SkipLink } from '@/shared/components/skip-link'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/shared/components/ui/sidebar'
 import { cn } from '@/shared/lib/utils'
 
@@ -24,6 +25,7 @@ export function Shell({ sidebar, banner, action, children }: ShellProps) {
     // Narrower than shadcn's 16rem when open (the longest label is "Message templates"); wider than
     // its 3rem when collapsed, with 16px on each side of the icons
     <SidebarProvider style={{ '--sidebar-width': '13rem', '--sidebar-width-icon': '4rem' } as CSSProperties}>
+      <SkipLink />
       {sidebar}
       <SidebarInset className="h-svh overflow-hidden">
         {banner}
@@ -38,7 +40,9 @@ export function Shell({ sidebar, banner, action, children }: ShellProps) {
           </div>
         </header>
         {/* Each page's root takes flex-1 to fill it top to bottom; long pages scroll here */}
-        <div className="flex min-h-0 flex-1 flex-col overflow-auto">{children}</div>
+        <div id={CONTENT_ID} tabIndex={-1} className="flex min-h-0 flex-1 flex-col overflow-auto outline-none">
+          {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   )

@@ -28,6 +28,7 @@ export default {
   'Sidebar': 'Barra lateral',
   'Displays the mobile sidebar.': 'Muestra la barra lateral en el móvil.',
   'Toggle Sidebar': 'Mostrar u ocultar la barra lateral',
+  'Skip to content': 'Saltar al contenido',
   'A window must end after it starts': 'Una franja debe terminar después de empezar',
   'Windows overlap': 'Las franjas se cruzan',
   "Couldn't upload the file. Try again.": 'No se pudo subir el archivo. Inténtalo de nuevo.',
