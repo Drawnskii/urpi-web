@@ -1,0 +1,57 @@
+export default {
+  'The setup checklist could not be loaded. Try again.':
+    'No se pudo cargar la lista de configuración. Inténtalo de nuevo.',
+  'Get your agent answering': 'Pon tu agente a responder',
+  '{left} of {total} steps left': 'Pasos pendientes: {left} de {total}',
+  'Skip': 'Omitir',
+  'Couldn\'t skip it: {message}': 'No se pudo omitir: {message}',
+  ', done': ', hecho',
+  ' (skipped)': ' (omitido)',
+  'For example: {examples}': 'Por ejemplo: {examples}',
+  'Create your business': 'Crea tu negocio',
+  'Its name, its type and its time zone.': 'Su nombre, su tipo y su zona horaria.',
+  'Open your business': 'Abre tu negocio',
+  'Connect your WhatsApp number': 'Conecta tu número de WhatsApp',
+  'Through Meta, in a few minutes. Your clients keep writing to the same number.':
+    'A través de Meta, en pocos minutos. Tus clientes siguen escribiendo al mismo número.',
+  'Connect your number': 'Conecta tu número',
+  'Add a payment method at Meta': 'Agrega un método de pago en Meta',
+  'WhatsApp bills you directly for templates and for messages past its free 1,000 a month.':
+    'WhatsApp te cobra directamente las plantillas y los mensajes que pasen de sus 1.000 gratis al mes.',
+  'Teach the agent': 'Enséñale al agente',
+  'The agent answers only with what you tell it.': 'El agente responde solo con lo que tú le digas.',
+  'Try it': 'Pruébalo',
+  'See how it answers before your clients do.': 'Mira cómo responde antes que tus clientes.',
+  'Open the test chat': 'Abrir el chat de prueba',
+  'Turn on notifications': 'Activa las notificaciones',
+  'Get told when a client needs you, with Urpi closed: push on this device or a WhatsApp alert.':
+    'Entérate cuando un cliente te necesita, con Urpi cerrado: push en este dispositivo o una alerta por WhatsApp.',
+  'Turn them on': 'Actívalas',
+  'Turn the agent on': 'Activa el agente',
+  'From then on it answers your clients, always or only while you are closed.':
+    'Desde entonces responde a tus clientes, siempre o solo cuando está cerrado.',
+  'Invite your team': 'Invita a tu equipo',
+  'Whoever answers with you signs in with their own email.':
+    'Quien responda contigo inicia sesión con su propio correo.',
+  'Invite someone': 'Invitar a alguien',
+  'Add your products or services, or upload your menu or price list':
+    'Agrega tus productos o servicios, o sube tu menú o lista de precios',
+  'Set your opening hours': 'Define tu horario de atención',
+  'Answer 3 questions your clients often ask': 'Responde 3 preguntas que tus clientes hacen seguido',
+  'Write to it in the test chat': 'Escríbele en el chat de prueba',
+  'Send a message to your number from your own phone': 'Envía un mensaje a tu número desde tu propio teléfono',
+  'Where are you, and is there parking?': '¿Dónde están y hay estacionamiento?',
+  'How do I book?': '¿Cómo reservo?',
+  'What if I need to cancel?': '¿Y si necesito cancelar?',
+  'Do you deliver, and what does it cost?': '¿Hacen envíos y cuánto cuestan?',
+  'How can I pay?': '¿Cómo puedo pagar?',
+  'How long does an order take?': '¿Cuánto tarda un pedido?',
+  'Can I try a class first?': '¿Puedo probar una clase primero?',
+  'What should I bring?': '¿Qué debo llevar?',
+  'What if I miss a class?': '¿Qué pasa si falto a una clase?',
+  'Where are you?': '¿Dónde están?',
+  'Let\'s set up your business': 'Configuremos tu negocio',
+  'A short checklist takes you from here to an agent that answers.':
+    'Una lista corta te lleva de aquí a un agente que responde.',
+  'Back to your chats': 'Volver a tus chats',
+}
