@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import { BUSINESS_TYPES, type BusinessType } from '../model/business'
@@ -14,7 +15,7 @@ interface BusinessTypePickerProps {
 export function BusinessTypePicker({ value, onChange, disabled, error }: BusinessTypePickerProps) {
   return (
     <fieldset
-      aria-label="Type of business" // no visible legend: screen readers still get the group's name
+      aria-label={t('Type of business')} // no visible legend: screen readers still get the group's name
       disabled={disabled}
       aria-describedby={error ? 'business-type-error' : undefined}
       className="flex flex-col gap-2"

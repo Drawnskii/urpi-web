@@ -3,6 +3,7 @@ import { XIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 import { addDays, rangeLabel, windowsLabel } from '@/shared/lib'
 
 import { useRemoveScheduleOverrides } from '../api/tenant-mutations'
@@ -21,9 +22,9 @@ export function ScheduleOverrideList({ today, canManage }: ScheduleOverrideListP
   const { data: days, isError } = useQuery(tenantQueries.scheduleOverrides(today, addDays(today, AHEAD_DAYS)))
   const remove = useRemoveScheduleOverrides()
 
-  if (isError) return <p className="text-body-sm text-muted-foreground">The dates didn’t load. Try again in a moment.</p>
-  if (!days) return <p className="text-body-sm text-muted-foreground">Loading…</p>
-  if (days.length === 0) return <p className="text-body-sm text-muted-foreground">None in the next two months.</p>
+  if (isError) return <p className="text-body-sm text-muted-foreground">{t('The dates didn’t load. Try again in a moment.')}</p>
+  if (!days) return <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>
+  if (days.length === 0) return <p className="text-body-sm text-muted-foreground">{t('None in the next two months.')}</p>
 
   return (
     <ul className="flex flex-col divide-y rounded-lg border">
@@ -41,7 +42,7 @@ export function ScheduleOverrideList({ today, canManage }: ScheduleOverrideListP
               writes
               variant="ghost"
               size="icon-sm"
-              aria-label={`Back to the week's hours on ${rangeLabel('day', day)}`}
+              aria-label={t('Back to the week\'s hours on {rangeLabel}', { rangeLabel: rangeLabel('day', day) })}
               disabled={remove.isPending}
               onClick={() => remove.mutate({ from: day, to: day }, { onError: (error) => toast.error(error.message) })}
             >

@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shared/components/ui/dropdown-menu'
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/shared/components/ui/sidebar'
+import { t } from '@/shared/i18n'
 
 import { tenantQueries } from '../api/tenant-queries'
 import { useCurrentTenant } from '../hooks/use-current-tenant'
@@ -60,8 +61,8 @@ export function TenantSwitcher({ onTenantChange, onNewBusiness }: TenantSwitcher
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              tooltip={current?.name ?? 'Business'}
-              aria-label={current ? `Business: ${current.name}. Switch business` : 'Choose a business'}
+              tooltip={current?.name ?? t('Business')}
+              aria-label={current ? t('Business: {name}. Switch business', { name: current.name }) : t('Choose a business')}
               className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               {current ? (
@@ -76,14 +77,14 @@ export function TenantSwitcher({ onTenantChange, onNewBusiness }: TenantSwitcher
                 </span>
               )}
               <span className="grid flex-1 text-left leading-tight">
-                <span className="truncate font-heading font-medium">{current?.name ?? 'No business yet'}</span>
+                <span className="truncate font-heading font-medium">{current?.name ?? t('No business yet')}</span>
                 {current && <span className="truncate font-mono text-caption">{roleLabel(current.role)}</span>}
               </span>
               <ChevronsUpDownIcon aria-hidden="true" className="ml-auto" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent className="min-w-56" align="start" side={isMobile ? 'bottom' : 'right'} sideOffset={4}>
-            <DropdownMenuLabel className="text-caption text-muted-foreground">Businesses</DropdownMenuLabel>
+            <DropdownMenuLabel className="text-caption text-muted-foreground">{t('Businesses')}</DropdownMenuLabel>
             {tenants.map((tenant) => (
               <DropdownMenuItem key={tenant.tenant_id} onSelect={() => handleSelect(tenant.tenant_id)} className="gap-2 p-2">
                 <TenantMark
@@ -91,7 +92,7 @@ export function TenantSwitcher({ onTenantChange, onNewBusiness }: TenantSwitcher
                   className="flex size-6 shrink-0 items-center justify-center rounded-md border font-heading text-caption"
                 />
                 <span className="truncate">{tenant.name}</span>
-                {tenant.tenant_id === current?.tenant_id && <CheckIcon aria-label="Current" className="ml-auto" />}
+                {tenant.tenant_id === current?.tenant_id && <CheckIcon aria-label={t('Current')} className="ml-auto" />}
               </DropdownMenuItem>
             ))}
             {!isSupport(current) && (
@@ -101,7 +102,7 @@ export function TenantSwitcher({ onTenantChange, onNewBusiness }: TenantSwitcher
                   <span className="flex size-6 shrink-0 items-center justify-center rounded-md border bg-transparent">
                     <PlusIcon aria-hidden="true" className="size-4" />
                   </span>
-                  <span className="font-medium text-muted-foreground">Add business</span>
+                  <span className="font-medium text-muted-foreground">{t('Add business')}</span>
                 </DropdownMenuItem>
               </>
             )}

@@ -2,6 +2,7 @@ import { useState, type SubmitEvent } from 'react'
 import { toast } from 'sonner'
 
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 import { useChangeBusinessType } from '../api/tenant-mutations'
 import { useCurrentTenant } from '../hooks/use-current-tenant'
@@ -21,9 +22,9 @@ export function BusinessTypeForm() {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-3">
       <BusinessTypePicker value={picked} onChange={setPicked} disabled={change.isPending} />
-      <p className="text-body-sm text-muted-foreground">Saving turns on the new type’s modules. None is turned off.</p>
+      <p className="text-body-sm text-muted-foreground">{t('Saving turns on the new type’s modules. None is turned off.')}</p>
       <Button type="submit" className="self-start" disabled={picked === tenant?.business_type || change.isPending}>
-        {change.isPending ? 'Saving…' : 'Save'}
+        {change.isPending ? t('Saving…') : t('Save')}
       </Button>
     </form>
   )

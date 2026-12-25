@@ -6,6 +6,7 @@ import { useId, type ReactNode } from 'react'
 import { can, isSupport, useCurrentTenant, type BusinessType } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
 import { Progress } from '@/shared/components/ui/progress'
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import { useSkipOnboardingStep } from '../api/onboarding-mutations'
@@ -31,7 +32,7 @@ export function OnboardingChecklist() {
   if (isError) {
     return (
       <p role="alert" className="text-body-sm text-destructive">
-        The setup checklist could not be loaded. Try again.
+        {t('The setup checklist could not be loaded. Try again.')}
       </p>
     )
   }
@@ -45,10 +46,10 @@ export function OnboardingChecklist() {
       <header className="flex flex-col gap-2">
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <h2 id={titleId} className="text-h3">
-            Get your agent answering
+            {t('Get your agent answering')}
           </h2>
           <p className="text-body-sm text-muted-foreground tabular-nums">
-            {data.steps.length - passed} of {data.steps.length} steps left
+            {t('{left} of {total} steps left', { left: data.steps.length - passed, total: data.steps.length })}
           </p>
         </div>
         <Progress value={(passed / data.steps.length) * 100} aria-labelledby={titleId} />
@@ -64,7 +65,7 @@ export function OnboardingChecklist() {
           >
             {step.optional && !isSupport(tenant) && (
               <Button writes type="button" variant="ghost" onClick={() => skip.mutate(step.step)} disabled={skip.isPending}>
-                Skip
+                {t('Skip')}
               </Button>
             )}
           </StepRow>
@@ -72,7 +73,7 @@ export function OnboardingChecklist() {
       </ol>
       {skip.error && (
         <p role="alert" className="text-body-sm text-destructive">
-          Couldn't skip it: {skip.error.message}
+          {t('Couldn\'t skip it: {message}', { message: skip.error.message })}
         </p>
       )}
     </section>
@@ -108,8 +109,8 @@ function StepRow({ step, number, isCurrent, businessType, children }: StepRowPro
         {step.outcome ? (
           <p className="text-muted-foreground">
             {title}
-            <span className="sr-only">{isDone ? ', done' : ''}</span>
-            {!isDone && ' (skipped)'}
+            <span className="sr-only">{isDone ? t(', done') : ''}</span>
+            {!isDone && t(' (skipped)')}
           </p>
         ) : isCurrent ? (
           <>
@@ -124,7 +125,7 @@ function StepRow({ step, number, isCurrent, businessType, children }: StepRowPro
             )}
             {step.missing.includes('FAQS') && (
               <p className="text-body-sm text-muted-foreground">
-                For example: {FAQ_EXAMPLES[businessType].join(' · ')}
+                {t('For example: {examples}', { examples: FAQ_EXAMPLES[businessType].join(' · ') })}
               </p>
             )}
             <div className="flex flex-wrap gap-2">

@@ -5,6 +5,7 @@ import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
+import { t } from '@/shared/i18n'
 
 import { useAddTenant } from '../api/tenant-mutations'
 import type { BusinessType } from '../model/business'
@@ -16,8 +17,8 @@ interface AddTenantFormProps {
 }
 
 function validateName(name: string) {
-  if (!name.trim()) return 'Required'
-  if (name.trim().length > TENANT_NAME_MAX_LENGTH) return `${TENANT_NAME_MAX_LENGTH} characters at most`
+  if (!name.trim()) return t('Required')
+  if (name.trim().length > TENANT_NAME_MAX_LENGTH) return t('{TENANT_NAME_MAX_LENGTH} characters at most', { TENANT_NAME_MAX_LENGTH })
   return undefined
 }
 
@@ -44,7 +45,7 @@ export function AddTenantForm({ onAdded }: AddTenantFormProps) {
     event.preventDefault()
     const found = validateName(name)
     setNameError(found)
-    setTypeError(businessType ? undefined : 'Pick one')
+    setTypeError(businessType ? undefined : t('Pick one'))
     setFormError(undefined)
     if (found || !businessType) return
 
@@ -56,7 +57,7 @@ export function AddTenantForm({ onAdded }: AddTenantFormProps) {
           // 409 TenantLimitReachedError: the backend says how many a user may own
           if (isApiError(error) && error.isConflict) setFormError(error.message)
           else if (isApiError(error) && error.isUnprocessable && fieldErrorsFrom(error).name) setNameError(fieldErrorsFrom(error).name)
-          else setFormError('Something went wrong. Try again.')
+          else setFormError(t('Something went wrong. Try again.'))
         },
       },
     )
@@ -65,7 +66,7 @@ export function AddTenantForm({ onAdded }: AddTenantFormProps) {
   return (
     <form onSubmit={handleSubmit} noValidate className="flex w-full flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <Label htmlFor="business-name">Business name</Label>
+        <Label htmlFor="business-name">{t('Business name')}</Label>
         <Input
           id="business-name"
           value={name}
@@ -80,11 +81,11 @@ export function AddTenantForm({ onAdded }: AddTenantFormProps) {
           <p id="business-name-error" role="alert" className="text-body-sm text-destructive">{nameError}</p>
         )}
       </div>
-      <LabelledSelect id="business-country" label="Country" value={country} options={COUNTRIES} onChange={setCountry} className="w-full" />
+      <LabelledSelect id="business-country" label={t('Country')} value={country} options={COUNTRIES} onChange={setCountry} className="w-full" />
       <BusinessTypePicker value={businessType} onChange={handleTypeChange} error={typeError} />
       {formError && <p role="alert" className="text-body-sm text-destructive">{formError}</p>}
       <Button type="submit" className="self-start" disabled={addTenant.isPending}>
-        {addTenant.isPending ? 'Creating…' : 'Create'}
+        {addTenant.isPending ? t('Creating…') : t('Create')}
       </Button>
     </form>
   )

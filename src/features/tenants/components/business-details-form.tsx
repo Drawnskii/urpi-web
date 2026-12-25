@@ -6,6 +6,7 @@ import { FormField } from '@/shared/components/form-field'
 import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
+import { t } from '@/shared/i18n'
 
 import { useChangeBusinessDetails, useSetBusinessLogo } from '../api/tenant-mutations'
 import { tenantQueries } from '../api/tenant-queries'
@@ -26,7 +27,7 @@ export function BusinessDetailsForm() {
     setErrors(found)
     if (Object.keys(found).length > 0) return
     change.mutate(draft, {
-      onSuccess: () => toast.success('Saved'),
+      onSuccess: () => toast.success(t('Saved')),
       onError: (error) => toast.error(error.message),
     })
   }
@@ -36,7 +37,7 @@ export function BusinessDetailsForm() {
       <Logo logo={details.logo} />
       <form onSubmit={handleSubmit} noValidate className="flex flex-col items-start gap-3">
         <div className="grid w-full gap-3 sm:grid-cols-2">
-          <FormField id="business-name" label="Name" error={errors.name}>
+          <FormField id="business-name" label={t('Name')} error={errors.name}>
             <Input
               id="business-name"
               value={draft.name}
@@ -48,8 +49,8 @@ export function BusinessDetailsForm() {
           </FormField>
           <FormField
             id="business-timezone"
-            label="Time zone"
-            hint="Opening hours and appointments are read in it."
+            label={t('Time zone')}
+            hint={t('Opening hours and appointments are read in it.')}
             error={errors.timezone}
           >
             <Input
@@ -68,7 +69,7 @@ export function BusinessDetailsForm() {
           </FormField>
           <LabelledSelect
             id="business-country"
-            label="Country"
+            label={t('Country')}
             value={draft.country}
             options={COUNTRIES}
             onChange={(country) => setDraft({ ...draft, country })}
@@ -76,7 +77,7 @@ export function BusinessDetailsForm() {
           />
         </div>
         <Button type="submit" disabled={change.isPending}>
-          {change.isPending ? 'Saving…' : 'Save'}
+          {change.isPending ? t('Saving…') : t('Save')}
         </Button>
       </form>
     </div>
@@ -100,26 +101,26 @@ function Logo({ logo }: { logo: string | null }) {
   return (
     <div className="flex items-center gap-3">
       {logo ? (
-        <img src={logo} alt="Logo" className="size-16 rounded-lg border object-contain" />
+        <img src={logo} alt={t('Logo')} className="size-16 rounded-lg border object-contain" />
       ) : (
         <span className="flex size-16 items-center justify-center rounded-lg border border-dashed text-caption text-muted-foreground">
-          No logo
+          {t('No logo')}
         </span>
       )}
       <input
         ref={input}
         type="file"
-        aria-label="Logo file"
+        aria-label={t('Logo file')}
         accept="image/png,image/jpeg"
         className="hidden"
         onChange={handleChange}
       />
       <Button type="button" variant="outline" writes disabled={set.isPending} onClick={() => input.current?.click()}>
-        {set.isPending ? 'Saving…' : logo ? 'Change logo' : 'Upload logo'}
+        {set.isPending ? t('Saving…') : logo ? t('Change logo') : t('Upload logo')}
       </Button>
       {logo && (
         <Button type="button" variant="ghost" writes disabled={set.isPending} onClick={() => save(null)}>
-          Remove
+          {t('Remove')}
         </Button>
       )}
     </div>

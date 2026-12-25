@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { DialogView } from '@/shared/components/dialog-view'
 import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from '@/shared/components/ui/alert-dialog'
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 import { useChangeMemberRole, useRemoveMember } from '../api/tenant-mutations'
 import { tenantQueries } from '../api/tenant-queries'
@@ -32,7 +33,7 @@ export function TeamList({ seats }: { seats: number | null }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <ul aria-label="Members" className="flex flex-col gap-2">
+      <ul aria-label={t('Members')} className="flex flex-col gap-2">
         {members.map((member) => (
           <MemberRow
             key={member.member_id}
@@ -63,7 +64,7 @@ function MemberRow({ member, isMe, isOnlyOwner, canChange }: MemberRowProps) {
       <div className="flex min-w-48 flex-1 flex-col">
         <h3 className="truncate text-body font-medium">
           {name}
-          {isMe && ' (you)'}
+          {isMe && t(' (you)')}
         </h3>
         <p className="text-body-sm text-muted-foreground">
           {roleLabel(member.role)}
@@ -93,7 +94,7 @@ function ChangeRoleButton({ member, name, isMe }: { member: TenantMember; name: 
       name={name}
       action={action}
       effect={effect}
-      pendingLabel="Saving…"
+      pendingLabel={t('Saving…')}
       request={change}
       onOpen={() => setAsked(other)}
       onConfirm={(close) => change.mutate({ member_id: member.member_id, role: asked }, { onSuccess: close })}
@@ -106,11 +107,11 @@ function RemoveButton({ member, name }: { member: TenantMember; name: string }) 
 
   return (
     <ConfirmButton
-      offered="Remove"
+      offered={t('Remove')}
       name={name}
-      action="Remove from team"
-      effect={`${name} will no longer open this business. What they wrote keeps their name.`}
-      pendingLabel="Removing…"
+      action={t('Remove from team')}
+      effect={t('{name} will no longer open this business. What they wrote keeps their name.', { name })}
+      pendingLabel={t('Removing…')}
       destructive
       request={remove}
       onConfirm={(close) => remove.mutate(member.member_id, { onSuccess: close })}

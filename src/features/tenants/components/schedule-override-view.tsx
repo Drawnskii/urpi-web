@@ -10,6 +10,7 @@ import { TimeSelect } from '@/shared/components/time-select'
 import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
+import { t } from '@/shared/i18n'
 import { windowsError } from '@/shared/lib'
 
 import { useSetScheduleOverrides } from '../api/tenant-mutations'
@@ -21,7 +22,7 @@ import {
 
 type Kind = 'CLOSED' | 'HOURS'
 
-const KIND_LABELS: Record<Kind, string> = { CLOSED: 'Closed all day', HOURS: 'Open at its own hours' }
+const KIND_LABELS: Record<Kind, string> = { CLOSED: t('Closed all day'), HOURS: t('Open at its own hours') }
 
 interface ScheduleOverrideViewProps {
   today: string // in the business's zone: no date before it can change
@@ -65,7 +66,7 @@ export function ScheduleOverrideView({
       { from_day: from, to_day: last, windows: chosen, reason: reason.trim() || null },
       {
         onSuccess: () => {
-          toast.success('Hours saved for those dates')
+          toast.success(t('Hours saved for those dates'))
           onClose()
         },
         onError: (error) => setFormError(error.message),
@@ -79,14 +80,14 @@ export function ScheduleOverrideView({
 
   return (
     <DialogView
-      title="Holidays and special hours"
-      description="These dates stop following the week's hours. Classes don't meet on a closed date."
+      title={t('Holidays and special hours')}
+      description={t('These dates stop following the week\'s hours. Classes don\'t meet on a closed date.')}
       onCancel={onClose}
       error={formError}
-      submit={{ label: 'Save', pendingLabel: 'Saving…', isPending: set.isPending, onSubmit: handleSubmit }}
+      submit={{ label: t('Save'), pendingLabel: t('Saving…'), isPending: set.isPending, onSubmit: handleSubmit }}
     >
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-days`}>Dates</Label>
+        <Label htmlFor={`${id}-days`}>{t('Dates')}</Label>
         <DateRangePicker
           id={`${id}-days`}
           value={{ from, to }}
@@ -98,7 +99,7 @@ export function ScheduleOverrideView({
       </div>
       <LabelledSelect
         id={`${id}-kind`}
-        label="Those days the business is"
+        label={t('Those days the business is')}
         value={kind}
         options={KIND_LABELS}
         onChange={setKind}
@@ -106,19 +107,19 @@ export function ScheduleOverrideView({
       />
       {kind === 'HOURS' && (
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-label">Open</legend>
-          {windows.length === 0 && <p className="text-body-sm text-muted-foreground">No hours left: closed all day.</p>}
+          <legend className="text-label">{t('Open')}</legend>
+          {windows.length === 0 && <p className="text-body-sm text-muted-foreground">{t('No hours left: closed all day.')}</p>}
           {windows.map((window, index) => (
             <div key={index} className="flex items-center gap-2">
               <TimeSelect
-                aria-label={`Opening ${index + 1}, from`}
+                aria-label={t('Opening {number}, from', { number: index + 1 })}
                 step={15}
                 value={window.start}
                 onChange={(start) => setWindow(index, { start })}
               />
               <span aria-hidden="true">–</span>
               <TimeSelect
-                aria-label={`Opening ${index + 1}, until`}
+                aria-label={t('Opening {number}, until', { number: index + 1 })}
                 step={15}
                 value={window.end}
                 onChange={(end) => setWindow(index, { end })}
@@ -127,7 +128,7 @@ export function ScheduleOverrideView({
                 type="button"
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Remove opening ${index + 1}`}
+                aria-label={t('Remove opening {number}', { number: index + 1 })}
                 onClick={() => setWindows(windows.filter((_, at) => at !== index))}
               >
                 <XIcon aria-hidden="true" />
@@ -142,16 +143,16 @@ export function ScheduleOverrideView({
             onClick={() => setWindows([...windows, { start: '15:00', end: '18:00' }])}
           >
             <PlusIcon aria-hidden="true" />
-            Add an opening
+            {t('Add an opening')}
           </Button>
         </fieldset>
       )}
-      <FormField id={`${id}-reason`} label="Why (your team reads it, optional)">
+      <FormField id={`${id}-reason`} label={t('Why (your team reads it, optional)')}>
         <Input
           id={`${id}-reason`}
           value={reason}
           maxLength={OVERRIDE_REASON_MAX_LENGTH}
-          placeholder="Navidad"
+          placeholder={t('Navidad')}
           onChange={(event) => setReason(event.target.value)}
         />
       </FormField>
