@@ -7,6 +7,7 @@ import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Switch } from '@/shared/components/ui/switch'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table'
+import { t } from '@/shared/i18n'
 import { formatMoney } from '@/shared/lib'
 
 import { useAddItem, useChangeItem, useRemoveItem } from '../api/knowledge-mutations'
@@ -18,14 +19,14 @@ import { RemoveButton } from './remove-button'
 
 const COPY = {
   PRODUCT: {
-    title: 'Products',
-    description: 'What you sell, with its price and how many are left. Price, stock and availability change right in the row.',
-    empty: 'No products yet.',
+    title: t('Products'),
+    description: t('What you sell, with its price and how many are left. Price, stock and availability change right in the row.'),
+    empty: t('No products yet.'),
   },
   SERVICE: {
-    title: 'Services',
-    description: 'What you offer by appointment, with its price and length.',
-    empty: 'No services yet.',
+    title: t('Services'),
+    description: t('What you offer by appointment, with its price and length.'),
+    empty: t('No services yet.'),
   },
 }
 
@@ -53,7 +54,7 @@ export function CatalogSection({ type, items, canManage }: CatalogSectionProps) 
         canManage && (
           <Button type="button" variant="outline" size="sm" onClick={() => setDialog({})}>
             <PlusIcon aria-hidden="true" />
-            Add
+            {t('Add')}
           </Button>
         )
       }
@@ -65,10 +66,10 @@ export function CatalogSection({ type, items, canManage }: CatalogSectionProps) 
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Price</TableHead>
-                <TableHead>{isService ? 'Length' : 'In stock'}</TableHead>
-                <TableHead>Available</TableHead>
+                <TableHead>{t('Name')}</TableHead>
+                <TableHead>{t('Price')}</TableHead>
+                <TableHead>{isService ? t('Length') : t('In stock')}</TableHead>
+                <TableHead>{t('Available')}</TableHead>
                 {canManage && <TableHead className="w-24" />}
               </TableRow>
             </TableHeader>
@@ -79,7 +80,7 @@ export function CatalogSection({ type, items, canManage }: CatalogSectionProps) 
                   {(index === 0 || items[index - 1].category !== item.category) && categories.length > 0 && (
                     <TableRow>
                       <TableCell colSpan={canManage ? 5 : 4} className="font-medium text-muted-foreground">
-                        {item.category ?? 'No category'}
+                        {item.category ?? t('No category')}
                       </TableCell>
                     </TableRow>
                   )}
@@ -114,7 +115,7 @@ function ItemRow({ item, canManage, onEdit }: { item: CatalogItem; canManage: bo
   const change = useChangeItem()
   const remove = useRemoveItem()
   const isService = item.type === 'SERVICE'
-  const price = item.price !== null && item.currency !== null ? formatMoney(item.price, item.currency) : 'On request'
+  const price = item.price !== null && item.currency !== null ? formatMoney(item.price, item.currency) : t('On request')
 
   // The server's no is told here, and the field goes back to what the server has
   function save(input: ChangeItemInput) {
@@ -136,10 +137,10 @@ function ItemRow({ item, canManage, onEdit }: { item: CatalogItem; canManage: bo
             <div className="w-28">
               <InlineField
                 key={item.price ?? ''}
-                label={`Price of ${item.name}`}
+                label={t('Price of {name}', { name: item.name })}
                 value={item.price ?? ''}
                 inputMode="decimal"
-                placeholder="On request"
+                placeholder={t('On request')}
                 check={checkPrice}
                 save={(text) => save(priceInput(text, item.currency))}
               />
@@ -158,44 +159,44 @@ function ItemRow({ item, canManage, onEdit }: { item: CatalogItem; canManage: bo
       </TableCell>
       <TableCell>
         {isService ? (
-          <span className="tabular-nums">{item.duration_minutes === null ? '' : `${item.duration_minutes} min`}</span>
+          <span className="tabular-nums">{item.duration_minutes === null ? '' : t('{minutes} min', { minutes: item.duration_minutes })}</span>
         ) : canManage ? (
           <div className="w-36">
             <InlineField
               key={item.stock ?? ''}
-              label={`Stock of ${item.name}`}
+              label={t('Stock of {name}', { name: item.name })}
               value={item.stock === null ? '' : String(item.stock)}
               inputMode="numeric"
-              placeholder="Not counted"
+              placeholder={t('Not counted')}
               check={checkStock}
               save={(text) => save({ stock: stockInput(text) })}
             />
           </div>
         ) : (
-          <span className="tabular-nums">{item.stock ?? 'Not counted'}</span>
+          <span className="tabular-nums">{item.stock ?? t('Not counted')}</span>
         )}
       </TableCell>
       <TableCell>
         {canManage ? (
           <Switch
-            aria-label={`${item.name} is available`}
+            aria-label={t('{name} is available', { name: item.name })}
             checked={item.is_available}
             disabled={change.isPending}
             onCheckedChange={(is_available) => void save({ is_available }).catch(() => {})}
           />
         ) : (
-          <Badge variant={item.is_available ? 'secondary' : 'outline'}>{item.is_available ? 'Available' : 'Not available'}</Badge>
+          <Badge variant={item.is_available ? 'secondary' : 'outline'}>{item.is_available ? t('Available') : t('Not available')}</Badge>
         )}
       </TableCell>
       {canManage && (
         <TableCell>
           <div className="flex justify-end">
-            <Button type="button" variant="ghost" size="icon-sm" aria-label={`Change ${item.name}`} title="Change" onClick={onEdit}>
+            <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Change {name}', { name: item.name })} title={t('Change')} onClick={onEdit}>
               <PencilIcon aria-hidden="true" />
             </Button>
             <RemoveButton
               what={item.name}
-              description={`The agent stops offering it. Orders and appointments that had it keep its name and price.`}
+              description={t('The agent stops offering it. Orders and appointments that had it keep its name and price.')}
               remove={{
                 mutate: () => remove.mutate(item),
                 reset: remove.reset,

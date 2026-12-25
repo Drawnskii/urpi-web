@@ -8,6 +8,7 @@ import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 
 import { useAddText, useUploadFile } from '../api/knowledge-mutations'
 import { checkSource, emptySource, titleOf, type SourceDraft, type SourceErrors } from '../model/source-form'
@@ -20,12 +21,12 @@ interface SourceDialogProps {
 
 const COPY = {
   FILE: {
-    title: 'Upload a file',
-    description: `A price list, a menu, a timetable, a brochure: a PDF, a photo, a Word or Excel file. Up to ${UPLOAD_MAX_MB} MB. Urpi reads it and fills in what it finds.`,
+    title: t('Upload a file'),
+    description: t('A price list, a menu, a timetable, a brochure: a PDF, a photo, a Word or Excel file. Up to {UPLOAD_MAX_MB} MB. Urpi reads it and fills in what it finds.', { UPLOAD_MAX_MB }),
   },
   TEXT: {
-    title: 'Write about your business',
-    description: 'Tell Urpi in your own words: prices, hours, rules, what changed. Urpi reads it and fills in what it finds.',
+    title: t('Write about your business'),
+    description: t('Tell Urpi in your own words: prices, hours, rules, what changed. Urpi reads it and fills in what it finds.'),
   },
 }
 
@@ -49,11 +50,11 @@ export function SourceDialog({ kind, onClose }: SourceDialogProps) {
 
     const options = {
       onSuccess: () => {
-        toast.success('Urpi is reading it')
+        toast.success(t('Urpi is reading it'))
         onClose()
       },
       onError: (error: Error) => {
-        if (isApiError(error) && error.isConflict) setFormError('Urpi already has this one')
+        if (isApiError(error) && error.isConflict) setFormError(t('Urpi already has this one'))
         else if (isApiError(error) && error.isUnprocessable && error.issues.length > 0) setErrors(fieldErrorsFrom(error))
         else setFormError(error.message)
       },
@@ -71,12 +72,12 @@ export function SourceDialog({ kind, onClose }: SourceDialogProps) {
           description={COPY[kind].description}
           onCancel={onClose}
           error={formError}
-          submit={{ label: kind === 'FILE' ? 'Upload' : 'Send', pendingLabel: 'Sending…', isPending, onSubmit: handleSubmit }}
+          submit={{ label: kind === 'FILE' ? t('Upload') : t('Send'), pendingLabel: t('Sending…'), isPending, onSubmit: handleSubmit }}
         >
           <div className="flex flex-col gap-3">
             {kind === 'FILE' ? (
               <div className="flex flex-col gap-1">
-                <Label htmlFor={`${id}-file`}>File</Label>
+                <Label htmlFor={`${id}-file`}>{t('File')}</Label>
                 <Input
                   id={`${id}-file`}
                   type="file"
@@ -97,13 +98,13 @@ export function SourceDialog({ kind, onClose }: SourceDialogProps) {
               </div>
             ) : (
               <div className="flex flex-col gap-1">
-                <Label htmlFor={`${id}-text`}>What to tell Urpi</Label>
+                <Label htmlFor={`${id}-text`}>{t('What to tell Urpi')}</Label>
                 <Textarea
                   id={`${id}-text`}
                   rows={8}
                   value={draft.text}
                   maxLength={SOURCE_TEXT_MAX_LENGTH}
-                  placeholder="Since December the chocolate cake costs $20 and we no longer make alfajores."
+                  placeholder={t('Since December the chocolate cake costs $20 and we no longer make alfajores.')}
                   onChange={(event) => set({ text: event.target.value })}
                   aria-invalid={Boolean(errors.text)}
                   aria-describedby={errors.text ? `${id}-text-error` : undefined}
@@ -116,12 +117,12 @@ export function SourceDialog({ kind, onClose }: SourceDialogProps) {
               </div>
             )}
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`${id}-title`}>Title</Label>
+              <Label htmlFor={`${id}-title`}>{t('Title')}</Label>
               <Input
                 id={`${id}-title`}
                 value={draft.title}
                 maxLength={SOURCE_TITLE_MAX_LENGTH}
-                placeholder="Price list, December"
+                placeholder={t('Price list, December')}
                 onChange={(event) => set({ title: event.target.value })}
                 aria-invalid={Boolean(errors.title)}
                 aria-describedby={errors.title ? `${id}-title-error` : undefined}
@@ -139,9 +140,9 @@ export function SourceDialog({ kind, onClose }: SourceDialogProps) {
                 onCheckedChange={(checked) => set({ replacesCatalog: checked === true })}
               />
               <div className="flex flex-col gap-0.5">
-                <Label htmlFor={`${id}-replaces`}>This is my whole price list</Label>
+                <Label htmlFor={`${id}-replaces`}>{t('This is my whole price list')}</Label>
                 <p className="text-body-sm text-muted-foreground">
-                  Products and services it leaves out may be proposed for removal. Leave it off for a single change.
+                  {t('Products and services it leaves out may be proposed for removal. Leave it off for a single change.')}
                 </p>
               </div>
             </div>

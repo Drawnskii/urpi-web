@@ -1,3 +1,6 @@
+import { t } from '@/shared/i18n'
+import { formatCount } from '@/shared/lib'
+
 import {
   ENTRY_CONTENT_MAX_LENGTH,
   ENTRY_TOPIC_MAX_LENGTH,
@@ -17,11 +20,11 @@ export function entryInputOf(entry: KnowledgeEntry): AddEntryInput {
 // What's missing or too long before saving
 export function checkEntry({ topic, content }: AddEntryInput): EntryErrors {
   const errors: EntryErrors = {}
-  if (!topic.trim()) errors.topic = 'Required'
-  else if (topic.trim().length > ENTRY_TOPIC_MAX_LENGTH) errors.topic = `At most ${ENTRY_TOPIC_MAX_LENGTH} characters`
-  if (!content.trim()) errors.content = 'Required'
+  if (!topic.trim()) errors.topic = t('Required')
+  else if (topic.trim().length > ENTRY_TOPIC_MAX_LENGTH) errors.topic = t('At most {ENTRY_TOPIC_MAX_LENGTH} characters', { ENTRY_TOPIC_MAX_LENGTH })
+  if (!content.trim()) errors.content = t('Required')
   else if (content.trim().length > ENTRY_CONTENT_MAX_LENGTH) {
-    errors.content = `At most ${ENTRY_CONTENT_MAX_LENGTH.toLocaleString()} characters`
+    errors.content = t('At most {count} characters', { count: formatCount(ENTRY_CONTENT_MAX_LENGTH) })
   }
   return errors
 }

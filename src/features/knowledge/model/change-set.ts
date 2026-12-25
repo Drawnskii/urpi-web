@@ -1,4 +1,5 @@
 import { BUSINESS_MODULES, BUSINESS_TYPES } from '@/features/tenants'
+import { t } from '@/shared/i18n'
 import { formatMoney, timeLabel, windowsLabel } from '@/shared/lib'
 
 import { DAYS, hoursDraftOf } from './hours-form'
@@ -46,26 +47,26 @@ export interface ChangeReview {
 }
 
 const ITEM_FIELD_LABELS: Record<string, string> = {
-  name: 'Name',
-  category: 'Category',
-  description: 'Description',
-  price: 'Price',
-  unit: 'Sold by',
-  duration_minutes: 'Length',
-  stock: 'In stock',
-  is_available: 'Available',
+  name: t('Name'),
+  category: t('Category'),
+  description: t('Description'),
+  price: t('Price'),
+  unit: t('Sold by'),
+  duration_minutes: t('Length'),
+  stock: t('In stock'),
+  is_available: t('Available'),
 }
 
-const NONE = 'None'
+const NONE = t('None')
 
 // A field's value as the member reads it
 function itemValue(field: string, value: unknown, currency: string | null): string {
   if (value === null || value === undefined || value === '') {
-    return field === 'price' ? 'On request' : field === 'stock' ? 'Not counted' : NONE
+    return field === 'price' ? t('On request') : field === 'stock' ? t('Not counted') : NONE
   }
   if (field === 'price') return formatMoney(String(value), currency ?? DEFAULT_CURRENCY)
   if (field === 'duration_minutes') return `${value} min`
-  if (field === 'is_available') return value ? 'Yes' : 'No'
+  if (field === 'is_available') return value ? t('Yes') : t('No')
   return String(value)
 }
 
@@ -85,7 +86,7 @@ function itemDetails(change: ItemChange, item: CatalogItem | undefined): ChangeD
 
 function itemRow(change: ItemChange, document: KnowledgeDocument): ChangeRow {
   const item = [...document.products, ...document.services].find((kept) => kept.id === change.item_id)
-  const name = change.name ?? item?.name ?? 'An item that is no longer there'
+  const name = change.name ?? item?.name ?? t('An item that is no longer there')
   if (change.op === 'CREATE') {
     return { op: 'NEW', title: `${ITEM_TYPE_LABELS[change.type ?? 'PRODUCT']}: ${name}`, details: itemDetails(change, item) }
   }
@@ -96,17 +97,17 @@ function itemRow(change: ItemChange, document: KnowledgeDocument): ChangeRow {
 
 function entryRow(change: EntryChange, entries: KnowledgeEntry[]): ChangeRow {
   const entry = entries.find((kept) => kept.id === change.entry_id)
-  const title = change.op === 'UPDATE' ? (entry?.topic ?? change.topic ?? 'An entry that is no longer there') : (change.topic ?? entry?.topic ?? '')
+  const title = change.op === 'UPDATE' ? (entry?.topic ?? change.topic ?? t('An entry that is no longer there')) : (change.topic ?? entry?.topic ?? '')
   if (change.op === 'DELETE') return { op: 'REMOVE', title, details: [] }
   const details: ChangeDetail[] = []
   if (change.kind && change.kind !== entry?.kind) {
-    details.push({ label: 'Kind', before: entry && ENTRY_KIND_LABELS[entry.kind], after: ENTRY_KIND_LABELS[change.kind] })
+    details.push({ label: t('Kind'), before: entry && ENTRY_KIND_LABELS[entry.kind], after: ENTRY_KIND_LABELS[change.kind] })
   }
   if (change.op === 'UPDATE' && change.topic && change.topic !== entry?.topic) {
-    details.push({ label: 'Topic', before: entry?.topic, after: change.topic })
+    details.push({ label: t('Topic'), before: entry?.topic, after: change.topic })
   }
   if (change.content !== undefined && change.content !== entry?.content) {
-    details.push({ label: 'Answer', before: change.op === 'UPDATE' ? entry?.content : undefined, after: change.content })
+    details.push({ label: t('Answer'), before: change.op === 'UPDATE' ? entry?.content : undefined, after: change.content })
   }
   return { op: change.op === 'CREATE' ? 'NEW' : 'CHANGE', title, details }
 }
@@ -121,7 +122,7 @@ function hoursRows(proposed: ProposedHours | null, document: KnowledgeDocument):
       ? []
       : [{ label: name, before: windowsLabel(now[day]), after: windowsLabel(next[day]) }],
   )
-  return details.length > 0 ? [{ op: 'CHANGE', title: 'The week', details }] : []
+  return details.length > 0 ? [{ op: 'CHANGE', title: t('The week'), details }] : []
 }
 
 // The kind of business a proposal gives: the type and the modules it turns on, and why
@@ -130,44 +131,44 @@ function businessRows(proposal: BusinessProposal | null): ChangeRow[] {
   const moduleLabel = (module: string) => BUSINESS_MODULES.find((kept) => kept.value === module)?.label ?? module
   const details: ChangeDetail[] = []
   if (proposal.business_type) {
-    details.push({ label: 'Type', after: BUSINESS_TYPES.find((kept) => kept.value === proposal.business_type)?.label ?? '' })
+    details.push({ label: t('Type'), after: BUSINESS_TYPES.find((kept) => kept.value === proposal.business_type)?.label ?? '' })
   }
-  if (proposal.modules.length > 0) details.push({ label: 'Turns on', after: proposal.modules.map(moduleLabel).join(', ') })
-  if (proposal.reasoning) details.push({ label: 'Why', after: proposal.reasoning })
-  return [{ op: 'CHANGE', title: 'Kind of business', details }]
+  if (proposal.modules.length > 0) details.push({ label: t('Turns on'), after: proposal.modules.map(moduleLabel).join(', ') })
+  if (proposal.reasoning) details.push({ label: t('Why'), after: proposal.reasoning })
+  return [{ op: 'CHANGE', title: t('Kind of business'), details }]
 }
 
-const CLASS_RECORD_LABELS: Record<ClassChange['record'], string> = { TYPE: 'Class type', SLOT: 'Class', PLAN: 'Plan' }
+const CLASS_RECORD_LABELS: Record<ClassChange['record'], string> = { TYPE: t('Class type'), SLOT: t('Class'), PLAN: t('Plan') }
 
 const CLASS_FIELD_LABELS: Record<string, string> = {
-  name: 'Name',
-  description: 'Description',
-  class_type: 'Class type',
-  weekday: 'Day',
-  on_date: 'Date',
-  start: 'Starts',
-  end: 'Ends',
-  capacity: 'Seats',
-  level: 'Level',
-  requires: 'Needs first',
-  teacher: 'Teacher',
-  room: 'Room',
-  kind: 'Kind',
-  period: 'Period',
-  period_days: 'Days it lasts',
-  price: 'Price',
-  materials_fee: 'Materials',
-  deposit: 'Deposit',
-  slots_per_week: 'Classes a week',
-  classes_per_period: 'Classes in all',
-  hours_per_period: 'Hours in all',
-  max_hours_per_day: 'Hours a day',
-  class_types: 'Classes allowed',
-  min_enrollments: 'Fewest enrolled',
+  name: t('Name'),
+  description: t('Description'),
+  class_type: t('Class type'),
+  weekday: t('Day'),
+  on_date: t('Date'),
+  start: t('Starts'),
+  end: t('Ends'),
+  capacity: t('Seats'),
+  level: t('Level'),
+  requires: t('Needs first'),
+  teacher: t('Teacher'),
+  room: t('Room'),
+  kind: t('Kind'),
+  period: t('Period'),
+  period_days: t('Days it lasts'),
+  price: t('Price'),
+  materials_fee: t('Materials'),
+  deposit: t('Deposit'),
+  slots_per_week: t('Classes a week'),
+  classes_per_period: t('Classes in all'),
+  hours_per_period: t('Hours in all'),
+  max_hours_per_day: t('Hours a day'),
+  class_types: t('Classes allowed'),
+  min_enrollments: t('Fewest enrolled'),
 }
 
-const PLAN_KINDS: Record<string, string> = { FIXED_SLOTS: 'Fixed classes', FLEXIBLE: 'Flexible' }
-const PLAN_PERIODS: Record<string, string> = { WEEK: 'Week', MONTH: 'Month', DAYS: 'Days' }
+const PLAN_KINDS: Record<string, string> = { FIXED_SLOTS: t('Fixed classes'), FLEXIBLE: t('Flexible') }
+const PLAN_PERIODS: Record<string, string> = { WEEK: t('Week'), MONTH: t('Month'), DAYS: t('Days') }
 
 // What a new class that doesn't say its seats starts with (ASSUMED_SEATS in the classes module)
 const ASSUMED_SEATS = 10
@@ -180,7 +181,7 @@ function classValue(field: string, value: unknown, currency: string): string {
   if (field === 'period') return PLAN_PERIODS[String(value)] ?? String(value)
   if (field === 'price' || field === 'materials_fee' || field === 'deposit') return formatMoney(String(value), currency)
   if (field === 'hours_per_period' || field === 'max_hours_per_day') return `${value} h`
-  if (Array.isArray(value)) return value.length > 0 ? value.join(', ') : 'Any'
+  if (Array.isArray(value)) return value.length > 0 ? value.join(', ') : t('Any')
   return String(value)
 }
 
@@ -194,7 +195,7 @@ function classDetails(change: ClassChange): ChangeDetail[] {
     after: classValue(field, change.values[field], currency),
   }))
   if (change.op === 'CREATE' && change.record === 'SLOT' && !('capacity' in change.values)) {
-    details.push({ label: 'Seats', before: undefined, after: `Not in the document: ${ASSUMED_SEATS} until you set them` })
+    details.push({ label: t('Seats'), before: undefined, after: t('Not in the document: {ASSUMED_SEATS} until you set them', { ASSUMED_SEATS }) })
   }
   return details
 }
@@ -207,23 +208,23 @@ function classRows(changes: ClassChange[]): ChangeRow[] {
   }))
 }
 
-const METHOD_KINDS: Record<string, string> = { BANK_ACCOUNT: 'Bank account', DEUNA: 'DeUna', CASH: 'Cash', OTHER: 'Other' }
+const METHOD_KINDS: Record<string, string> = { BANK_ACCOUNT: t('Bank account'), DEUNA: 'DeUna', CASH: t('Cash'), OTHER: t('Other') }
 
 const METHOD_FIELD_LABELS: Record<string, string> = {
-  kind: 'Kind',
-  label: 'Name',
-  bank: 'Bank',
-  account_type: 'Account type',
-  account_number: 'Number',
-  holder_name: 'Holder',
-  holder_id: 'Holder’s ID',
-  link: 'Link',
-  notes: 'Notes',
+  kind: t('Kind'),
+  label: t('Name'),
+  bank: t('Bank'),
+  account_type: t('Account type'),
+  account_number: t('Number'),
+  holder_name: t('Holder'),
+  holder_id: t('Holder’s ID'),
+  link: t('Link'),
+  notes: t('Notes'),
 }
 
 const HOURS_LABELS: Record<string, string> = {
-  enrollment_hold_hours: 'Hours to pay to keep seats',
-  order_hold_hours: 'Hours to pay an order',
+  enrollment_hold_hours: t('Hours to pay to keep seats'),
+  order_hold_hours: t('Hours to pay an order'),
 }
 
 function methodValue(field: string, value: unknown): string {
@@ -235,7 +236,7 @@ function methodValue(field: string, value: unknown): string {
 function paymentRows(methods: PaymentMethodChange[], hours: PaymentHoursChange | null): ChangeRow[] {
   const rows: ChangeRow[] = methods.map((change) => ({
     op: change.op === 'CREATE' ? 'NEW' : change.op === 'UPDATE' ? 'CHANGE' : 'OFF',
-    title: `Payment method: ${change.label}`,
+    title: t('Payment method: {label}', { label: change.label }),
     details:
       change.op === 'DELETE'
         ? []
@@ -250,7 +251,7 @@ function paymentRows(methods: PaymentMethodChange[], hours: PaymentHoursChange |
   if (hours) {
     rows.push({
       op: 'CHANGE',
-      title: 'Time to pay',
+      title: t('Time to pay'),
       details: Object.keys(hours.values).map((field) => ({
         label: HOURS_LABELS[field] ?? field,
         before: field in hours.before ? String(hours.before[field]) : undefined,

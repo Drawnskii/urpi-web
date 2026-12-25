@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 
 import { can, canOpen, chooseTenant, getCurrentTenantId, tenantQueries, useCurrentTenant } from '@/features/tenants'
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 import { formatDateTime } from '@/shared/lib'
 
 import { useDecideChangeSet } from '../api/knowledge-mutations'
@@ -28,8 +29,8 @@ export function ProposalsSection({ document, canManage }: ProposalsSectionProps)
 
   return (
     <DocumentSection
-      title="Urpi proposes changes"
-      description="From what you gave it to read. Check them: nothing changes until you apply them."
+      title={t('Urpi proposes changes')}
+      description={t('From what you gave it to read. Check them: nothing changes until you apply them.')}
     >
       <ul className="flex flex-col gap-4">
         {proposals.map((proposal) => (
@@ -76,7 +77,7 @@ function Proposal({
       toast.error((error as Error).message)
       return
     }
-    toast.success(decision === 'apply' ? 'Changes applied' : 'Changes discarded')
+    toast.success(decision === 'apply' ? t('Changes applied') : t('Changes discarded'))
     // Hours, classes and plans are checked and adjusted on the calendar: there, once it is one the business has
     if (decision !== 'apply' || (changes.classes.length === 0 && !changes.weekly_hours)) return
     const tenants = queryClient.getQueryData(tenantQueries.list().queryKey) ?? []
@@ -86,22 +87,22 @@ function Proposal({
   return (
     <li className="flex flex-col gap-3 rounded-lg border p-3">
       <p className="text-body-sm text-muted-foreground">
-        {sourceTitle ? `From “${sourceTitle}”` : 'From something you gave Urpi'} ·{' '}
+        {sourceTitle ? t('From “{sourceTitle}”', { sourceTitle }) : t('From something you gave Urpi')} ·{' '}
         <time dateTime={proposal.created_at}>{formatDateTime(proposal.created_at)}</time>
       </p>
       <ChangeReviewList review={reviewOf(proposal, document)} />
       {canManage && !mayApply && (
         <p className="text-body-sm text-muted-foreground">
-          This sets up the kind of business, its classes or how it is paid: whoever manages the business applies it.
+          {t('This sets up the kind of business, its classes or how it is paid: whoever manages the business applies it.')}
         </p>
       )}
       {canManage && (
         <div className="flex justify-end gap-2">
           <Button writes type="button" variant="outline" disabled={decide.isPending} onClick={() => handleDecide('discard')}>
-            Discard
+            {t('Discard')}
           </Button>
           <Button writes type="button" disabled={decide.isPending || !mayApply} onClick={() => handleDecide('apply')}>
-            {decide.isPending ? 'Working…' : 'Apply'}
+            {decide.isPending ? t('Working…') : t('Apply')}
           </Button>
         </div>
       )}

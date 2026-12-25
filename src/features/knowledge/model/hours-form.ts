@@ -1,16 +1,17 @@
+import { t } from '@/shared/i18n'
 import { timeLabel, windowsError, type TimeWindow } from '@/shared/lib'
 
 import type { OpeningWindow } from './knowledge'
 
 // Monday first, like the backend's day numbers: 1 = Monday ... 7 = Sunday
 export const DAYS = [
-  { day: 1, name: 'Monday' },
-  { day: 2, name: 'Tuesday' },
-  { day: 3, name: 'Wednesday' },
-  { day: 4, name: 'Thursday' },
-  { day: 5, name: 'Friday' },
-  { day: 6, name: 'Saturday' },
-  { day: 7, name: 'Sunday' },
+  { day: 1, name: t('Monday') },
+  { day: 2, name: t('Tuesday') },
+  { day: 3, name: t('Wednesday') },
+  { day: 4, name: t('Thursday') },
+  { day: 5, name: t('Friday') },
+  { day: 6, name: t('Saturday') },
+  { day: 7, name: t('Sunday') },
 ] as const
 
 // Each day's windows, "HH:MM", by start. No windows: closed that day

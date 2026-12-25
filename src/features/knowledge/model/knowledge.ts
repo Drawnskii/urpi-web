@@ -1,4 +1,5 @@
 import type { BusinessModule, BusinessType } from '@/features/tenants'
+import { t } from '@/shared/i18n'
 
 // Mirrors app/modules/knowledge/api/schemas.py. Money is a decimal string on the wire: never a float
 
@@ -238,33 +239,33 @@ export function profileMaxLength(field: ProfileField) {
 export const PROFILE_LINE_FIELDS: readonly ProfileField[] = ['city', 'phone', 'email', 'website']
 
 export const PROFILE_LABELS: Record<ProfileField, string> = {
-  description: 'About the business',
-  address: 'Address',
-  address_reference: 'How to find it',
-  city: 'City',
-  phone: 'Phone',
-  email: 'Email',
-  website: 'Website',
-  payment_methods: 'How to pay',
-  delivery_info: 'Delivery',
-  policies: 'Policies',
-  extra: 'Anything else',
+  description: t('About the business'),
+  address: t('Address'),
+  address_reference: t('How to find it'),
+  city: t('City'),
+  phone: t('Phone'),
+  email: t('Email'),
+  website: t('Website'),
+  payment_methods: t('How to pay'),
+  delivery_info: t('Delivery'),
+  policies: t('Policies'),
+  extra: t('Anything else'),
 }
 
 export const ENTRY_KIND_LABELS: Record<EntryKind, string> = {
-  FAQ: 'Question',
-  POLICY: 'Policy',
-  ABOUT: 'About us',
-  OTHER: 'Other',
+  FAQ: t('Question'),
+  POLICY: t('Policy'),
+  ABOUT: t('About us'),
+  OTHER: t('Other'),
 }
 
-export const ITEM_TYPE_LABELS: Record<CatalogItemType, string> = { PRODUCT: 'Product', SERVICE: 'Service' }
+export const ITEM_TYPE_LABELS: Record<CatalogItemType, string> = { PRODUCT: t('Product'), SERVICE: t('Service') }
 
 export const SOURCE_STATUS_LABELS: Record<SourceStatus, string> = {
-  PENDING: 'Waiting',
-  EXTRACTING: 'Reading',
-  EXTRACTED: 'Read',
-  FAILED: 'Failed',
+  PENDING: t('Waiting'),
+  EXTRACTING: t('Reading'),
+  EXTRACTED: t('Read'),
+  FAILED: t('Failed'),
 }
 
 // What the extraction reads (SUPPORTED_FILE_TYPES): the file input's `accept`

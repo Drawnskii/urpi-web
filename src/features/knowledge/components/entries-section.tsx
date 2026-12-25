@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 import { useAddEntry, useChangeEntry, useRemoveEntry } from '../api/knowledge-mutations'
 import { emptyEntry, entryChanges, entryInputOf } from '../model/entry-form'
@@ -22,20 +23,20 @@ export function EntriesSection({ entries, canManage }: EntriesSectionProps) {
 
   return (
     <DocumentSection
-      title="Questions, policies and story"
-      description="What clients ask, the rules of the business, and how it began."
+      title={t('Questions, policies and story')}
+      description={t('What clients ask, the rules of the business, and how it began.')}
       action={
         canManage &&
         !isAdding && (
           <Button type="button" variant="outline" size="sm" onClick={() => setIsAdding(true)}>
             <PlusIcon aria-hidden="true" />
-            Add
+            {t('Add')}
           </Button>
         )
       }
     >
       {isAdding && <AddEntry onDone={() => setIsAdding(false)} />}
-      {entries.length === 0 && !isAdding && <p className="text-body-sm text-muted-foreground">Nothing yet.</p>}
+      {entries.length === 0 && !isAdding && <p className="text-body-sm text-muted-foreground">{t('Nothing yet.')}</p>}
       <ul className="flex flex-col divide-y">
         {entries.map((entry) => (
           <EntryItem key={entry.id} entry={entry} canManage={canManage} />
@@ -54,7 +55,7 @@ function AddEntry({ onDone }: { onDone: () => void }) {
         initial={emptyEntry}
         save={add.mutateAsync}
         isPending={add.isPending}
-        submitLabel="Add"
+        submitLabel={t('Add')}
         onSaved={onDone}
         onCancel={onDone}
       />
@@ -79,7 +80,7 @@ function EntryItem({ entry, canManage }: { entry: KnowledgeEntry; canManage: boo
             return changes ? change.mutateAsync({ entryId: entry.id, input: changes }) : Promise.resolve()
           }}
           isPending={change.isPending}
-          submitLabel="Save changes"
+          submitLabel={t('Save changes')}
           onSaved={() => setIsEditing(false)}
           onCancel={() => setIsEditing(false)}
         />
@@ -98,15 +99,15 @@ function EntryItem({ entry, canManage }: { entry: KnowledgeEntry; canManage: boo
               type="button"
               variant="ghost"
               size="icon-sm"
-              aria-label={`Change ${entry.topic}`}
-              title="Change"
+              aria-label={t('Change {topic}', { topic: entry.topic })}
+              title={t('Change')}
               onClick={() => setIsEditing(true)}
             >
               <PencilIcon aria-hidden="true" />
             </Button>
             <RemoveButton
               what={entry.topic}
-              description="The agent stops answering from it. Past chats stay as they were."
+              description={t('The agent stops answering from it. Past chats stay as they were.')}
               remove={{
                 mutate: () => remove.mutate(entry.id),
                 reset: remove.reset,

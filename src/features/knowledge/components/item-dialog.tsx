@@ -7,6 +7,7 @@ import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 
 import { checkItem, emptyItem, itemDraftOf, type ItemDraft, type ItemErrors } from '../model/item-form'
 import {
@@ -61,7 +62,7 @@ export function ItemDialog({ type, item, categories, save, isPending, onClose }:
       onClose()
     } catch (error) {
       if (!(error instanceof Error)) throw error
-      if (isApiError(error) && error.isConflict) setErrors({ name: `Another ${noun} has this name` })
+      if (isApiError(error) && error.isConflict) setErrors({ name: t('Another {noun} has this name', { noun }) })
       else if (isApiError(error) && error.isUnprocessable && error.issues.length > 0) setErrors(fieldErrorsFrom(error))
       else setFormError(error.message)
     }
@@ -71,19 +72,19 @@ export function ItemDialog({ type, item, categories, save, isPending, onClose }:
     <Dialog open onOpenChange={(open) => !open && !isPending && onClose()}>
       <DialogContent>
         <DialogView
-          title={item ? `Change ${item.name}` : `Add a ${noun}`}
+          title={item ? t('Change {name}', { name: item.name }) : t('Add a {noun}', { noun })}
           description={
             isService
-              ? 'What you offer by appointment. It can be booked once it has a length.'
-              : 'What you sell. The price and the stock are always read live, never from old text.'
+              ? t('What you offer by appointment. It can be booked once it has a length.')
+              : t('What you sell. The price and the stock are always read live, never from old text.')
           }
           onCancel={onClose}
           error={formError}
-          submit={{ label: item ? 'Save changes' : 'Add', pendingLabel: 'Saving…', isPending, onSubmit: () => void handleSubmit() }}
+          submit={{ label: item ? t('Save changes') : t('Add'), pendingLabel: t('Saving…'), isPending, onSubmit: () => void handleSubmit() }}
         >
           <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`${id}-name`}>Name</Label>
+              <Label htmlFor={`${id}-name`}>{t('Name')}</Label>
               <Input
                 id={`${id}-name`}
                 value={draft.name}
@@ -95,7 +96,7 @@ export function ItemDialog({ type, item, categories, save, isPending, onClose }:
               <FieldError id={`${id}-name-error`} message={errors.name} />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`${id}-category`}>Category</Label>
+              <Label htmlFor={`${id}-category`}>{t('Category')}</Label>
               <Input
                 id={`${id}-category`}
                 list={`${id}-categories`}
@@ -114,7 +115,7 @@ export function ItemDialog({ type, item, categories, save, isPending, onClose }:
               <FieldError id={`${id}-category-error`} message={errors.category} />
             </div>
             <div className="flex flex-col gap-1">
-              <Label htmlFor={`${id}-description`}>Description</Label>
+              <Label htmlFor={`${id}-description`}>{t('Description')}</Label>
               <Textarea
                 id={`${id}-description`}
                 rows={3}
@@ -128,18 +129,18 @@ export function ItemDialog({ type, item, categories, save, isPending, onClose }:
             <div className="flex flex-col gap-1">
               <div className="field-grid grid-cols-[1fr_5rem_1fr]">
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={`${id}-price`}>Price</Label>
+                  <Label htmlFor={`${id}-price`}>{t('Price')}</Label>
                   <Input
                     id={`${id}-price`}
                     inputMode="decimal"
-                    placeholder="On request"
+                    placeholder={t('On request')}
                     value={draft.price}
                     onChange={(event) => set({ price: event.target.value })}
                     aria-invalid={Boolean(errors.price)}
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={`${id}-currency`}>Currency</Label>
+                  <Label htmlFor={`${id}-currency`}>{t('Currency')}</Label>
                   <Input
                     id={`${id}-currency`}
                     value={draft.currency}
@@ -149,10 +150,10 @@ export function ItemDialog({ type, item, categories, save, isPending, onClose }:
                   />
                 </div>
                 <div className="flex flex-col gap-1">
-                  <Label htmlFor={`${id}-unit`}>Sold by</Label>
+                  <Label htmlFor={`${id}-unit`}>{t('Sold by')}</Label>
                   <Input
                     id={`${id}-unit`}
-                    placeholder={isService ? 'per hour' : 'per dozen'}
+                    placeholder={isService ? t('per hour') : t('per dozen')}
                     value={draft.unit}
                     maxLength={ITEM_UNIT_MAX_LENGTH}
                     onChange={(event) => set({ unit: event.target.value })}
@@ -164,7 +165,7 @@ export function ItemDialog({ type, item, categories, save, isPending, onClose }:
             </div>
             {isService ? (
               <div className="flex flex-col gap-1">
-                <Label htmlFor={`${id}-duration`}>Length, in minutes</Label>
+                <Label htmlFor={`${id}-duration`}>{t('Length, in minutes')}</Label>
                 <Input
                   id={`${id}-duration`}
                   inputMode="numeric"
@@ -176,11 +177,11 @@ export function ItemDialog({ type, item, categories, save, isPending, onClose }:
               </div>
             ) : (
               <div className="flex flex-col gap-1">
-                <Label htmlFor={`${id}-stock`}>In stock</Label>
+                <Label htmlFor={`${id}-stock`}>{t('In stock')}</Label>
                 <Input
                   id={`${id}-stock`}
                   inputMode="numeric"
-                  placeholder="Not counted"
+                  placeholder={t('Not counted')}
                   value={draft.stock}
                   onChange={(event) => set({ stock: event.target.value })}
                   aria-invalid={Boolean(errors.stock)}
@@ -197,11 +198,11 @@ export function ItemDialog({ type, item, categories, save, isPending, onClose }:
                 checked={draft.is_available}
                 onCheckedChange={(is_available) => set({ is_available })}
               />
-              <Label htmlFor={`${id}-available`}>Available</Label>
+              <Label htmlFor={`${id}-available`}>{t('Available')}</Label>
             </div>
             {attributes.length > 0 && (
               <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-body-sm">
-                <dt className="col-span-2 text-muted-foreground">Details read from your documents</dt>
+                <dt className="col-span-2 text-muted-foreground">{t('Details read from your documents')}</dt>
                 {attributes.map(([name, value]) => (
                   <div key={name} className="contents">
                     <dt className="font-medium">{name}</dt>

@@ -1,3 +1,6 @@
+import { t } from '@/shared/i18n'
+import { formatCount } from '@/shared/lib'
+
 import { SOURCE_TEXT_MAX_LENGTH, SOURCE_TITLE_MAX_LENGTH, UPLOAD_ACCEPT, UPLOAD_MAX_MB } from './knowledge'
 
 export interface SourceDraft {
@@ -22,17 +25,17 @@ const EXTENSIONS = UPLOAD_ACCEPT.split(',')
 export function checkSource(draft: SourceDraft, kind: 'FILE' | 'TEXT'): SourceErrors {
   const errors: SourceErrors = {}
   const title = draft.title.trim()
-  if (!title) errors.title = 'Required'
-  else if (title.length > SOURCE_TITLE_MAX_LENGTH) errors.title = `At most ${SOURCE_TITLE_MAX_LENGTH} characters`
+  if (!title) errors.title = t('Required')
+  else if (title.length > SOURCE_TITLE_MAX_LENGTH) errors.title = t('At most {SOURCE_TITLE_MAX_LENGTH} characters', { SOURCE_TITLE_MAX_LENGTH })
   if (kind === 'TEXT') {
-    if (!draft.text.trim()) errors.text = 'Required'
+    if (!draft.text.trim()) errors.text = t('Required')
     else if (draft.text.length > SOURCE_TEXT_MAX_LENGTH) {
-      errors.text = `At most ${SOURCE_TEXT_MAX_LENGTH.toLocaleString()} characters`
+      errors.text = t('At most {count} characters', { count: formatCount(SOURCE_TEXT_MAX_LENGTH) })
     }
-  } else if (!draft.file) errors.file = 'Choose a file'
+  } else if (!draft.file) errors.file = t('Choose a file')
   else if (!EXTENSIONS.some((extension) => draft.file?.name.toLowerCase().endsWith(extension))) {
-    errors.file = 'Urpi reads PDF, photos (JPG, PNG, WebP), Word, Excel, CSV and text files'
-  } else if (draft.file.size === 0) errors.file = 'The file is empty'
-  else if (draft.file.size > UPLOAD_MAX_MB * 1024 * 1024) errors.file = `The file is over ${UPLOAD_MAX_MB} MB`
+    errors.file = t('Urpi reads PDF, photos (JPG, PNG, WebP), Word, Excel, CSV and text files')
+  } else if (draft.file.size === 0) errors.file = t('The file is empty')
+  else if (draft.file.size > UPLOAD_MAX_MB * 1024 * 1024) errors.file = t('The file is over {UPLOAD_MAX_MB} MB', { UPLOAD_MAX_MB })
   return errors
 }

@@ -6,6 +6,7 @@ import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 
 import { checkEntry, type EntryErrors } from '../model/entry-form'
 import {
@@ -44,7 +45,7 @@ export function EntryForm({ initial, save, isPending, submitLabel, onSaved, onCa
       onSaved()
     } catch (error) {
       if (!(error instanceof Error)) throw error
-      if (isApiError(error) && error.isConflict) setErrors({ topic: 'Another entry has this topic' })
+      if (isApiError(error) && error.isConflict) setErrors({ topic: t('Another entry has this topic') })
       else if (isApiError(error) && error.isUnprocessable && error.issues.length > 0) setErrors(fieldErrorsFrom(error))
       else setFormError(error.message)
     }
@@ -53,7 +54,7 @@ export function EntryForm({ initial, save, isPending, submitLabel, onSaved, onCa
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`${id}-kind`}>Kind</Label>
+        <Label htmlFor={`${id}-kind`}>{t('Kind')}</Label>
         <Select value={values.kind} onValueChange={(kind) => setValues({ ...values, kind: kind as EntryKind })}>
           <SelectTrigger id={`${id}-kind`} className="w-48">
             <SelectValue />
@@ -68,12 +69,12 @@ export function EntryForm({ initial, save, isPending, submitLabel, onSaved, onCa
         </Select>
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`${id}-topic`}>Topic</Label>
+        <Label htmlFor={`${id}-topic`}>{t('Topic')}</Label>
         <Input
           id={`${id}-topic`}
           value={values.topic}
           maxLength={ENTRY_TOPIC_MAX_LENGTH}
-          placeholder="Do you deliver?"
+          placeholder={t('Do you deliver?')}
           onChange={(event) => setValues({ ...values, topic: event.target.value })}
           aria-invalid={Boolean(errors.topic)}
           aria-describedby={errors.topic ? `${id}-topic-error` : undefined}
@@ -85,7 +86,7 @@ export function EntryForm({ initial, save, isPending, submitLabel, onSaved, onCa
         )}
       </div>
       <div className="flex flex-col gap-1">
-        <Label htmlFor={`${id}-content`}>What the agent says</Label>
+        <Label htmlFor={`${id}-content`}>{t('What the agent says')}</Label>
         <Textarea
           id={`${id}-content`}
           value={values.content}
@@ -108,10 +109,10 @@ export function EntryForm({ initial, save, isPending, submitLabel, onSaved, onCa
       )}
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={isPending}>
-          {isPending ? 'Saving…' : submitLabel}
+          {isPending ? t('Saving…') : submitLabel}
         </Button>
         <Button type="button" variant="ghost" disabled={isPending} onClick={onCancel}>
-          Cancel
+          {t('Cancel')}
         </Button>
       </div>
     </form>

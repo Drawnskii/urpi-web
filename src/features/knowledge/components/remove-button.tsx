@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { DialogView } from '@/shared/components/dialog-view'
 import { AlertDialog, AlertDialogContent, AlertDialogTrigger } from '@/shared/components/ui/alert-dialog'
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 interface RemoveButtonProps {
   what: string // "the question Delivery": what the buttons and the dialog name
@@ -24,21 +25,21 @@ export function RemoveButton({ what, description, remove }: RemoveButtonProps) {
   return (
     <AlertDialog open={isOpen} onOpenChange={handleOpenChange}>
       <AlertDialogTrigger asChild>
-        <Button type="button" variant="ghost" size="icon-sm" aria-label={`Remove ${what}`} title="Remove">
+        <Button type="button" variant="ghost" size="icon-sm" aria-label={t('Remove {what}', { what })} title={t('Remove')}>
           <Trash2Icon aria-hidden="true" />
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <DialogView
           alert
-          title={`Remove ${what}?`}
+          title={t('Remove {what}?', { what })}
           description={description}
-          cancelLabel="Keep it"
+          cancelLabel={t('Keep it')}
           onCancel={() => handleOpenChange(false)}
           error={remove.error?.message}
           submit={{
-            label: 'Remove',
-            pendingLabel: 'Removing…',
+            label: t('Remove'),
+            pendingLabel: t('Removing…'),
             isPending: remove.isPending,
             destructive: true,
             onSubmit: remove.mutate,

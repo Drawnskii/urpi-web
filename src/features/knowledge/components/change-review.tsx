@@ -1,8 +1,9 @@
 import { Badge } from '@/shared/components/ui/badge'
+import { t } from '@/shared/i18n'
 
 import type { ChangeReview, ChangeRow } from '../model/change-set'
 
-const OP_LABELS = { NEW: 'New', CHANGE: 'Changes', REMOVE: 'Removes', OFF: 'Switches off' } as const
+const OP_LABELS = { NEW: t('New'), CHANGE: t('Changes'), REMOVE: t('Removes'), OFF: t('Switches off') } as const
 const OP_VARIANTS = { NEW: 'default', CHANGE: 'secondary', REMOVE: 'destructive', OFF: 'destructive' } as const
 
 function Row({ row }: { row: ChangeRow }) {
@@ -22,7 +23,7 @@ function Row({ row }: { row: ChangeRow }) {
                 {detail.before !== undefined && (
                   <>
                     <span className="text-muted-foreground line-through">{detail.before}</span>
-                    <span aria-label="becomes"> → </span>
+                    <span aria-label={t('becomes')}> → </span>
                   </>
                 )}
                 {detail.after}
@@ -36,13 +37,13 @@ function Row({ row }: { row: ChangeRow }) {
 }
 
 const GROUPS: { key: keyof ChangeReview; title: string }[] = [
-  { key: 'business', title: 'Kind of business' },
-  { key: 'profile', title: 'The business' },
-  { key: 'hours', title: 'Opening hours' },
-  { key: 'classes', title: 'Classes and plans' },
-  { key: 'payments', title: 'How you get paid' },
-  { key: 'items', title: 'Products and services' },
-  { key: 'entries', title: 'Questions, policies and story' },
+  { key: 'business', title: t('Kind of business') },
+  { key: 'profile', title: t('The business') },
+  { key: 'hours', title: t('Opening hours') },
+  { key: 'classes', title: t('Classes and plans') },
+  { key: 'payments', title: t('How you get paid') },
+  { key: 'items', title: t('Products and services') },
+  { key: 'entries', title: t('Questions, policies and story') },
 ]
 
 // What a proposal would do, by part of the document

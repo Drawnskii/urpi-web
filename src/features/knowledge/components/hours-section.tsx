@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 
 import { TimeSelect } from '@/shared/components/time-select'
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 import { windowsLabel, type TimeWindow } from '@/shared/lib'
 
 import { useReplaceHours } from '../api/knowledge-mutations'
@@ -46,14 +47,14 @@ export function HoursSection({ hours, canManage, flat }: HoursSectionProps) {
   return (
     <DocumentSection
       flat={flat}
-      title="Opening hours"
-      description="When clients can come. Appointments can only be booked inside them."
+      title={t('Opening hours')}
+      description={t('When clients can come. Appointments can only be booked inside them.')}
       action={
         canManage &&
         !draft && (
           <Button type="button" variant="outline" size="sm" onClick={() => setDraft(hoursDraftOf(hours))}>
             <PencilIcon aria-hidden="true" />
-            Edit
+            {t('Edit')}
           </Button>
         )
       }
@@ -65,18 +66,18 @@ export function HoursSection({ hours, canManage, flat }: HoursSectionProps) {
               <li key={day} className="flex flex-wrap items-start gap-x-4 gap-y-2 py-2">
                 <span className="w-24 pt-1.5 font-medium">{name}</span>
                 <div className="flex min-w-0 flex-1 flex-col gap-2">
-                  {draft[day].length === 0 && <span className="pt-1.5 text-body-sm text-muted-foreground">Closed</span>}
+                  {draft[day].length === 0 && <span className="pt-1.5 text-body-sm text-muted-foreground">{t('Closed')}</span>}
                   {draft[day].map((window, index) => (
                     <div key={index} className="flex items-center gap-2">
                       <TimeSelect
-                        aria-label={`${name}, window ${index + 1}, opens`}
+                        aria-label={t('{name}, window {number}, opens', { name, number: index + 1 })}
                         className="w-24"
                         value={window.start}
                         onChange={(start) => setDay(day, draft[day].map((kept, at) => (at === index ? { ...kept, start } : kept)))}
                       />
                       <span aria-hidden="true">–</span>
                       <TimeSelect
-                        aria-label={`${name}, window ${index + 1}, closes`}
+                        aria-label={t('{name}, window {number}, closes', { name, number: index + 1 })}
                         className="w-24"
                         value={window.end}
                         onChange={(end) => setDay(day, draft[day].map((kept, at) => (at === index ? { ...kept, end } : kept)))}
@@ -85,7 +86,7 @@ export function HoursSection({ hours, canManage, flat }: HoursSectionProps) {
                         type="button"
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={`Remove ${name}, window ${index + 1}`}
+                        aria-label={t('Remove {name}, window {number}', { name, number: index + 1 })}
                         onClick={() => setDay(day, draft[day].filter((_, at) => at !== index))}
                       >
                         <XIcon aria-hidden="true" />
@@ -105,22 +106,22 @@ export function HoursSection({ hours, canManage, flat }: HoursSectionProps) {
                   onClick={() => setDay(day, [...draft[day], nextWindow(draft[day])])}
                 >
                   <PlusIcon aria-hidden="true" />
-                  Add hours
+                  {t('Add hours')}
                 </Button>
               </li>
             ))}
           </ul>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" disabled={replace.isPending} onClick={() => setDraft(undefined)}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button writes type="button" disabled={replace.isPending || Object.keys(errors).length > 0} onClick={handleSave}>
-              {replace.isPending ? 'Saving…' : 'Save'}
+              {replace.isPending ? t('Saving…') : t('Save')}
             </Button>
           </div>
         </div>
       ) : hours.length === 0 ? (
-        <p className="text-body-sm text-muted-foreground">No hours yet.</p>
+        <p className="text-body-sm text-muted-foreground">{t('No hours yet.')}</p>
       ) : (
         <dl className="grid gap-x-4 gap-y-2 text-body-sm sm:grid-cols-[8rem_1fr]">
           {DAYS.map(({ day, name }) => (

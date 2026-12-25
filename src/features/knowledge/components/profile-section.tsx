@@ -6,6 +6,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 
 import { useChangeProfile } from '../api/knowledge-mutations'
 import {
@@ -43,14 +44,14 @@ export function ProfileSection({ profile, canManage }: ProfileSectionProps) {
 
   return (
     <DocumentSection
-      title="The business"
-      description="Who you are and where to find you, as the agent tells clients."
+      title={t('The business')}
+      description={t('Who you are and where to find you, as the agent tells clients.')}
       action={
         canManage &&
         !draft && (
           <Button type="button" variant="outline" size="sm" onClick={() => setDraft(profileDraftOf(profile))}>
             <PencilIcon aria-hidden="true" />
-            Edit
+            {t('Edit')}
           </Button>
         )
       }
@@ -80,15 +81,15 @@ export function ProfileSection({ profile, canManage }: ProfileSectionProps) {
           ))}
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" disabled={change.isPending} onClick={() => setDraft(undefined)}>
-              Cancel
+              {t('Cancel')}
             </Button>
             <Button type="submit" disabled={change.isPending}>
-              {change.isPending ? 'Saving…' : 'Save'}
+              {change.isPending ? t('Saving…') : t('Save')}
             </Button>
           </div>
         </form>
       ) : filled.length === 0 ? (
-        <p className="text-body-sm text-muted-foreground">Nothing yet.</p>
+        <p className="text-body-sm text-muted-foreground">{t('Nothing yet.')}</p>
       ) : (
         <dl className="grid gap-x-4 gap-y-3 text-body-sm sm:grid-cols-[10rem_1fr]">
           {filled.map((field) => (
