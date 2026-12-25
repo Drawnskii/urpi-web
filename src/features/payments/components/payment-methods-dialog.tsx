@@ -51,7 +51,7 @@ export function PaymentMethodsDialog({ canManage, onClose }: PaymentMethodsDialo
   return (
     <>
       <Dialog open onOpenChange={(open) => !open && onClose()}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogContent>
           <DialogView
             title="How you get paid"
             description="Clients are told these ways to pay when an order is accepted or a seat is reserved."

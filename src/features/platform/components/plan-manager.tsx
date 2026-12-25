@@ -129,7 +129,7 @@ export function PlanManager() {
         New plan
       </Button>
       <Dialog open={editing !== null} onOpenChange={(open) => !open && setEditing(null)}>
-        <DialogContent className="max-h-[85dvh] grid-cols-1 overflow-y-auto sm:max-w-md">
+        <DialogContent className="sm:max-w-md">
           {editing && (
             <PlanForm
               // A copy made from inside the form starts it over

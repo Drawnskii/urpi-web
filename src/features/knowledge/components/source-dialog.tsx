@@ -65,7 +65,7 @@ export function SourceDialog({ kind, onClose }: SourceDialogProps) {
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isPending && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent>
         <DialogView
           title={COPY[kind].title}
           description={COPY[kind].description}

@@ -69,7 +69,7 @@ export function ItemDialog({ type, item, categories, save, isPending, onClose }:
 
   return (
     <Dialog open onOpenChange={(open) => !open && !isPending && onClose()}>
-      <DialogContent className="max-h-[90dvh] overflow-y-auto">
+      <DialogContent>
         <DialogView
           title={item ? `Change ${item.name}` : `Add a ${noun}`}
           description={

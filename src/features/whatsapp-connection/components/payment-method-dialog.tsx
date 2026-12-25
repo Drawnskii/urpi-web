@@ -21,7 +21,7 @@ export function PaymentMethodDialog({ title, description, open, onOpenChange }: 
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[85dvh] grid-cols-1 overflow-y-auto sm:max-w-md">
+      <DialogContent className="sm:max-w-md">
         <DialogView title={title} description={description} onCancel={() => onOpenChange(false)}>
           <PaymentMethodCard />
           {connection && connection.status !== 'ACTIVE' && (

@@ -44,7 +44,7 @@ export function TemplateDialog({ chatId, onCloseAutoFocus, children, ...dialog }
   return (
     <Dialog {...dialog}>
       {children}
-      <DialogContent className="max-h-[85dvh] grid-cols-1 overflow-y-auto sm:max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
+      <DialogContent className="sm:max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
         <TemplatePicker chatId={chatId} onClose={() => dialog.onOpenChange(false)} />
       </DialogContent>
     </Dialog>
