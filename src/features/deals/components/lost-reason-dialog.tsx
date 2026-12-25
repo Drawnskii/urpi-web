@@ -4,6 +4,7 @@ import { DialogView } from '@/shared/components/dialog-view'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 
 import { LOST_REASON_MAX_LENGTH } from '../model/deal'
 
@@ -21,13 +22,13 @@ export function LostReasonDialog({ dealTitle, onConfirm, onCancel }: LostReasonD
     <Dialog open onOpenChange={(open) => !open && onCancel()}>
       <DialogContent>
         <DialogView
-          title="Mark as lost?"
-          description={`${dealTitle} moves to Lost. You can say why, if you know.`}
+          title={t('Mark as lost?')}
+          description={t('{dealTitle} moves to Lost. You can say why, if you know.', { dealTitle })}
           onCancel={onCancel}
-          submit={{ label: 'Mark as lost', onSubmit: () => onConfirm(reason.trim()) }}
+          submit={{ label: t('Mark as lost'), onSubmit: () => onConfirm(reason.trim()) }}
         >
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor="lost-reason">Why it was lost (optional)</Label>
+            <Label htmlFor="lost-reason">{t('Why it was lost (optional)')}</Label>
             <Textarea
               id="lost-reason"
               value={reason}

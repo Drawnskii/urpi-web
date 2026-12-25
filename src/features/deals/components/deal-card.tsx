@@ -6,6 +6,7 @@ import type { Chat } from '@/features/chats'
 import { Button } from '@/shared/components/ui/button'
 import { Card, CardContent } from '@/shared/components/ui/card'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
+import { t } from '@/shared/i18n'
 import { formatListTime, formatShortDate } from '@/shared/lib'
 import { useWriteLock } from '@/shared/hooks'
 
@@ -45,7 +46,7 @@ export function DealCard({ deal, ownerName, chat, handle, stages, onOpen, onMove
           {deal.source === 'AGENT' && (
             <>
               <BotIcon aria-hidden="true" className="size-3 shrink-0" />
-              <span className="sr-only">Opened by the assistant. </span>
+              <span className="sr-only">{t('Opened by the assistant.')}{' '}</span>
             </>
           )}
           <span className="truncate">{dealClientLabel(deal)}</span>
@@ -56,19 +57,19 @@ export function DealCard({ deal, ownerName, chat, handle, stages, onOpen, onMove
             {deal.expected_close_date && (
               <span className="inline-flex items-center gap-1 text-muted-foreground">
                 <CalendarIcon aria-hidden="true" className="size-3" />
-                <span className="sr-only">Expected close date </span>
+                <span className="sr-only">{t('Expected close date')}{' '}</span>
                 <time dateTime={deal.expected_close_date}>{formatShortDate(`${deal.expected_close_date}T00:00:00`)}</time>
               </span>
             )}
           </div>
         )}
         {deal.status === 'LOST' && deal.lost_reason && (
-          <p className="text-body-sm text-muted-foreground">Lost: {deal.lost_reason}</p>
+          <p className="text-body-sm text-muted-foreground">{t('Lost: {lost_reason}', { lost_reason: deal.lost_reason })}</p>
         )}
         <div className="flex items-center gap-2 text-body-sm text-muted-foreground">
-          <span className="min-w-0 flex-1 truncate">{ownerName ?? 'No owner'}</span>
+          <span className="min-w-0 flex-1 truncate">{ownerName ?? t('No owner')}</span>
           {lastMessageAt && (
-            <time dateTime={lastMessageAt} title="The last message in their chat">
+            <time dateTime={lastMessageAt} title={t('The last message in their chat')}>
               {formatListTime(lastMessageAt)}
             </time>
           )}
@@ -77,7 +78,7 @@ export function DealCard({ deal, ownerName, chat, handle, stages, onOpen, onMove
               <Link
                 to="/chats/$chatId"
                 params={{ chatId: chat.id }}
-                aria-label={`Open the chat with ${dealClientLabel(deal)}`}
+                aria-label={t('Open the chat with {dealClientLabel}', { dealClientLabel: dealClientLabel(deal) })}
               >
                 <MessageSquareIcon aria-hidden="true" />
               </Link>
@@ -93,7 +94,7 @@ export function DealCard({ deal, ownerName, chat, handle, stages, onOpen, onMove
               if (stage && stage.id !== deal.stage_id) onMove(stage)
             }}
           >
-            <SelectTrigger size="sm" className="w-full" aria-label={`Move ${deal.title} to a stage`}>
+            <SelectTrigger size="sm" className="w-full" aria-label={t('Move {title} to a stage', { title: deal.title })}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

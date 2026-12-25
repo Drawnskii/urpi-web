@@ -4,6 +4,7 @@ import { HandshakeIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 import { dealQueries } from '../api/deal-queries'
 import { AddDealDialog } from './add-deal-dialog'
@@ -21,7 +22,7 @@ export function CreateLeadButton({ chatId, clientId, clientLabel }: CreateLeadBu
   const button = (
     <Button variant="outline" size="sm" disabled={!stages}>
       <HandshakeIcon aria-hidden="true" />
-      Create lead
+      {t('Create lead')}
     </Button>
   )
 
@@ -32,9 +33,9 @@ export function CreateLeadButton({ chatId, clientId, clientLabel }: CreateLeadBu
       lead={{ clientId, clientLabel, chatId }}
       trigger={button}
       onAdded={() =>
-        toast.success('Lead created', {
+        toast.success(t('Lead created'), {
           action: {
-            label: 'See deals',
+            label: t('See deals'),
             onClick: () => void navigate({ to: '/deals', search: { view: 'board', page: 1 } }),
           },
         })

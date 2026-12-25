@@ -16,6 +16,7 @@ import { useQueryClient, useSuspenseQuery, type InfiniteData } from '@tanstack/r
 import { useState } from 'react'
 
 import { useIsMobile, useWriteLock } from '@/shared/hooks'
+import { t } from '@/shared/i18n'
 
 import { dealKeys, dealQueries } from '../api/deal-queries'
 import { useDealMove } from '../hooks/use-deal-move'
@@ -81,17 +82,18 @@ export function DealsBoard({ filters, onOpen }: DealsBoardProps) {
   const announcements: Announcements = {
     onDragStart: ({ active }) => {
       const where = describePosition(loaded().columns, stages, String(active.id))
-      return `Picked up ${dragged?.title ?? 'a deal'}${where ? `, ${where}` : ''}.`
+      const title = dragged?.title ?? t('a deal')
+      return where ? t('Picked up {title}, {where}.', { title, where }) : t('Picked up {title}.', { title })
     },
     onDragOver: (event: DragOverEvent) => {
       const where = describeDrop(loaded().columns, stages, dropOf(event), String(event.active.id))
-      return where ? `Over ${where}.` : undefined
+      return where ? t('Over {where}.', { where }) : undefined
     },
     onDragEnd: (event) => {
       const where = describeDrop(loaded().columns, stages, dropOf(event), String(event.active.id))
-      return where ? `Dropped at ${where}.` : 'Dropped where it was.'
+      return where ? t('Dropped at {where}.', { where }) : t('Dropped where it was.')
     },
-    onDragCancel: () => 'Moving cancelled. The deal stays where it was.',
+    onDragCancel: () => t('Moving cancelled. The deal stays where it was.'),
   }
 
   return (

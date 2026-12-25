@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react'
 import { chatQueries } from '@/features/chats'
 import { Button } from '@/shared/components/ui/button'
 import { Skeleton } from '@/shared/components/ui/skeleton'
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import { dealQueries } from '../api/deal-queries'
@@ -77,7 +78,7 @@ export function DealColumn({ stage, stages, filters, isDraggable, onOpen, onMove
         )}
         <span className="text-body-sm text-muted-foreground">
           {stage.deal_count}
-          <span className="sr-only"> deals</span>
+          <span className="sr-only">{' '}{t('deals')}</span>
         </span>
       </header>
       {total && <p className="px-2 text-body-sm text-muted-foreground">{total}</p>}
@@ -96,7 +97,7 @@ export function DealColumn({ stage, stages, filters, isDraggable, onOpen, onMove
           )}
           {column.isSuccess && deals.length === 0 && (
             <p className="px-2 py-4 text-center text-body-sm text-muted-foreground">
-              {hasFilters(filters) ? 'No deals here match.' : 'No deals here yet.'}
+              {hasFilters(filters) ? t('No deals here match.') : t('No deals here yet.')}
             </p>
           )}
           <SortableContext
@@ -137,7 +138,7 @@ export function DealColumn({ stage, stages, filters, isDraggable, onOpen, onMove
               disabled={column.isFetchingNextPage}
               onClick={() => void column.fetchNextPage()}
             >
-              {column.isFetchingNextPage ? 'Loading…' : 'Load more'}
+              {column.isFetchingNextPage ? t('Loading…') : t('Load more')}
             </Button>
           )}
         </>

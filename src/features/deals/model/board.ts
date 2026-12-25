@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 import type { Deal, DealMove, MoveDealInput, Stage } from './deal'
 
 // What the board does with a card, as pure functions on the cached pages: the server makes every position, so a
@@ -114,7 +116,7 @@ export function describePosition(columns: Columns, stages: Stage[], dealId: stri
   for (const stage of stages) {
     const deals = columns[stage.id] ?? []
     const index = deals.findIndex((deal) => deal.id === dealId)
-    if (index >= 0) return `position ${index + 1} of ${deals.length} in ${stage.name}`
+    if (index >= 0) return t('position {position} of {count} in {stage}', { position: index + 1, count: deals.length, stage: stage.name })
   }
   return null
 }
@@ -123,5 +125,5 @@ export function describeDrop(columns: Columns, stages: Stage[], drop: Drop | nul
   const stage = stages.find((candidate) => candidate.id === drop?.stageId)
   if (!drop || !stage) return null
   const others = (columns[stage.id] ?? []).filter((deal) => deal.id !== activeId).length
-  return `position ${drop.index + 1} of ${others + 1} in ${stage.name}`
+  return t('position {position} of {count} in {stage}', { position: drop.index + 1, count: others + 1, stage: stage.name })
 }

@@ -1,17 +1,18 @@
+import { t } from '@/shared/i18n'
 import { formatShortDate } from '@/shared/lib'
 
 import type { DealActivity, DealSource } from './deal'
 
-export const ASSISTANT_NAME = 'Assistant'
-export const AUTOMATIC_NAME = 'Automatically'
-export const FORMER_MEMBER = 'A former member'
+export const ASSISTANT_NAME = t('Assistant')
+export const AUTOMATIC_NAME = t('Automatically')
+export const FORMER_MEMBER = t('A former member')
 
-const NO_STAGE = 'a stage'
+const NO_STAGE = t('a stage')
 const FIELD_LABELS: Record<string, string> = {
-  title: 'Title',
-  value: 'Value',
-  owner_member_id: 'Owner',
-  expected_close_date: 'Closes',
+  title: t('Title'),
+  value: t('Value'),
+  owner_member_id: t('Owner'),
+  expected_close_date: t('Closes'),
 }
 
 // A line of the timeline in words: a move reads "Contacted → Quote sent". stageName: the stage the line went into;
@@ -19,12 +20,12 @@ const FIELD_LABELS: Record<string, string> = {
 export function describeActivity(line: DealActivity, stageName = NO_STAGE, fromStageName = NO_STAGE) {
   switch (line.kind) {
     case 'CREATED':
-      return `Added to ${stageName}`
+      return t('Added to {stageName}', { stageName })
     case 'MOVED':
     case 'WON_BY_SALE':
       return `${fromStageName} → ${stageName}`
     case 'EDITED':
-      return 'Edited'
+      return t('Edited')
     case 'NOTE':
       return line.text
   }
@@ -46,7 +47,7 @@ export function changeLines(line: DealActivity, ownerName: (memberId: string) =>
 // What a line says under its words: a member's lost reason, the assistant's summary or how its request changed, and the
 // sale that won it
 export function activityDetail(line: DealActivity) {
-  if (line.kind === 'MOVED') return line.text ? `Why: ${line.text}` : null
+  if (line.kind === 'MOVED') return line.text ? t('Why: {text}', { text: line.text }) : null
   if (line.kind === 'NOTE') return null
   return line.text
 }
@@ -61,7 +62,7 @@ export function activityActor(line: DealActivity) {
 
 // Under a deal's title: where it came from; null for one a member added on the board
 export function dealSourceLabel(source: DealSource) {
-  if (source === 'AGENT') return 'Opened by the assistant from a chat'
-  if (source === 'CHAT') return 'Opened from a chat'
+  if (source === 'AGENT') return t('Opened by the assistant from a chat')
+  if (source === 'CHAT') return t('Opened from a chat')
   return null
 }

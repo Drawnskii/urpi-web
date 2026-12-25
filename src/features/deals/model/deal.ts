@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n'
 import { formatMoney } from '@/shared/lib'
 
 // Mirrors app/modules/crm/api/schemas.py. Money is a decimal string on the wire ("120.50"): never a float
@@ -119,5 +120,5 @@ export function dealValueLabel(deal: Pick<Deal, 'value' | 'currency'>) {
 
 // How a card names its client: who they are, else their number
 export function dealClientLabel(deal: Pick<Deal, 'client_name' | 'client_phone_number'>) {
-  return deal.client_name ?? deal.client_phone_number ?? 'Unknown client'
+  return deal.client_name ?? deal.client_phone_number ?? t('Unknown client')
 }

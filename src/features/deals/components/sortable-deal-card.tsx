@@ -2,6 +2,8 @@ import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { GripVerticalIcon } from 'lucide-react'
 
+import { t } from '@/shared/i18n'
+
 import { dealClientLabel } from '../model/deal'
 import { DealCard } from './deal-card'
 
@@ -26,7 +28,7 @@ export function SortableDealCard(props: Omit<DealCardProps, 'handle' | 'classNam
           <button
             type="button"
             ref={setActivatorNodeRef}
-            aria-label={`Move ${deal.title}, a deal with ${dealClientLabel(deal)}`}
+            aria-label={t('Move {title}, a deal with {dealClientLabel}', { title: deal.title, dealClientLabel: dealClientLabel(deal) })}
             className="mt-0.5 -ml-1 shrink-0 cursor-grab touch-none rounded-sm p-0.5 text-muted-foreground outline-hidden hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing"
             {...attributes}
             {...listeners}

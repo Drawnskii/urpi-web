@@ -6,6 +6,7 @@ import { type FormEvent, useState } from 'react'
 import { Button } from '@/shared/components/ui/button'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 import { formatDateTime } from '@/shared/lib'
 
 import { useAddDealNote } from '../api/deal-mutations'
@@ -47,12 +48,12 @@ export function DealTimeline({ dealId, stages }: DealTimelineProps) {
   return (
     <section aria-labelledby="deal-timeline" className="flex flex-col gap-3">
       <h3 id="deal-timeline" className="text-h4">
-        Timeline
+        {t('Timeline')}
       </h3>
-      {isPending && <p className="text-body-sm text-muted-foreground">Loading…</p>}
+      {isPending && <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>}
       {isError && (
         <p role="alert" className="text-body-sm text-destructive">
-          The timeline could not be loaded.
+          {t('The timeline could not be loaded.')}
         </p>
       )}
       <ol className="flex flex-col gap-3">
@@ -73,7 +74,7 @@ export function DealTimeline({ dealId, stages }: DealTimelineProps) {
               {detail && <p className="text-body-sm whitespace-pre-wrap">{detail}</p>}
               {line.reason && (
                 <p className="text-body-sm whitespace-pre-wrap">
-                  <span className="font-medium">Why: </span>
+                  <span className="font-medium">{t('Why:')}{' '}</span>
                   {line.reason}
                 </p>
               )}
@@ -89,7 +90,7 @@ export function DealTimeline({ dealId, stages }: DealTimelineProps) {
                       className="inline-flex items-center gap-1 text-foreground underline underline-offset-4"
                     >
                       <MessageSquareIcon aria-hidden="true" className="size-3" />
-                      Open in chat
+                      {t('Open in chat')}
                     </Link>
                   </>
                 )}
@@ -99,13 +100,13 @@ export function DealTimeline({ dealId, stages }: DealTimelineProps) {
         })}
       </ol>
       <form onSubmit={handleSubmit} className="flex flex-col gap-2">
-        <Label htmlFor="deal-note">Add a note</Label>
+        <Label htmlFor="deal-note">{t('Add a note')}</Label>
         <Textarea
           id="deal-note"
           value={note}
           maxLength={NOTE_MAX_LENGTH}
           onChange={(event) => setNote(event.target.value)}
-          placeholder="What was said, what comes next"
+          placeholder={t('What was said, what comes next')}
         />
         {error && (
           <p role="alert" className="text-body-sm text-destructive">
@@ -113,7 +114,7 @@ export function DealTimeline({ dealId, stages }: DealTimelineProps) {
           </p>
         )}
         <Button type="submit" size="sm" className="self-end" disabled={addNote.isPending || !note.trim()}>
-          {addNote.isPending ? 'Adding…' : 'Add note'}
+          {addNote.isPending ? t('Adding…') : t('Add note')}
         </Button>
       </form>
     </section>

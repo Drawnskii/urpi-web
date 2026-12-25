@@ -11,6 +11,7 @@ import { ScrollArea } from '@/shared/components/ui/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
 import { useWriteLock } from '@/shared/hooks'
+import { t } from '@/shared/i18n'
 
 import { useChangeDeal } from '../api/deal-mutations'
 import { useDealMove } from '../hooks/use-deal-move'
@@ -51,7 +52,7 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
         onSuccess: (changed) => {
           onChange(changed)
           setDraft(draftOf(changed))
-          toast.success('Deal saved')
+          toast.success(t('Deal saved'))
         },
         onError: (error) => setFormError(error.message),
       },
@@ -69,7 +70,7 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
         <SheetHeader>
           <SheetTitle>{deal.title}</SheetTitle>
           <SheetDescription>
-            With {dealClientLabel(deal)}
+            {t('With {client}', { client: dealClientLabel(deal) })}
             {deal.client_name && deal.client_phone_number ? ` · ${deal.client_phone_number}` : ''}
           </SheetDescription>
         </SheetHeader>
@@ -81,7 +82,7 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
                   <Button asChild variant="outline">
                     <Link to="/chats/$chatId" params={{ chatId: chat.id }}>
                       <MessageSquareIcon aria-hidden="true" />
-                      Open the chat
+                      {t('Open the chat')}
                     </Link>
                   </Button>
                 )}
@@ -96,7 +97,7 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
                           params={{ chatId: deal.source_chat_id }}
                           className="text-foreground underline underline-offset-4"
                         >
-                          that chat
+                          {t('that chat')}
                         </Link>
                       </>
                     )}
@@ -105,7 +106,7 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
               </div>
             )}
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor="deal-stage">Stage</Label>
+              <Label htmlFor="deal-stage">{t('Stage')}</Label>
               <Select value={deal.stage_id} onValueChange={handleStageChange} disabled={isMoving || lock !== null}>
                 <SelectTrigger id="deal-stage" className="w-full">
                   <SelectValue />
@@ -119,7 +120,7 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
                 </SelectContent>
               </Select>
               {deal.status === 'LOST' && deal.lost_reason && (
-                <p className="text-body-sm text-muted-foreground">Lost: {deal.lost_reason}</p>
+                <p className="text-body-sm text-muted-foreground">{t('Lost: {lost_reason}', { lost_reason: deal.lost_reason })}</p>
               )}
             </div>
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
@@ -130,7 +131,7 @@ export function DealDrawer({ deal, stages, onChange, onClose }: DealDrawerProps)
                 </p>
               )}
               <Button type="submit" className="self-end" disabled={changeDeal.isPending}>
-                {changeDeal.isPending ? 'Saving…' : 'Save'}
+                {changeDeal.isPending ? t('Saving…') : t('Save')}
               </Button>
             </form>
             <DealTimeline dealId={deal.id} stages={stages} />

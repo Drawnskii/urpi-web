@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n'
 import { normalizeAmount } from '@/shared/lib'
 
 import {
@@ -54,11 +55,11 @@ const CURRENCY = /^[A-Za-z]{3}$/
 export function validateDraft(draft: DealDraft): DealDraftErrors {
   const errors: DealDraftErrors = {}
   const title = draft.title.trim()
-  if (!title) errors.title = 'Required'
-  else if (title.length > DEAL_TITLE_MAX_LENGTH) errors.title = `${DEAL_TITLE_MAX_LENGTH} characters at most`
+  if (!title) errors.title = t('Required')
+  else if (title.length > DEAL_TITLE_MAX_LENGTH) errors.title = t('{DEAL_TITLE_MAX_LENGTH} characters at most', { DEAL_TITLE_MAX_LENGTH })
   const value = draft.value.trim()
-  if (value && !AMOUNT.test(value)) errors.value = 'A number with up to two decimals'
-  if (value && !CURRENCY.test(draft.currency.trim())) errors.currency = 'Three letters, like USD'
+  if (value && !AMOUNT.test(value)) errors.value = t('A number with up to two decimals')
+  if (value && !CURRENCY.test(draft.currency.trim())) errors.currency = t('Three letters, like USD')
   return errors
 }
 

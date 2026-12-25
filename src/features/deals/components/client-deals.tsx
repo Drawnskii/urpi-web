@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 
 import { Badge } from '@/shared/components/ui/badge'
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import { dealQueries } from '../api/deal-queries'
@@ -18,11 +19,11 @@ export function ClientDeals({ clientId, phoneNumber, titled = true }: ClientDeal
   const { data: stages } = useQuery(dealQueries.pipeline({}))
 
   return (
-    <section aria-label="Deals" className={cn('flex flex-col gap-1.5', titled && 'mt-3 border-t pt-3')}>
-      {titled && <h4 className="font-medium">Deals</h4>}
-      {isPending && <p className="text-muted-foreground">Loading…</p>}
-      {isError && <p className="text-destructive">The deals could not be loaded.</p>}
-      {deals?.length === 0 && <p className="text-muted-foreground">No deals yet</p>}
+    <section aria-label={t('Deals')} className={cn('flex flex-col gap-1.5', titled && 'mt-3 border-t pt-3')}>
+      {titled && <h4 className="font-medium">{t('Deals')}</h4>}
+      {isPending && <p className="text-muted-foreground">{t('Loading…')}</p>}
+      {isError && <p className="text-destructive">{t('The deals could not be loaded.')}</p>}
+      {deals?.length === 0 && <p className="text-muted-foreground">{t('No deals yet')}</p>}
       {deals && deals.length > 0 && (
         <>
           <ul className="flex flex-col gap-1">
@@ -36,7 +37,7 @@ export function ClientDeals({ clientId, phoneNumber, titled = true }: ClientDeal
             ))}
           </ul>
           <Link to="/deals" search={{ view: 'board', q: phoneNumber, page: 1 }} className="underline underline-offset-4 hover:text-foreground">
-            See them on the board
+            {t('See them on the board')}
           </Link>
         </>
       )}

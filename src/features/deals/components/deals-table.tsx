@@ -12,6 +12,7 @@ import { useMemo } from 'react'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table'
+import { t } from '@/shared/i18n'
 import { formatShortDate } from '@/shared/lib'
 
 import { useMembers } from '../hooks/use-members'
@@ -31,7 +32,7 @@ function dealColumns(stages: Stage[], onOpen: (deal: Deal) => void, ownerName: (
   return helper.columns([
     helper.accessor('title', {
       id: 'title',
-      header: 'Deal',
+      header: t('Deal'),
       cell: ({ row }) => (
         <button
           type="button"
@@ -44,13 +45,13 @@ function dealColumns(stages: Stage[], onOpen: (deal: Deal) => void, ownerName: (
     }),
     helper.display({
       id: 'client',
-      header: 'Client',
+      header: t('Client'),
       enableSorting: false,
       cell: ({ row }) => dealClientLabel(row.original),
     }),
     helper.display({
       id: 'stage',
-      header: 'Stage',
+      header: t('Stage'),
       enableSorting: false,
       cell: ({ row }) => (
         <Badge variant={row.original.status === 'LOST' ? 'outline' : 'secondary'}>
@@ -58,21 +59,21 @@ function dealColumns(stages: Stage[], onOpen: (deal: Deal) => void, ownerName: (
         </Badge>
       ),
     }),
-    helper.accessor('value', { id: 'value', header: 'Value', cell: ({ row }) => dealValueLabel(row.original) ?? '' }),
+    helper.accessor('value', { id: 'value', header: t('Value'), cell: ({ row }) => dealValueLabel(row.original) ?? '' }),
     helper.display({
       id: 'owner',
-      header: 'Owner',
+      header: t('Owner'),
       enableSorting: false,
       cell: ({ row }) => ownerName(row.original.owner_member_id) ?? '',
     }),
     helper.accessor('expected_close_date', {
       id: 'close',
-      header: 'Closes',
+      header: t('Closes'),
       cell: ({ row }) => (row.original.expected_close_date ? day(row.original.expected_close_date) : ''),
     }),
     helper.accessor('created_at', {
       id: 'created',
-      header: 'Added',
+      header: t('Added'),
       cell: ({ row }) => formatShortDate(row.original.created_at),
     }),
   ])
@@ -165,7 +166,7 @@ export function DealsTable({ deals, stages, total, search, onSearchChange, onOpe
             {deals.length === 0 && (
               <TableRow>
                 <TableCell colSpan={columns.length} className="py-8 text-center text-muted-foreground">
-                  No deals match.
+                  {t('No deals match.')}
                 </TableCell>
               </TableRow>
             )}
@@ -173,7 +174,7 @@ export function DealsTable({ deals, stages, total, search, onSearchChange, onOpe
         </Table>
       </div>
       <div className="flex items-center justify-between gap-3 text-body-sm text-muted-foreground">
-        <p aria-live="polite">{deals.length > 0 ? `${firstShown}–${lastShown} of ${total}` : `0 of ${total}`}</p>
+        <p aria-live="polite">{deals.length > 0 ? t('{first}–{last} of {total}', { first: firstShown, last: lastShown, total }) : t('0 of {total}', { total })}</p>
         <div className="flex gap-2">
           <Button
             type="button"
@@ -182,7 +183,7 @@ export function DealsTable({ deals, stages, total, search, onSearchChange, onOpe
             disabled={search.page <= 1}
             onClick={() => onSearchChange({ page: search.page - 1 })}
           >
-            Previous
+            {t('Previous')}
           </Button>
           <Button
             type="button"
@@ -191,7 +192,7 @@ export function DealsTable({ deals, stages, total, search, onSearchChange, onOpe
             disabled={lastShown >= total}
             onClick={() => onSearchChange({ page: search.page + 1 })}
           >
-            Next
+            {t('Next')}
           </Button>
         </div>
       </div>

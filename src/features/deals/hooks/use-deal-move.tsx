@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { toast } from 'sonner'
 
 import { isApiError } from '@/shared/api'
+import { t } from '@/shared/i18n'
 
 import { useMoveDeal } from '../api/deal-mutations'
 import { LostReasonDialog } from '../components/lost-reason-dialog'
@@ -19,8 +20,8 @@ export function useDealMove({ onMoved }: { onMoved?: (deal: Deal) => void } = {}
       onError: (error) =>
         toast.error(
           isApiError(error) && error.code === 'DealOrderChangedError'
-            ? 'The board changed while you moved that. It is showing the latest.'
-            : `Could not move ${plan.deal.title}: ${error.message}`,
+            ? t('The board changed while you moved that. It is showing the latest.')
+            : t('Could not move {title}: {message}', { title: plan.deal.title, message: error.message }),
         ),
     })
   }

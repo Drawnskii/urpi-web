@@ -9,6 +9,7 @@ import { SearchInput } from '@/shared/components/search-input'
 import { Label } from '@/shared/components/ui/label'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/components/ui/popover'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
+import { t } from '@/shared/i18n'
 import { normalizeAmount } from '@/shared/lib'
 
 import { useMembers } from '../hooks/use-members'
@@ -34,10 +35,10 @@ export function DealsFilters({ filters, onChange }: DealsFiltersProps) {
   }
 
   return (
-    <search aria-label="Filter the deals" className="flex flex-wrap items-center gap-2">
+    <search aria-label={t('Filter the deals')} className="flex flex-wrap items-center gap-2">
       <SearchInput
-        aria-label="Search deals by title, client or number"
-        placeholder="Search deals or clients"
+        aria-label={t('Search deals by title, client or number')}
+        placeholder={t('Search deals or clients')}
         value={filters.q ?? ''}
         onCommit={(q) => set({ q: q.trim() || undefined })}
       />
@@ -45,11 +46,11 @@ export function DealsFilters({ filters, onChange }: DealsFiltersProps) {
         value={filters.owner ?? ANYONE}
         onValueChange={(owner) => set({ owner: owner === ANYONE ? undefined : owner })}
       >
-        <SelectTrigger aria-label="Owner" className="w-40">
+        <SelectTrigger aria-label={t('Owner')} className="w-40">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ANYONE}>Any owner</SelectItem>
+          <SelectItem value={ANYONE}>{t('Any owner')}</SelectItem>
           {members.map((member) => (
             <SelectItem key={member.member_id} value={member.member_id}>
               {fullName(member.member_id)}
@@ -59,11 +60,11 @@ export function DealsFilters({ filters, onChange }: DealsFiltersProps) {
       </Select>
       {tags.length > 0 && (
         <Select value={filters.tag ?? ANY_TAG} onValueChange={(tag) => set({ tag: tag === ANY_TAG ? undefined : tag })}>
-          <SelectTrigger aria-label="Client tag" className="w-36">
+          <SelectTrigger aria-label={t('Client tag')} className="w-36">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ANY_TAG}>Any tag</SelectItem>
+            <SelectItem value={ANY_TAG}>{t('Any tag')}</SelectItem>
             {tags.map((tag) => (
               <SelectItem key={tag} value={tag}>
                 {tag}
@@ -76,7 +77,7 @@ export function DealsFilters({ filters, onChange }: DealsFiltersProps) {
         <PopoverTrigger asChild>
           <Button type="button" variant="outline">
             <SlidersHorizontalIcon aria-hidden="true" />
-            Value and date
+            {t('Value and date')}
             {moreCount > 0 && (
               <span className="rounded-full bg-primary px-1.5 text-xs text-primary-foreground">{moreCount}</span>
             )}
@@ -85,7 +86,7 @@ export function DealsFilters({ filters, onChange }: DealsFiltersProps) {
         <PopoverContent align="start" className="grid w-80 grid-cols-2 gap-3">
           <FilterField
             id="deals-min"
-            label="Minimum value"
+            label={t('Minimum value')}
             inputMode="decimal"
             placeholder="0"
             value={filters.min}
@@ -93,13 +94,13 @@ export function DealsFilters({ filters, onChange }: DealsFiltersProps) {
           />
           <FilterField
             id="deals-max"
-            label="Maximum value"
+            label={t('Maximum value')}
             inputMode="decimal"
             value={filters.max}
             onCommit={(max) => set({ max: normalizeAmount(max) || undefined })}
           />
           <div className="col-span-2 flex flex-col gap-1.5">
-            <Label htmlFor="deals-close">Closes between</Label>
+            <Label htmlFor="deals-close">{t('Closes between')}</Label>
             <DateRangePicker
               id="deals-close"
               value={{ from: filters.from, to: filters.to }}
@@ -111,7 +112,7 @@ export function DealsFilters({ filters, onChange }: DealsFiltersProps) {
       {hasFilters(filters) && (
         <Button type="button" variant="ghost" onClick={() => onChange({})}>
           <XIcon aria-hidden="true" />
-          Clear filters
+          {t('Clear filters')}
         </Button>
       )}
     </search>

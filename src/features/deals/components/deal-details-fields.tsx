@@ -4,6 +4,7 @@ import { DatePicker } from '@/shared/components/date-picker'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
+import { t } from '@/shared/i18n'
 
 import { useMembers } from '../hooks/use-members'
 import { DEAL_TITLE_MAX_LENGTH } from '../model/deal'
@@ -32,7 +33,7 @@ export function DealDetailsFields({ draft, errors, onChange }: DealDetailsFields
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-title`}>Title</Label>
+        <Label htmlFor={`${id}-title`}>{t('Title')}</Label>
         <Input
           id={`${id}-title`}
           value={draft.title}
@@ -49,7 +50,7 @@ export function DealDetailsFields({ draft, errors, onChange }: DealDetailsFields
       </div>
       <div className="field-grid grid-cols-[1fr_6rem]">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-value`}>Value</Label>
+          <Label htmlFor={`${id}-value`}>{t('Value')}</Label>
           <Input
             id={`${id}-value`}
             inputMode="decimal"
@@ -66,7 +67,7 @@ export function DealDetailsFields({ draft, errors, onChange }: DealDetailsFields
           )}
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-currency`}>Currency</Label>
+          <Label htmlFor={`${id}-currency`}>{t('Currency')}</Label>
           <Input
             id={`${id}-currency`}
             maxLength={3}
@@ -79,7 +80,7 @@ export function DealDetailsFields({ draft, errors, onChange }: DealDetailsFields
       {errors.currency && <p className="-mt-2 text-body-sm text-destructive">{errors.currency}</p>}
       <div className="field-grid grid-cols-2 max-sm:grid-cols-1">
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-owner`}>Owner</Label>
+          <Label htmlFor={`${id}-owner`}>{t('Owner')}</Label>
           <Select
             value={draft.owner_member_id || NOBODY}
             onValueChange={(owner) => set('owner_member_id', owner === NOBODY ? '' : owner)}
@@ -88,7 +89,7 @@ export function DealDetailsFields({ draft, errors, onChange }: DealDetailsFields
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value={NOBODY}>Nobody yet</SelectItem>
+              <SelectItem value={NOBODY}>{t('Nobody yet')}</SelectItem>
               {ownerIds.map((memberId) => (
                 <SelectItem key={memberId} value={memberId}>
                   {fullName(memberId)}
@@ -98,7 +99,7 @@ export function DealDetailsFields({ draft, errors, onChange }: DealDetailsFields
           </Select>
         </div>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor={`${id}-close`}>Expected close date</Label>
+          <Label htmlFor={`${id}-close`}>{t('Expected close date')}</Label>
           <DatePicker
             id={`${id}-close`}
             value={draft.expected_close_date}

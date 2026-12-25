@@ -7,6 +7,7 @@ import { Button } from '@/shared/components/ui/button'
 import { Dialog, DialogContent, DialogTrigger } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
+import { t } from '@/shared/i18n'
 
 import { useAddDeal } from '../api/deal-mutations'
 import type { Deal, Stage } from '../model/deal'
@@ -59,7 +60,7 @@ export function AddDealDialog({ stages, lead, trigger, onAdded }: AddDealDialogP
     const found = validateDraft(draft)
     setErrors(found)
     setFormError(undefined)
-    setClientError(clientId ? undefined : 'Choose who the deal is with')
+    setClientError(clientId ? undefined : t('Choose who the deal is with'))
     if (!clientId || hasErrors(found)) return
 
     addDeal.mutate(
@@ -80,7 +81,7 @@ export function AddDealDialog({ stages, lead, trigger, onAdded }: AddDealDialogP
         {trigger ?? (
           <Button>
             <PlusIcon aria-hidden="true" />
-            Add deal
+            {t('Add deal')}
           </Button>
         )}
       </DialogTrigger>
@@ -93,14 +94,14 @@ export function AddDealDialog({ stages, lead, trigger, onAdded }: AddDealDialogP
           />
         ) : (
           <DialogView
-            title="Add a deal"
-            description="A chance of a sale. It starts at the bottom of the stage you pick."
+            title={t('Add a deal')}
+            description={t('A chance of a sale. It starts at the bottom of the stage you pick.')}
             onCancel={() => handleOpenChange(false)}
             error={formError}
-            submit={{ label: 'Add deal', pendingLabel: 'Adding…', isPending: addDeal.isPending, onSubmit: handleSubmit }}
+            submit={{ label: t('Add deal'), pendingLabel: t('Adding…'), isPending: addDeal.isPending, onSubmit: handleSubmit }}
           >
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${id}-client`}>Client</Label>
+              <Label htmlFor={`${id}-client`}>{t('Client')}</Label>
               {lead ? (
                 <p id={`${id}-client`} className="text-body">
                   {lead.clientLabel}
@@ -117,7 +118,7 @@ export function AddDealDialog({ stages, lead, trigger, onAdded }: AddDealDialogP
             </div>
             <DealDetailsFields draft={draft} errors={errors} onChange={setDraft} />
             <div className="flex flex-col gap-1.5">
-              <Label htmlFor={`${id}-stage`}>Stage</Label>
+              <Label htmlFor={`${id}-stage`}>{t('Stage')}</Label>
               <Select value={stageId ?? stages[0]?.id} onValueChange={setStageId}>
                 <SelectTrigger id={`${id}-stage`} className="w-full">
                   <SelectValue />
