@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware'
 
 type Theme = 'light' | 'dark'
 
-// index.html reads this key before the first paint, so the page never flashes the wrong theme
+// index.html and admin.html read this key before the first paint, so the page never flashes the wrong theme
 const THEME_STORAGE_KEY = 'urpi-theme'
 
 // Outside a browser (unit tests import shared/lib) there's no window or document: light, nothing to apply
