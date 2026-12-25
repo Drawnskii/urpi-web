@@ -263,8 +263,3 @@ export function alertTurn({ chat_id }: Pick<Notification, 'chat_id'>, tab: TabVi
 export function badgeText(unread: number) {
   return unread > 99 ? '99+' : String(unread)
 }
-
-// "(3) Urpi"
-export function tabTitle(unread: number) {
-  return unread > 0 ? `(${unread}) Urpi` : t('Urpi')
-}

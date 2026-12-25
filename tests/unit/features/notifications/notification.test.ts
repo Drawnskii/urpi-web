@@ -9,7 +9,6 @@ import {
   newUrgent,
   notificationLabel,
   notificationTarget,
-  tabTitle,
   withChoice,
   type Notification,
   type NotificationSettings,
@@ -194,10 +193,10 @@ describe('alertTurn', () => {
 
 describe('the unread count', () => {
   it.each([
-    { unread: 0, title: 'Urpi', badge: '0' },
-    { unread: 3, title: '(3) Urpi', badge: '3' },
-    { unread: 120, title: '(120) Urpi', badge: '99+' },
-  ])('$unread', ({ unread, title, badge }) => {
-    expect([tabTitle(unread), badgeText(unread)]).toEqual([title, badge])
+    { unread: 0, badge: '0' },
+    { unread: 3, badge: '3' },
+    { unread: 120, badge: '99+' },
+  ])('$unread', ({ unread, badge }) => {
+    expect(badgeText(unread)).toBe(badge)
   })
 })

@@ -6,6 +6,7 @@ export { formatCost, formatMoney, formatPrice, isAmount, normalizeAmount } from 
 export { patchOrRefetch } from './patch-or-refetch'
 export { resizeImage } from './resize-image'
 export { safeLocalStorage } from './safe-local-storage'
+export { setTabTitle } from './tab-title'
 export { useTheme, useToggleTheme } from './theme-store'
 export { timeLabel, timeOfMinutes, timeOptions, windowsError, windowsLabel, type TimeWindow } from './times'
 export { whatsappLink } from './whatsapp-link'
