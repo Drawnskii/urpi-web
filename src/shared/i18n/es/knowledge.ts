@@ -65,7 +65,7 @@ export default {
   'Details read from your documents': 'Detalles leídos de tus documentos',
   'Options': 'Opciones',
   'Sizes, flavors… An order takes one of each group; the price is what it adds, 0 for nothing.':
-    'Tamaños, sabores… Un pedido toma una de cada grupo; el precio es lo que suma, 0 si nada.',
+    'Tamaños, sabores… Un pedido toma una de cada grupo; el precio es lo que suma, 0 si no suma nada.',
   'Group of option {number}': 'Grupo de la opción {number}',
   'Size': 'Tamaño',
   'Name of option {number}': 'Nombre de la opción {number}',
@@ -74,7 +74,7 @@ export default {
   'Remove option {number}': 'Quitar la opción {number}',
   'Add an option': 'Agregar una opción',
   'Who you are and where to find you, as the agent tells clients.':
-    'Quiénes son y dónde encontrarlos, como el agente se lo dice a los clientes.',
+    'Quién eres y dónde encontrarte, como el agente se lo dice a los clientes.',
   'Urpi proposes changes': 'Urpi propone cambios',
   'From what you gave it to read. Check them: nothing changes until you apply them.':
     'A partir de lo que le diste a leer. Revísalos: nada cambia hasta que los apliques.',
@@ -97,7 +97,7 @@ export default {
   'Tell Urpi in your own words: prices, hours, rules, what changed. Urpi reads it and fills in what it finds.':
     'Cuéntale a Urpi con tus palabras: precios, horarios, reglas, lo que cambió. Urpi lo lee y completa lo que encuentre.',
   'Urpi is reading it': 'Urpi lo está leyendo',
-  'Urpi already has this one': 'Urpi ya tiene este',
+  'Urpi already has this one': 'Urpi ya lo tiene',
   'Upload': 'Subir',
   'File': 'Archivo',
   'What to tell Urpi': 'Qué contarle a Urpi',
@@ -187,4 +187,5 @@ export default {
   'Hours a day': 'Horas al día',
   'Classes allowed': 'Clases permitidas',
   'Fewest enrolled': 'Mínimo de inscritos',
+  'New##change': 'Agrega',
 }

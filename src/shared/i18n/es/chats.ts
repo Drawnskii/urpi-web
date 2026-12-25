@@ -170,7 +170,7 @@ export default {
   'Not sent: too many messages in a short time.': 'No enviado: demasiados mensajes en poco tiempo.',
   'Not sent: WhatsApp couldn\'t be reached.': 'No enviado: no se pudo contactar a WhatsApp.',
   'WhatsApp didn\'t confirm this one, so it may have arrived. Ask the client before sending it again.':
-    'WhatsApp no confirmó este, así que puede que haya llegado. Pregunta al cliente antes de reenviarlo.',
+    'WhatsApp no confirmó este mensaje, así que puede que haya llegado. Pregunta al cliente antes de reenviarlo.',
   'Not delivered: WhatsApp refused it{code}.': 'No entregado: WhatsApp lo rechazó{code}.',
   'Back to chats': 'Volver a los chats',
   'The client': 'El cliente',

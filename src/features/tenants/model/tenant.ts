@@ -156,7 +156,7 @@ export function teamOf(members: TenantMember[]) {
 }
 
 const ROLE_LABELS: Record<TenantMemberRole, string> = {
-  OWNER: t('Owner'),
+  OWNER: t('Owner##role'),
   MEMBER: t('Member'),
   SUPPORT: t('Urpi Support'),
   REMOVED: t('Removed'),

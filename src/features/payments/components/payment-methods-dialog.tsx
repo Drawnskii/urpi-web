@@ -72,7 +72,7 @@ export function PaymentMethodsDialog({ canManage, onClose }: PaymentMethodsDialo
                       <span className="flex items-center gap-2">
                         <span className="min-w-0 flex-1 truncate font-medium">{method.label}</span>
                         <Badge variant="outline">{METHOD_KIND_LABELS[method.kind]}</Badge>
-                        {!method.is_active && <Badge variant="secondary">{t('Off')}</Badge>}
+                        {!method.is_active && <Badge variant="secondary">{t('Off##method')}</Badge>}
                       </span>
                       <span className="text-body-sm text-muted-foreground wrap-break-word">{method.description}</span>
                       {canManage && (

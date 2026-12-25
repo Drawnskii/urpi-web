@@ -38,7 +38,7 @@ export default {
   'Your payment method at Meta covers the messages past {count}: WhatsApp bills them to your business.':
     'Tu método de pago en Meta cubre los mensajes después de {count}: WhatsApp se los cobra a tu negocio.',
   '{count} left. At 1,000 WhatsApp stops delivering your messages unless you add a payment method at Meta. You can also keep what is left for your team.':
-    'Quedan {count}. Al llegar a 1.000, WhatsApp deja de entregar tus mensajes salvo que agregues un método de pago en Meta. También puedes reservar lo que queda para tu equipo.',
+    'Restantes: {count}. Al llegar a 1.000, WhatsApp deja de entregar tus mensajes salvo que agregues un método de pago en Meta. También puedes reservar lo que queda para tu equipo.',
   'Turn the agent off': 'Apagar el agente',
   'of {count}': 'de {count}',
   'Write as a client would. Nothing is saved or sent.':
@@ -74,12 +74,12 @@ export default {
   'Move appointments': 'Cambiar citas',
   'Cancel appointments': 'Cancelar citas',
   'Record that the client is coming': 'Registrar que el cliente va a asistir',
-  'Tell clients their appointments': 'Informar a los clientes sus citas',
+  'Tell clients their appointments': 'Informar a los clientes sobre sus citas',
   'Take orders': 'Tomar pedidos',
   'Place orders the client confirmed': 'Registrar pedidos que el cliente confirmó',
   'Change orders': 'Cambiar pedidos',
   'Cancel orders': 'Cancelar pedidos',
-  'Tell clients their orders': 'Informar a los clientes sus pedidos',
+  'Tell clients their orders': 'Informar a los clientes sobre sus pedidos',
   'Save the client’s name': 'Guardar el nombre del cliente',
   'Open leads for your team': 'Abrir oportunidades para tu equipo',
   'Keep leads up to date': 'Mantener las oportunidades al día',
@@ -96,4 +96,5 @@ export default {
   'When it answers': 'Cuándo responde',
   'How it writes': 'Cómo escribe',
   'What it may do': 'Qué puede hacer',
+  'Off##method': 'Desactivado',
 }

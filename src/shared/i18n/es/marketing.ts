@@ -52,7 +52,7 @@ export default {
     'Los pedidos llegaban en partes a lo largo de chats largos. Urpi pide la fecha, el sabor y el tamaño, y confirma el pedido completo.',
   'to the first answer': 'hasta la primera respuesta',
   '7 in 10': '7 de 10',
-  'chats solved alone': 'de chats resueltos solo',
+  'chats solved alone': 'chats resueltos sin ayuda',
   '1 tap': '1 toque',
   'to take over a chat': 'para tomar un chat',
   'Prices and hours took up the front desk. Urpi answers them, and hands urgent cases to the veterinarian with an alert.':

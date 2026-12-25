@@ -91,4 +91,5 @@ export default {
   'How to see the deals': 'Cómo ver los negocios',
   'Board': 'Tablero',
   'Table': 'Tabla',
+  'Owner##role': 'Dueño',
 }

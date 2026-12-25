@@ -122,8 +122,7 @@ export default {
     'WhatsApp todavía está revisando algunos mensajes de alerta. Sus interruptores funcionan cuando se aprueben.',
   'WhatsApp didn’t approve some alert messages, so those can’t be sent.':
     'WhatsApp no aprobó algunos mensajes de alerta, así que esos no se pueden enviar.',
-  'The owner turned some WhatsApp alerts off for you.':
-    'La persona dueña desactivó algunas alertas de WhatsApp para ti.',
+  'The owner turned some WhatsApp alerts off for you.': 'Quien es dueño desactivó algunas alertas de WhatsApp para ti.',
   'Confirm your WhatsApp number below, or nothing is sent to it.':
     'Confirma tu número de WhatsApp abajo o no se le envía nada.',
   'A dash means that channel can’t send that one.': 'Un guion significa que ese canal no puede enviar ese aviso.',
@@ -149,4 +148,5 @@ export default {
   'Test': 'Prueba',
   'Send yourself a notification to check that they reach you.':
     'Envíate una notificación para comprobar que te llegan.',
+  'Open##verb': 'Abrir',
 }

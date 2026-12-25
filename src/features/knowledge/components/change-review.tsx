@@ -3,7 +3,7 @@ import { t } from '@/shared/i18n'
 
 import type { ChangeReview, ChangeRow } from '../model/change-set'
 
-const OP_LABELS = { NEW: t('New'), CHANGE: t('Changes'), REMOVE: t('Removes'), OFF: t('Switches off') } as const
+const OP_LABELS = { NEW: t('New##change'), CHANGE: t('Changes'), REMOVE: t('Removes'), OFF: t('Switches off') } as const
 const OP_VARIANTS = { NEW: 'default', CHANGE: 'secondary', REMOVE: 'destructive', OFF: 'destructive' } as const
 
 function Row({ row }: { row: ChangeRow }) {

@@ -39,7 +39,7 @@ export function useNotificationAlerts(items: Notification[] | undefined, onOpen:
           id: item.id, // a repeat replaces its toast
           description: item.chat_name,
           duration: TOAST_MS,
-          action: { label: t('Open'), onClick: () => onOpen(item) },
+          action: { label: t('Open##verb'), onClick: () => onOpen(item) },
         })
       })
       // A tab that can't or shouldn't play leaves the chime to one that does
