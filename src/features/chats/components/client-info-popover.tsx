@@ -4,6 +4,7 @@ import type { MouseEvent, ReactNode } from 'react'
 
 import { Popover, PopoverContent, PopoverHeader, PopoverTitle, PopoverTrigger } from '@/shared/components/ui/popover'
 import { useHoverPopover } from '@/shared/hooks'
+import { t } from '@/shared/i18n'
 
 // Lives inside the chat's link: clicks must neither follow it nor reach it from the portal
 function keepOffTheLink(event: MouseEvent) {
@@ -28,7 +29,7 @@ export function ClientInfoPopover({ clientId, name, phoneNumber, children }: Cli
       <PopoverTrigger asChild>
         <button
           type="button"
-          aria-label={`Client: ${name ?? 'no name yet'}, ${phoneNumber}`}
+          aria-label={t('Client: {name}, {phoneNumber}', { name: name ?? t('no name yet'), phoneNumber })}
           className="inline-flex shrink-0 touch-target text-muted-foreground transition-colors hover:text-foreground"
           {...popover.trigger}
           onClick={(event) => {
@@ -46,16 +47,16 @@ export function ClientInfoPopover({ clientId, name, phoneNumber, children }: Cli
         onClick={keepOffTheLink}
       >
         <PopoverHeader>
-          <PopoverTitle>Client</PopoverTitle>
+          <PopoverTitle>{t('Client')}</PopoverTitle>
         </PopoverHeader>
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
-          <dt className="text-muted-foreground">Name</dt>
-          <dd>{name ?? 'No name yet'}</dd>
-          <dt className="text-muted-foreground">Phone</dt>
+          <dt className="text-muted-foreground">{t('Name')}</dt>
+          <dd>{name ?? t('No name yet')}</dd>
+          <dt className="text-muted-foreground">{t('Phone')}</dt>
           <dd className="tabular-nums">{phoneNumber}</dd>
         </dl>
         <Link to="/clients/$clientId" params={{ clientId }} className="mt-2 inline-block underline underline-offset-4">
-          Open the client’s page
+          {t('Open the client’s page')}
         </Link>
         {children}
       </PopoverContent>

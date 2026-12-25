@@ -2,6 +2,7 @@ import { PaperclipIcon } from 'lucide-react'
 import { useRef, type ChangeEvent } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 import { ATTACHMENT_ACCEPT } from '../model/attachment'
 
@@ -26,7 +27,7 @@ export function AttachButton({ disabled, onChoose }: AttachButtonProps) {
         variant="ghost"
         size="icon-sm"
         className="shrink-0"
-        aria-label="Attach an image or a PDF"
+        aria-label={t('Attach an image or a PDF')}
         disabled={disabled}
         onClick={() => inputRef.current?.click()}
       >

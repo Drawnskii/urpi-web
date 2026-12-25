@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { useCurrentTenant } from '@/features/tenants'
 import { useWriteLock } from '@/shared/hooks'
+import { t } from '@/shared/i18n'
 
 import { useAttachment } from '../hooks/use-attachment'
 import { useFileDrop } from '../hooks/use-file-drop'
@@ -44,7 +45,7 @@ export function ChatConversation({ chat }: ChatConversationProps) {
         // Over the whole area and out of the pointer's way, so the area keeps getting the drag
         <div className="pointer-events-none absolute inset-2 z-30 flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-primary bg-background/90 p-4 text-center">
           <PaperclipIcon aria-hidden="true" className="size-6" />
-          <p>Drop an image or a PDF to attach it</p>
+          <p>{t('Drop an image or a PDF to attach it')}</p>
         </div>
       )}
     </div>

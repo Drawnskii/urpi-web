@@ -3,6 +3,7 @@ import { DownloadIcon, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 import { chatQueries } from '../api/chat-queries'
 import { FileCard } from './file-card'
@@ -34,12 +35,12 @@ export function FileDownloadCard({ chatId, messageId, icon, label, detail }: Fil
   }
 
   return (
-    <FileCard icon={icon} label={label} detail={state === 'failed' ? "Couldn't load this file" : detail}>
+    <FileCard icon={icon} label={label} detail={state === 'failed' ? t('Couldn\'t load this file') : detail}>
       <Button
         type="button"
         variant="ghost"
         size="icon-sm"
-        aria-label={`Download ${label}`}
+        aria-label={t('Download {label}', { label })}
         disabled={state === 'pending'}
         onClick={() => void download()}
       >

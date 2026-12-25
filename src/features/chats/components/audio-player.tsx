@@ -2,6 +2,7 @@ import { ChevronDownIcon, PauseIcon, PlayIcon } from 'lucide-react'
 import { useId, useRef, useState, type ChangeEvent } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import { playbackTime } from '../model/message-media'
@@ -62,7 +63,7 @@ export function AudioPlayer({ src, label, transcript, onLoad, onError }: AudioPl
           variant="ghost"
           size="icon"
           onClick={handleToggle}
-          aria-label={`${playing ? 'Pause' : 'Play'} ${label.toLowerCase()}`}
+          aria-label={playing ? t('Pause {label}', { label: label.toLowerCase() }) : t('Play {label}', { label: label.toLowerCase() })}
           className="rounded-full"
         >
           {playing ? (
@@ -78,8 +79,8 @@ export function AudioPlayer({ src, label, transcript, onLoad, onError }: AudioPl
           step="any"
           value={position}
           onChange={handleSeek}
-          aria-label={`${label} position`}
-          aria-valuetext={`${playbackTime(position)} of ${playbackTime(length)}`}
+          aria-label={t('{label} position', { label })}
+          aria-valuetext={t('{position} of {length}', { position: playbackTime(position), length: playbackTime(length) })}
           style={{ backgroundImage: `linear-gradient(to right, var(--primary) ${played}%, transparent ${played}%)` }}
           className={SEEK_BAR}
         />
@@ -94,7 +95,7 @@ export function AudioPlayer({ src, label, transcript, onLoad, onError }: AudioPl
               aria-controls={transcriptId}
               className="h-auto gap-0.5 p-0 text-caption text-current"
             >
-              Transcript
+              {t('Transcript')}
               <ChevronDownIcon
                 data-icon="inline-end"
                 className={cn('size-3.5 transition-transform', showTranscript && 'rotate-180')}

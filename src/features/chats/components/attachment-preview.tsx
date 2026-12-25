@@ -3,6 +3,7 @@ import { useCallback } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
 import { Progress } from '@/shared/components/ui/progress'
+import { t } from '@/shared/i18n'
 
 import { fileSize } from '../model/message-media'
 import { FileCard } from './file-card'
@@ -31,21 +32,21 @@ export function AttachmentPreview({ file, progress, onRemove }: AttachmentPrevie
           type="button"
           variant="ghost"
           size="icon-sm"
-          aria-label={`Remove ${file.name}`}
+          aria-label={t('Remove {name}', { name: file.name })}
           disabled={isSending}
           onClick={onRemove}
         >
           <XIcon aria-hidden="true" />
         </Button>
       </FileCard>
-      {isSending && <Progress value={progress} aria-label={`Uploading ${file.name}`} />}
+      {isSending && <Progress value={progress} aria-label={t('Uploading {name}', { name: file.name })} />}
     </div>
   )
 }
 
 // All of it uploaded, the message is still to be saved
 function sendingDetail(progress: number) {
-  return progress < 100 ? `Uploading… ${progress}%` : 'Sending…'
+  return progress < 100 ? t('Uploading… {progress}%', { progress }) : t('Sending…')
 }
 
 // A file still only on this device, through a URL of its own that's given back when the image goes

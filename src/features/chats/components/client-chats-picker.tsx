@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react'
 
 import { ButtonGroup } from '@/shared/components/ui/button-group'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/shared/components/ui/select'
+import { t } from '@/shared/i18n'
 
 import { chatQueries } from '../api/chat-queries'
 import { chatPeriodLabel, type Chat } from '../model/chat'
@@ -32,7 +33,7 @@ export function ClientChatsPicker({ chat, size = 'default' }: ClientChatsPickerP
     <ButtonGroup className="min-w-0 pointer-coarse:min-w-36 pointer-coarse:flex-1">
       <CloseChatButton chat={chat} size={size === 'sm' ? 'icon-sm' : 'icon'} />
       <Select value={chat.id} onValueChange={handleChange}>
-        <SelectTrigger size={size} aria-label="This client's chats" className="min-w-0 font-mono tracking-tight">
+        <SelectTrigger size={size} aria-label={t('This client\'s chats')} className="min-w-0 font-mono tracking-tight">
           <SelectValue>
             <span className="block truncate">{chatPeriodLabel(chat)}</span>
           </SelectValue>

@@ -3,6 +3,7 @@ import { useState } from 'react'
 
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/shared/components/ui/dialog'
 import { Skeleton } from '@/shared/components/ui/skeleton'
+import { t } from '@/shared/i18n'
 
 import { useInView } from '../hooks/use-in-view'
 import { useMediaLink } from '../hooks/use-media-link'
@@ -25,16 +26,16 @@ export function ImageMessage({ chatId, messageId, media, caption }: ImageMessage
   const link = useMediaLink(chatId, messageId, inView)
   const [loaded, setLoaded] = useState(false)
 
-  if (link.failed) return <MediaUnavailable icon={ImageIcon} label="Photo" onRetry={link.retry} />
+  if (link.failed) return <MediaUnavailable icon={ImageIcon} label={t('Photo')} onRetry={link.retry} />
 
-  const alt = caption ?? 'Photo'
+  const alt = caption ?? t('Photo')
   return (
     <Dialog>
       <DialogTrigger asChild>
         <button
           ref={ref}
           type="button"
-          aria-label="Open photo"
+          aria-label={t('Open photo')}
           aria-busy={!loaded}
           disabled={!link.url}
           className="relative w-64 max-w-full overflow-hidden rounded-md"
@@ -61,7 +62,7 @@ export function ImageMessage({ chatId, messageId, media, caption }: ImageMessage
       </DialogTrigger>
       {/* No Radix description: the photo's alt already reads the caption, which shows formatted under it */}
       <DialogContent className="max-h-svh gap-2 p-2 sm:max-w-3xl" aria-describedby={undefined}>
-        <DialogTitle className="sr-only">Photo</DialogTitle>
+        <DialogTitle className="sr-only">{t('Photo')}</DialogTitle>
         <img src={link.url} alt={alt} className="max-h-[85svh] w-full rounded-md object-contain" />
         {caption && <FormattedText text={caption} className="px-1" />}
       </DialogContent>

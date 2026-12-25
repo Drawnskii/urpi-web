@@ -1,6 +1,7 @@
 import { PencilIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 import { useWriteLock } from '@/shared/hooks'
 
@@ -73,7 +74,7 @@ export function ChatTitle({ chat }: ChatTitleProps) {
     return (
       <>
         <label htmlFor={inputId} className="sr-only">
-          Chat name
+          {t('Chat name')}
         </label>
         <input
           ref={input}
@@ -100,7 +101,7 @@ export function ChatTitle({ chat }: ChatTitleProps) {
       <span className={cn(TITLE_CLASS, 'min-w-0 truncate')}>{name}</span>
       <button
         type="button"
-        aria-label="Rename chat"
+        aria-label={t('Rename chat')}
         disabled={renameChat.isPending || lock !== null}
         title={lock ?? undefined}
         className="inline-flex shrink-0 touch-target text-muted-foreground opacity-0 transition-opacity group-hover/title:opacity-100 hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100"

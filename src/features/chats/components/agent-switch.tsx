@@ -4,6 +4,7 @@ import { useId } from 'react'
 import { buttonVariants } from '@/shared/components/ui/button'
 import { Switch } from '@/shared/components/ui/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/components/ui/tooltip'
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import { useAgentSwitch } from '../hooks/use-agent-switch'
@@ -11,9 +12,9 @@ import type { Chat, ChatStatus } from '../model/chat'
 import { AGENT_NAME } from '../model/message-author'
 
 const HINTS: Record<ChatStatus, string> = {
-  ACTIVE: `${AGENT_NAME} answers this chat. Turn it off, or just reply, to answer yourself.`,
-  HANDED_OFF: `${AGENT_NAME} is off: your team answers. Turn it on to have it answer the client's next message.`,
-  CLOSED: 'This chat is closed: nobody answers it.',
+  ACTIVE: t('{AGENT_NAME} answers this chat. Turn it off, or just reply, to answer yourself.', { AGENT_NAME }),
+  HANDED_OFF: t('{AGENT_NAME} is off: your team answers. Turn it on to have it answer the client\'s next message.', { AGENT_NAME }),
+  CLOSED: t('This chat is closed: nobody answers it.'),
 }
 
 interface AgentSwitchProps {
@@ -50,7 +51,7 @@ export function AgentSwitch({ chat, size }: AgentSwitchProps) {
             checked={chat.status === 'ACTIVE'}
             disabled={isClosed}
             onCheckedChange={setAnswers}
-            aria-label={`${AGENT_NAME} answers this chat`}
+            aria-label={t('{AGENT_NAME} answers this chat', { AGENT_NAME })}
           />
         </label>
       </TooltipTrigger>

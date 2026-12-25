@@ -7,6 +7,7 @@ import { Avatar, AvatarFallback } from '@/shared/components/ui/avatar'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { ScrollArea } from '@/shared/components/ui/scroll-area'
+import { t } from '@/shared/i18n'
 import { formatDateTime, formatListTime } from '@/shared/lib'
 
 import { chatQueries } from '../api/chat-queries'
@@ -30,7 +31,7 @@ export function ChatList({ renderClientDetails }: ChatListProps) {
   const { chatId } = useParams({ strict: false })
   const { data: openChat } = useQuery({ ...chatQueries.detail(chatId ?? ''), enabled: Boolean(chatId) })
 
-  if (chats.length === 0) return <p className="p-4 text-muted-foreground">No chats yet</p>
+  if (chats.length === 0) return <p className="p-4 text-muted-foreground">{t('No chats yet')}</p>
 
   return (
     // Radix wraps the list in a display: table div that grows to fit its content, so a long preview
@@ -96,7 +97,7 @@ export function ChatList({ renderClientDetails }: ChatListProps) {
                       {unread > 0 && (
                         <Badge className="min-w-5 justify-center px-1.5">
                           {unread > UNREAD_SHOWN_MAX ? `${UNREAD_SHOWN_MAX}+` : unread}
-                          <span className="sr-only"> unread</span>
+                          <span className="sr-only">{' '}{t('unread')}</span>
                         </Badge>
                       )}
                     </span>

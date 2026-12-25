@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import { useRespondingLabel } from '../hooks/use-responding-label'
@@ -28,8 +29,8 @@ export function ChatPreview({ chat }: ChatPreviewProps) {
   }
   const last = chat.last_message
   const author = last && authorShortName(messageAuthor(last, team))
-  let preview = 'No messages yet'
-  const mark = last?.type === 'NOTE' ? ' (note)' : ''
+  let preview = t('No messages yet')
+  const mark = last?.type === 'NOTE' ? t(' (note)') : ''
   if (last) preview = author ? `${author}${mark}: ${last.content}` : last.content
 
   return (

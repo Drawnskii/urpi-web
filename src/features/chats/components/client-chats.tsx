@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 
+import { t } from '@/shared/i18n'
+
 import { chatQueries } from '../api/chat-queries'
 import { chatPeriodLabel } from '../model/chat'
 import { ChatPreview } from './chat-preview'
@@ -14,15 +16,15 @@ interface ClientChatsProps {
 export function ClientChats({ clientId }: ClientChatsProps) {
   const { data: chats, isPending, isError } = useQuery(chatQueries.clientChats(clientId))
 
-  if (isPending) return <p className="text-body-sm text-muted-foreground">Loading…</p>
+  if (isPending) return <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>
   if (isError) {
     return (
       <p role="alert" className="text-body-sm text-destructive">
-        The chats could not be loaded.
+        {t('The chats could not be loaded.')}
       </p>
     )
   }
-  if (chats.length === 0) return <p className="text-body-sm text-muted-foreground">They haven’t written yet.</p>
+  if (chats.length === 0) return <p className="text-body-sm text-muted-foreground">{t('They haven’t written yet.')}</p>
 
   return (
     <ul className="flex flex-col gap-1">
