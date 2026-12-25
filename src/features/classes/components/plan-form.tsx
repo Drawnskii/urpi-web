@@ -10,6 +10,7 @@ import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 import { normalizeAmount } from '@/shared/lib'
 
 import { useAddPlan, useChangePlan } from '../api/classes-mutations'
@@ -75,26 +76,26 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
   function handleSubmit() {
     const found: FieldErrors = {}
     const amount = (text: string) => normalizeAmount(text)
-    if (!name.trim()) found.name = 'Give the plan a name'
-    if (!MONEY.test(amount(price))) found.price = 'A price, like 45 or 45.50'
-    if (!/^[A-Za-z]{3}$/.test(currency.trim())) found.currency = 'A 3-letter code, like USD'
-    if (materialsFee.trim() && !MONEY.test(amount(materialsFee))) found.materials_fee = 'An amount, like 5 or 5.50'
-    if (deposit.trim() && !MONEY.test(amount(deposit))) found.deposit = 'An amount, like 10 or 10.50'
-    if (period === 'DAYS' && !(Number(periodDays) >= 1 && Number(periodDays) <= 60)) found.period_days = 'From 1 to 60 days'
+    if (!name.trim()) found.name = t('Give the plan a name')
+    if (!MONEY.test(amount(price))) found.price = t('A price, like 45 or 45.50')
+    if (!/^[A-Za-z]{3}$/.test(currency.trim())) found.currency = t('A 3-letter code, like USD')
+    if (materialsFee.trim() && !MONEY.test(amount(materialsFee))) found.materials_fee = t('An amount, like 5 or 5.50')
+    if (deposit.trim() && !MONEY.test(amount(deposit))) found.deposit = t('An amount, like 10 or 10.50')
+    if (period === 'DAYS' && !(Number(periodDays) >= 1 && Number(periodDays) <= 60)) found.period_days = t('From 1 to 60 days')
     if (slotsPerWeek.trim() && !(Number(slotsPerWeek) >= 1 && Number(slotsPerWeek) <= 14)) {
-      found.slots_per_week = 'From 1 to 14 classes'
+      found.slots_per_week = t('From 1 to 14 classes')
     }
-    if (isFixed && !slotsPerWeek.trim()) found.slots_per_week = 'How many weekly classes the client picks'
+    if (isFixed && !slotsPerWeek.trim()) found.slots_per_week = t('How many weekly classes the client picks')
     if (classesPerPeriod.trim() && !(Number(classesPerPeriod) >= 1 && Number(classesPerPeriod) <= 100)) {
-      found.classes_per_period = 'From 1 to 100 classes'
+      found.classes_per_period = t('From 1 to 100 classes')
     }
-    if (hoursPerPeriod.trim() && !HOURS.test(amount(hoursPerPeriod))) found.hours_per_period = 'Hours, like 10 or 7.5'
-    if (maxHoursPerDay.trim() && !HOURS.test(amount(maxHoursPerDay))) found.max_hours_per_day = 'Hours, like 2 or 1.5'
+    if (hoursPerPeriod.trim() && !HOURS.test(amount(hoursPerPeriod))) found.hours_per_period = t('Hours, like 10 or 7.5')
+    if (maxHoursPerDay.trim() && !HOURS.test(amount(maxHoursPerDay))) found.max_hours_per_day = t('Hours, like 2 or 1.5')
     if (minEnrollments.trim() && !(Number.isInteger(Number(minEnrollments)) && Number(minEnrollments) >= 1)) {
-      found.min_enrollments = 'A whole number, 1 or more'
+      found.min_enrollments = t('A whole number, 1 or more')
     }
     if (!isFixed && !slotsPerWeek.trim() && !classesPerPeriod.trim() && !hoursPerPeriod.trim()) {
-      found.slots_per_week = 'Limit the classes a week, the classes or the hours of the period'
+      found.slots_per_week = t('Limit the classes a week, the classes or the hours of the period')
     }
     setErrors(found)
     setFormError(undefined)
@@ -119,7 +120,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
     if (forNewType) return forNewType.onFilled(input)
     const callbacks = {
       onSuccess: (saved: Plan) => {
-        toast.success(plan ? 'Plan saved' : 'Plan added')
+        toast.success(plan ? t('Plan saved') : t('Plan added'))
         onSaved?.(saved)
       },
       onError: (error: Error) => {
@@ -134,19 +135,19 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
 
   return (
     <DialogView
-      title={plan ? 'Edit the plan' : 'Add a plan'}
-      description="What the business sells: a price for a week, a month or some days, and the classes it allows."
+      title={plan ? t('Edit the plan') : t('Add a plan')}
+      description={t('What the business sells: a price for a week, a month or some days, and the classes it allows.')}
       onBack={onBack}
       onCancel={onCancel}
       error={formError}
       submit={{
-        label: forNewType ? 'Use this plan' : 'Save',
-        pendingLabel: 'Saving…',
+        label: forNewType ? t('Use this plan') : t('Save'),
+        pendingLabel: t('Saving…'),
         isPending: add.isPending || change.isPending,
         onSubmit: handleSubmit,
       }}
     >
-      <FormField id={`${id}-name`} label="Name" error={errors.name}>
+      <FormField id={`${id}-name`} label={t('Name')} error={errors.name}>
         <Input
           id={`${id}-name`}
           value={name}
@@ -158,7 +159,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
       </FormField>
       <LabelledSelect
         id={`${id}-kind`}
-        label="How it works"
+        label={t('How it works')}
         value={kind}
         options={PLAN_KIND_LABELS}
         onChange={setKind}
@@ -167,14 +168,14 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
       <div className="field-grid grid-cols-2">
         <LabelledSelect
           id={`${id}-period`}
-          label="Paid for a"
+          label={t('Paid for a')}
           value={period}
           options={PLAN_PERIOD_LABELS}
           onChange={setPeriod}
           className="w-full"
         />
         {period === 'DAYS' && (
-          <FormField id={`${id}-days`} label="Days" error={errors.period_days}>
+          <FormField id={`${id}-days`} label={t('Days')} error={errors.period_days}>
             <Input
               id={`${id}-days`}
               type="number"
@@ -187,7 +188,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
         )}
       </div>
       <div className="field-grid grid-cols-2">
-        <FormField id={`${id}-price`} label="Price" error={errors.price}>
+        <FormField id={`${id}-price`} label={t('Price')} error={errors.price}>
           <Input
             id={`${id}-price`}
             inputMode="decimal"
@@ -196,7 +197,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
             onChange={(event) => setPrice(event.target.value)}
           />
         </FormField>
-        <FormField id={`${id}-currency`} label="Currency" error={errors.currency}>
+        <FormField id={`${id}-currency`} label={t('Currency')} error={errors.currency}>
           <Input
             id={`${id}-currency`}
             value={currency}
@@ -204,7 +205,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
             onChange={(event) => setCurrency(event.target.value)}
           />
         </FormField>
-        <FormField id={`${id}-materials`} label="Materials (optional)" error={errors.materials_fee}>
+        <FormField id={`${id}-materials`} label={t('Materials (optional)')} error={errors.materials_fee}>
           <Input
             id={`${id}-materials`}
             inputMode="decimal"
@@ -212,7 +213,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
             onChange={(event) => setMaterialsFee(event.target.value)}
           />
         </FormField>
-        <FormField id={`${id}-deposit`} label="Deposit (optional)" error={errors.deposit}>
+        <FormField id={`${id}-deposit`} label={t('Deposit (optional)')} error={errors.deposit}>
           <Input
             id={`${id}-deposit`}
             inputMode="decimal"
@@ -223,7 +224,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
       </div>
       <FormField
         id={`${id}-slots`}
-        label={isFixed ? 'Weekly classes the client picks' : 'Classes a week (optional)'}
+        label={isFixed ? t('Weekly classes the client picks') : t('Classes a week (optional)')}
         error={errors.slots_per_week}
       >
         <Input
@@ -237,7 +238,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
         />
       </FormField>
       {!isFixed && (
-        <FormField id={`${id}-classes`} label="Classes in all (optional)" error={errors.classes_per_period}>
+        <FormField id={`${id}-classes`} label={t('Classes in all (optional)')} error={errors.classes_per_period}>
           <Input
             id={`${id}-classes`}
             type="number"
@@ -249,7 +250,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
         </FormField>
       )}
       {!isFixed && (
-        <FormField id={`${id}-hours`} label="Hours in all (optional)" error={errors.hours_per_period}>
+        <FormField id={`${id}-hours`} label={t('Hours in all (optional)')} error={errors.hours_per_period}>
           <Input
             id={`${id}-hours`}
             inputMode="decimal"
@@ -258,7 +259,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
           />
         </FormField>
       )}
-      <FormField id={`${id}-day-hours`} label="Most hours a day (optional)" error={errors.max_hours_per_day}>
+      <FormField id={`${id}-day-hours`} label={t('Most hours a day (optional)')} error={errors.max_hours_per_day}>
         <Input
           id={`${id}-day-hours`}
           inputMode="decimal"
@@ -268,7 +269,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
       </FormField>
       <FormField
         id={`${id}-min`}
-        label="Least enrollments to run it (optional)"
+        label={t('Least enrollments to run it (optional)')}
         error={errors.min_enrollments}
       >
         <Input
@@ -282,14 +283,14 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
       </FormField>
       {(classTypes.length > 0 || forNewType) && (
         <fieldset className="flex flex-col gap-2">
-          <legend>Includes</legend>
+          <legend>{t('Includes')}</legend>
           <p className="text-body-sm text-muted-foreground">
-            {forNewType ? 'The new class type, and any other you tick.' : 'No box ticked: every class.'}
+            {forNewType ? t('The new class type, and any other you tick.') : t('No box ticked: every class.')}
           </p>
           {forNewType && (
             <div className="flex items-center gap-2">
               <Checkbox id={`${id}-type-new`} checked disabled />
-              <Label htmlFor={`${id}-type-new`}>{forNewType.name} (new)</Label>
+              <Label htmlFor={`${id}-type-new`}>{t('{name} (new)', { name: forNewType.name })}</Label>
             </div>
           )}
           {classTypes.map((type) => (
@@ -306,7 +307,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
           ))}
         </fieldset>
       )}
-      <FormField id={`${id}-description`} label="Description (optional)">
+      <FormField id={`${id}-description`} label={t('Description (optional)')}>
         <Textarea
           id={`${id}-description`}
           value={description}
@@ -316,7 +317,7 @@ export function PlanForm({ classTypes, plan, forNewType, onSaved, onCancel, onBa
       </FormField>
       {plan && (
         <div className="flex items-center justify-between gap-3">
-          <Label htmlFor={`${id}-active`}>On sale</Label>
+          <Label htmlFor={`${id}-active`}>{t('On sale')}</Label>
           <Switch id={`${id}-active`} checked={isActive} onCheckedChange={setIsActive} />
         </div>
       )}

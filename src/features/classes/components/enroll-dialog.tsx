@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogTrigger } from '@/shared/components/ui/dia
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Textarea } from '@/shared/components/ui/textarea'
+import { t } from '@/shared/i18n'
 import { formatMoney } from '@/shared/lib'
 
 import { useEnrollClient } from '../api/classes-mutations'
@@ -50,7 +51,7 @@ export function EnrollDialog({ plans, timetable, today, slotId, day, canAddPlan,
       <DialogTrigger asChild>
         <Button variant={slotId ? 'outline' : 'default'} size={slotId ? 'sm' : 'default'}>
           <PlusIcon aria-hidden="true" />
-          Enroll a client
+          {t('Enroll a client')}
         </Button>
       </DialogTrigger>
       <DialogContent>
@@ -65,7 +66,7 @@ export function EnrollDialog({ plans, timetable, today, slotId, day, canAddPlan,
           onClose={() => setIsOpen(false)}
           onEnrolled={(enrollment) => {
             setIsOpen(false)
-            toast.success('Client enrolled: their seats are held')
+            toast.success(t('Client enrolled: their seats are held'))
             onEnrolled(enrollment)
           }}
         />
@@ -109,11 +110,11 @@ function EnrollView({ plans, timetable, today, slotId, day, canAddPlan, onClose,
 
   function handleSubmit() {
     const count = Number(seats)
-    if (!picked) return setFormError('Choose who is enrolling')
-    if (!plan) return setFormError('Choose a plan')
-    if (plan.kind === 'FIXED_SLOTS' && slotIds.length === 0) return setFormError('Pick the weekly classes')
+    if (!picked) return setFormError(t('Choose who is enrolling'))
+    if (!plan) return setFormError(t('Choose a plan'))
+    if (plan.kind === 'FIXED_SLOTS' && slotIds.length === 0) return setFormError(t('Pick the weekly classes'))
     if (!Number.isInteger(count) || count < 1 || count > MAX_SEATS_PER_ENROLLMENT) {
-      return setFormError(`From 1 to ${MAX_SEATS_PER_ENROLLMENT} seats`)
+      return setFormError(t('From 1 to {MAX_SEATS_PER_ENROLLMENT} seats', { MAX_SEATS_PER_ENROLLMENT }))
     }
     setFormError(undefined)
     enroll.mutate(
@@ -161,14 +162,14 @@ function EnrollView({ plans, timetable, today, slotId, day, canAddPlan, onClose,
 
   return (
     <DialogView
-      title="Enroll a client"
-      description="In a plan, for a week, a month or some days. Their seats are held until you confirm the enrollment."
+      title={t('Enroll a client')}
+      description={t('In a plan, for a week, a month or some days. Their seats are held until you confirm the enrollment.')}
       onCancel={onClose}
       error={formError}
-      submit={{ label: 'Enroll', pendingLabel: 'Enrolling…', isPending: enroll.isPending, onSubmit: handleSubmit }}
+      submit={{ label: t('Enroll'), pendingLabel: t('Enrolling…'), isPending: enroll.isPending, onSubmit: handleSubmit }}
     >
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor={`${id}-client`}>Client</Label>
+        <Label htmlFor={`${id}-client`}>{t('Client')}</Label>
         <ClientPicker
           id={`${id}-client`}
           value={picked}
@@ -177,15 +178,15 @@ function EnrollView({ plans, timetable, today, slotId, day, canAddPlan, onClose,
         />
       </div>
       {onSale.length === 0 && !canAddPlan ? (
-        <p className="text-body-sm text-muted-foreground">There are no plans on sale yet: add one first.</p>
+        <p className="text-body-sm text-muted-foreground">{t('There are no plans on sale yet: add one first.')}</p>
       ) : (
         <LabelledSelect
           id={`${id}-plan`}
-          label="Plan"
+          label={t('Plan')}
           value={planId}
           options={planOptions}
-          placeholder="No plans on sale yet"
-          action={canAddPlan ? { label: 'Add a plan', onSelect: () => setIsAddingPlan(true) } : undefined}
+          placeholder={t('No plans on sale yet')}
+          action={canAddPlan ? { label: t('Add a plan'), onSelect: () => setIsAddingPlan(true) } : undefined}
           onChange={(next) => {
             setPlanId(next)
             setSlotIds(startingSlots(onSale.find((each) => each.id === next)))
@@ -200,8 +201,8 @@ function EnrollView({ plans, timetable, today, slotId, day, canAddPlan, onClose,
       )}
       {plan?.kind === 'FIXED_SLOTS' && (
         <fieldset className="flex flex-col gap-2">
-          <legend>Weekly classes</legend>
-          {slots.length === 0 && <p className="text-body-sm text-muted-foreground">The timetable has no classes yet.</p>}
+          <legend>{t('Weekly classes')}</legend>
+          {slots.length === 0 && <p className="text-body-sm text-muted-foreground">{t('The timetable has no classes yet.')}</p>}
           {slots.map((slot) => (
             <div key={slot.id} className="flex items-center gap-2">
               <Checkbox
@@ -221,8 +222,8 @@ function EnrollView({ plans, timetable, today, slotId, day, canAddPlan, onClose,
       )}
       <FormField
         id={`${id}-period`}
-        label="A day of the period"
-        hint="The week or the month it falls in is what they pay for."
+        label={t('A day of the period')}
+        hint={t('The week or the month it falls in is what they pay for.')}
       >
         <DatePicker
           id={`${id}-period`}
@@ -232,7 +233,7 @@ function EnrollView({ plans, timetable, today, slotId, day, canAddPlan, onClose,
           onChange={setPeriodDay}
         />
       </FormField>
-      <FormField id={`${id}-seats`} label="Seats" hint="The client and who comes with them.">
+      <FormField id={`${id}-seats`} label={t('Seats')} hint={t('The client and who comes with them.')}>
         <Input
           id={`${id}-seats`}
           type="number"
@@ -244,7 +245,7 @@ function EnrollView({ plans, timetable, today, slotId, day, canAddPlan, onClose,
         />
       </FormField>
       {Number(seats) > 1 && (
-        <FormField id={`${id}-names`} label="Names (optional)" hint="One per line.">
+        <FormField id={`${id}-names`} label={t('Names (optional)')} hint={t('One per line.')}>
           <Textarea
             id={`${id}-names`}
             rows={3}
@@ -254,7 +255,7 @@ function EnrollView({ plans, timetable, today, slotId, day, canAddPlan, onClose,
           />
         </FormField>
       )}
-      <FormField id={`${id}-notes`} label="Notes (optional)" hint="Allergies, what to bring.">
+      <FormField id={`${id}-notes`} label={t('Notes (optional)')} hint={t('Allergies, what to bring.')}>
         <Textarea
           id={`${id}-notes`}
           value={notes}

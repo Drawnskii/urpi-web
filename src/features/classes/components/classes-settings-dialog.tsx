@@ -7,6 +7,7 @@ import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
+import { t } from '@/shared/i18n'
 
 import { useChangeClassesSettings } from '../api/classes-mutations'
 import type { ClassesSettings } from '../model/classes'
@@ -32,14 +33,14 @@ export function ClassesSettingsDialog({ settings, onClose }: ClassesSettingsDial
   function handleSubmit() {
     const hours = Number(noticeHours)
     if (!Number.isInteger(hours) || hours < 0 || hours > MAX_NOTICE_HOURS) {
-      return setFormError(`From 0 to ${MAX_NOTICE_HOURS} hours`)
+      return setFormError(t('From 0 to {MAX_NOTICE_HOURS} hours', { MAX_NOTICE_HOURS }))
     }
     setFormError(undefined)
     change.mutate(
       { track_attendance: trackAttendance, remind_clients: remindClients, cancel_notice_hours: hours },
       {
         onSuccess: () => {
-          toast.success('Settings saved')
+          toast.success(t('Settings saved'))
           onClose()
         },
         onError: (error) => setFormError(error.message),
@@ -51,21 +52,21 @@ export function ClassesSettingsDialog({ settings, onClose }: ClassesSettingsDial
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogView
-          title="Class settings"
-          description="How your classes run."
+          title={t('Class settings')}
+          description={t('How your classes run.')}
           onCancel={onClose}
           error={formError}
-          submit={{ label: 'Save', pendingLabel: 'Saving…', isPending: change.isPending, onSubmit: handleSubmit }}
+          submit={{ label: t('Save'), pendingLabel: t('Saving…'), isPending: change.isPending, onSubmit: handleSubmit }}
         >
           <div className="flex items-center justify-between gap-3">
-            <Label htmlFor={`${id}-attendance`}>Keep attendance: who came, who was late</Label>
+            <Label htmlFor={`${id}-attendance`}>{t('Keep attendance: who came, who was late')}</Label>
             <Switch id={`${id}-attendance`} checked={trackAttendance} onCheckedChange={setTrackAttendance} />
           </div>
           <div className="flex items-center justify-between gap-3">
-            <Label htmlFor={`${id}-remind`}>Remind clients the day before a class, and before a plan ends</Label>
+            <Label htmlFor={`${id}-remind`}>{t('Remind clients the day before a class, and before a plan ends')}</Label>
             <Switch id={`${id}-remind`} checked={remindClients} onCheckedChange={setRemindClients} />
           </div>
-          <FormField id={`${id}-notice`} label="Hours before a class a client may still drop it (0: any time)">
+          <FormField id={`${id}-notice`} label={t('Hours before a class a client may still drop it (0: any time)')}>
             <Input
               id={`${id}-notice`}
               type="number"

@@ -5,6 +5,7 @@ import { DialogView } from '@/shared/components/dialog-view'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
 import { Switch } from '@/shared/components/ui/switch'
+import { t } from '@/shared/i18n'
 
 import { useChangeClassType } from '../api/classes-mutations'
 import { CLASS_NAME_MAX_LENGTH, type ClassType, type Plan } from '../model/classes'
@@ -29,17 +30,17 @@ export function ClassTypesDialog({ classTypes, plans, onClose }: ClassTypesDialo
           <ClassTypeForm classTypes={classTypes} plans={plans} onBack={back} onCancel={back} onAdded={back} />
         ) : (
           <DialogView
-            title="Class types"
-            description="What is taught. Add one before adding classes to the timetable."
+            title={t('Class types')}
+            description={t('What is taught. Add one before adding classes to the timetable.')}
             onCancel={onClose}
-            cancelLabel="Close"
-            submit={{ label: 'Add a class type', onSubmit: () => setIsAdding(true) }}
+            cancelLabel={t('Close')}
+            submit={{ label: t('Add a class type'), onSubmit: () => setIsAdding(true) }}
           >
             <ul className="flex flex-col gap-2">
               {classTypes.map((type) => (
                 <ClassTypeRow key={type.id} classType={type} />
               ))}
-              {classTypes.length === 0 && <li className="text-body-sm text-muted-foreground">None yet.</li>}
+              {classTypes.length === 0 && <li className="text-body-sm text-muted-foreground">{t('None yet.')}</li>}
             </ul>
           </DialogView>
         )}
@@ -68,7 +69,7 @@ function ClassTypeRow({ classType }: { classType: ClassType }) {
   return (
     <li className="flex items-center gap-3">
       <Input
-        aria-label={`Name of ${classType.name}`}
+        aria-label={t('Name of {name}', { name: classType.name })}
         value={name}
         maxLength={CLASS_NAME_MAX_LENGTH}
         onChange={(event) => setName(event.target.value)}
@@ -80,7 +81,7 @@ function ClassTypeRow({ classType }: { classType: ClassType }) {
         onBlur={() => name.trim() && name.trim() !== classType.name && save({ name: name.trim(), is_active: classType.is_active })}
       />
       <Switch
-        aria-label={`${classType.name} takes new classes`}
+        aria-label={t('{name} takes new classes', { name: classType.name })}
         checked={classType.is_active}
         disabled={change.isPending}
         onCheckedChange={(isActive) => save({ name: classType.name, is_active: isActive })}

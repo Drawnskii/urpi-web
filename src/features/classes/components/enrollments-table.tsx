@@ -1,4 +1,5 @@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table'
+import { t } from '@/shared/i18n'
 
 import { clientLabel, dayLabel, type Enrollment } from '../model/classes'
 import { EnrollmentBadges } from './enrollment-badges'
@@ -10,17 +11,17 @@ interface EnrollmentsTableProps {
 
 // The enrollments, newest period first: who, in what, for when, how many seats and where each stands
 export function EnrollmentsTable({ enrollments, onOpen }: EnrollmentsTableProps) {
-  if (enrollments.length === 0) return <p className="text-body-sm text-muted-foreground">No enrollments here.</p>
+  if (enrollments.length === 0) return <p className="text-body-sm text-muted-foreground">{t('No enrollments here.')}</p>
 
   return (
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead>Client</TableHead>
-          <TableHead>Plan</TableHead>
-          <TableHead>Period</TableHead>
-          <TableHead className="text-right">Seats</TableHead>
-          <TableHead>Status</TableHead>
+          <TableHead>{t('Client')}</TableHead>
+          <TableHead>{t('Plan')}</TableHead>
+          <TableHead>{t('Period')}</TableHead>
+          <TableHead className="text-right">{t('Seats')}</TableHead>
+          <TableHead>{t('Status')}</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>

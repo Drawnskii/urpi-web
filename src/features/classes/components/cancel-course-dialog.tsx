@@ -5,6 +5,7 @@ import { DatePicker } from '@/shared/components/date-picker'
 import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
 import { AlertDialog, AlertDialogContent } from '@/shared/components/ui/alert-dialog'
+import { t } from '@/shared/i18n'
 
 import { useCancelCourse } from '../api/classes-mutations'
 import { type Plan } from '../model/classes'
@@ -24,13 +25,13 @@ export function CancelCourseDialog({ plan, today, onClose }: CancelCourseDialogP
   const cancel = useCancelCourse()
 
   function handleSubmit() {
-    if (!day) return setFormError('Pick a day of the period')
+    if (!day) return setFormError(t('Pick a day of the period'))
     setFormError(undefined)
     cancel.mutate(
       { planId: plan.id, day },
       {
         onSuccess: (result) => {
-          toast.success(`${result.cancelled} enrollments cancelled; ${result.told} clients were told`)
+          toast.success(t('{cancelled} enrollments cancelled; {told} clients were told', { cancelled: result.cancelled, told: result.told }))
           onClose()
         },
         onError: (error) => setFormError(error.message),
@@ -43,20 +44,20 @@ export function CancelCourseDialog({ plan, today, onClose }: CancelCourseDialogP
       <AlertDialogContent>
         <DialogView
           alert
-          title={`Cancel ${plan.name}?`}
-          description="Every enrollment for that period is cancelled, its seats are freed and each client is told. It can't be undone."
+          title={t('Cancel {name}?', { name: plan.name })}
+          description={t('Every enrollment for that period is cancelled, its seats are freed and each client is told. It can\'t be undone.')}
           onCancel={onClose}
-          cancelLabel="Keep it"
+          cancelLabel={t('Keep it')}
           error={formError}
           submit={{
-            label: 'Cancel the period',
-            pendingLabel: 'Cancelling…',
+            label: t('Cancel the period'),
+            pendingLabel: t('Cancelling…'),
             isPending: cancel.isPending,
             destructive: true,
             onSubmit: handleSubmit,
           }}
         >
-          <FormField id={`${id}-day`} label="Any day of the period to cancel">
+          <FormField id={`${id}-day`} label={t('Any day of the period to cancel')}>
             <DatePicker id={`${id}-day`} value={day} onChange={setDay} />
           </FormField>
         </DialogView>

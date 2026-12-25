@@ -7,6 +7,7 @@ import { toast } from 'sonner'
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
+import { t } from '@/shared/i18n'
 import { formatDateTime, rangeLabel } from '@/shared/lib'
 
 import { useLeaveWaitlist, useRecordAttendance } from '../api/classes-mutations'
@@ -78,10 +79,10 @@ export function RosterDrawer({
           </SheetDescription>
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-4 pb-6">
-          {isPending && <p className="text-body-sm text-muted-foreground">Loading…</p>}
+          {isPending && <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>}
           {isError && (
             <p role="alert" className="text-body-sm text-destructive">
-              The roster could not be loaded.
+              {t('The roster could not be loaded.')}
             </p>
           )}
           {roster && (
@@ -101,7 +102,7 @@ export function RosterDrawer({
           {canManage && (
             <Button variant="outline" className="self-start" onClick={() => onEdit(slot)}>
               <PencilIcon aria-hidden="true" />
-              Edit this class
+              {t('Edit this class')}
             </Button>
           )}
         </div>
@@ -138,22 +139,22 @@ function RosterBody({
   return (
     <>
       {roster.is_closed && (
-        <p className="rounded-md bg-muted p-3 text-body-sm">The business is closed that day: there is no class.</p>
+        <p className="rounded-md bg-muted p-3 text-body-sm">{t('The business is closed that day: there is no class.')}</p>
       )}
       {roster.change && (
         <p className="rounded-md bg-muted p-3 text-body-sm">
-          {roster.change.kind === 'CANCELLED' ? 'This class is cancelled that day' : 'This class is moved that day'}
+          {roster.change.kind === 'CANCELLED' ? t('This class is cancelled that day') : t('This class is moved that day')}
           {roster.change.reason && `: ${roster.change.reason}`}
-          {roster.change.room && `. Room: ${roster.change.room}`}
+          {roster.change.room && t('. Room: {room}', { room: roster.change.room })}
         </p>
       )}
       <SeatsMeter taken={roster.taken} pending={pending} capacity={slot.capacity} />
       <Button variant="outline" className="self-start" onClick={() => setDialog('day')}>
         <CalendarXIcon aria-hidden="true" />
-        {roster.change ? 'Change what happens that day' : 'Cancel or move this day'}
+        {roster.change ? t('Change what happens that day') : t('Cancel or move this day')}
       </Button>
       <section className="flex flex-col gap-2">
-        <h3 className="text-h4">Who comes</h3>
+        <h3 className="text-h4">{t('Who comes')}</h3>
         {!roster.is_closed && roster.day >= today && (
           <div className="self-start">
             <EnrollDialog
@@ -168,7 +169,7 @@ function RosterBody({
           </div>
         )}
         {roster.enrollments.length === 0 ? (
-          <p className="text-body-sm text-muted-foreground">Nobody has a seat in this class that day.</p>
+          <p className="text-body-sm text-muted-foreground">{t('Nobody has a seat in this class that day.')}</p>
         ) : (
           <ul className="flex flex-col gap-1">
             {roster.enrollments.map((enrollment) => (
@@ -180,7 +181,7 @@ function RosterBody({
                 >
                   <span className="flex items-center justify-between gap-2">
                     <span className="min-w-0 truncate font-medium">{clientLabel(enrollment)}</span>
-                    {enrollment.seats > 1 && <span className="text-body-sm tabular-nums">{enrollment.seats} seats</span>}
+                    {enrollment.seats > 1 && <span className="text-body-sm tabular-nums">{t('{seats} seats', { seats: enrollment.seats })}</span>}
                   </span>
                   <span className="text-body-sm text-muted-foreground">{enrollment.plan_name}</span>
                   <EnrollmentBadges enrollment={enrollment} />
@@ -195,13 +196,13 @@ function RosterBody({
         )}
       </section>
       <section className="flex flex-col gap-2">
-        <h3 className="text-h4">In line for a seat</h3>
+        <h3 className="text-h4">{t('In line for a seat')}</h3>
         <Button variant="outline" size="sm" className="self-start" onClick={() => setDialog('line')}>
           <UserPlusIcon aria-hidden="true" />
-          Put a client in line
+          {t('Put a client in line')}
         </Button>
         {roster.waiting.length === 0 ? (
-          <p className="text-body-sm text-muted-foreground">Nobody is waiting.</p>
+          <p className="text-body-sm text-muted-foreground">{t('Nobody is waiting.')}</p>
         ) : (
           <ol className="flex flex-col gap-2">
             {roster.waiting.map((entry) => (
@@ -238,7 +239,7 @@ function AttendanceMarks({ slot, day, enrollment, status }: AttendanceMarksProps
   const record = useRecordAttendance()
   return (
     <fieldset className="flex flex-wrap gap-1 px-2">
-      <legend className="sr-only">Attendance of {clientLabel(enrollment)}</legend>
+      <legend className="sr-only">{t('Attendance of {clientLabel}', { clientLabel: clientLabel(enrollment) })}</legend>
       {(Object.keys(ATTENDANCE_STATUS_LABELS) as AttendanceStatus[]).map((option) => (
         <Button
           writes
@@ -273,7 +274,7 @@ function WaitingEntry({ entry }: { entry: WaitlistEntry }) {
       </div>
       {isOffered && entry.offered_until && (
         <p className="text-body-sm">
-          A seat is held for them until {formatDateTime(entry.offered_until)}: tell them in the chat.
+          {t('A seat is held for them until {dateTime}: tell them in the chat.', { dateTime: formatDateTime(entry.offered_until) })}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
@@ -281,7 +282,7 @@ function WaitingEntry({ entry }: { entry: WaitlistEntry }) {
           <Button asChild variant="outline" size="sm">
             <Link to="/chats/$chatId" params={{ chatId: entry.chat_id }}>
               <MessageSquareIcon aria-hidden="true" />
-              Open the chat
+              {t('Open the chat')}
             </Link>
           </Button>
         )}
@@ -292,7 +293,7 @@ function WaitingEntry({ entry }: { entry: WaitlistEntry }) {
           disabled={leave.isPending}
           onClick={() => leave.mutate(entry.id, { onError: (error) => toast.error(error.message) })}
         >
-          Take out of the line
+          {t('Take out of the line')}
         </Button>
       </div>
     </li>

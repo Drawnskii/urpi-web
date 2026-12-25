@@ -5,6 +5,7 @@ import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
+import { t } from '@/shared/i18n'
 import { formatMoney, normalizeAmount } from '@/shared/lib'
 
 import { useRecordPayment } from '../api/classes-mutations'
@@ -25,16 +26,16 @@ export function RecordPaymentDialog({ enrollment, onRecorded, onClose }: RecordP
 
   function handleSubmit() {
     const paid = normalizeAmount(amount)
-    if (!/^\d+(\.\d{1,2})?$/.test(paid)) return setFormError('Write the amount as a number, like 45 or 45.50')
+    if (!/^\d+(\.\d{1,2})?$/.test(paid)) return setFormError(t('Write the amount as a number, like 45 or 45.50'))
     if (Number(paid) > Number(enrollment.total)) {
-      return setFormError(`It costs ${formatMoney(enrollment.total, enrollment.currency)}: that is more`)
+      return setFormError(t('It costs {money}: that is more', { money: formatMoney(enrollment.total, enrollment.currency) }))
     }
     setFormError(undefined)
     record.mutate(
       { enrollmentId: enrollment.id, amountPaid: paid },
       {
         onSuccess: (recorded) => {
-          toast.success('Payment recorded')
+          toast.success(t('Payment recorded'))
           onRecorded(recorded)
         },
         onError: (error) => setFormError(error.message),
@@ -46,13 +47,13 @@ export function RecordPaymentDialog({ enrollment, onRecorded, onClose }: RecordP
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogView
-          title="Record a payment"
-          description={`The whole enrollment costs ${formatMoney(enrollment.total, enrollment.currency)}. Write what the client has paid in all, not just this payment.`}
+          title={t('Record a payment')}
+          description={t('The whole enrollment costs {money}. Write what the client has paid in all, not just this payment.', { money: formatMoney(enrollment.total, enrollment.currency) })}
           onCancel={onClose}
           error={formError}
-          submit={{ label: 'Save', pendingLabel: 'Saving…', isPending: record.isPending, onSubmit: handleSubmit }}
+          submit={{ label: t('Save'), pendingLabel: t('Saving…'), isPending: record.isPending, onSubmit: handleSubmit }}
         >
-          <FormField id={`${id}-amount`} label={`Paid so far (${enrollment.currency})`}>
+          <FormField id={`${id}-amount`} label={t('Paid so far ({currency})', { currency: enrollment.currency })}>
             <Input
               id={`${id}-amount`}
               inputMode="decimal"

@@ -2,6 +2,7 @@ import { CalendarXIcon } from 'lucide-react'
 import { toast } from 'sonner'
 
 import { Button } from '@/shared/components/ui/button'
+import { t, tn } from '@/shared/i18n'
 
 import { useCancelClassDays } from '../api/classes-mutations'
 import { toldLabel } from '../model/classes'
@@ -15,7 +16,7 @@ export function CancelClassDays({ classes }: { classes: { slotId: string; day: s
     try {
       // Not mutate's callbacks: once the classes read cancelled, the page takes this away before they would run
       const result = await cancel.mutateAsync(classes)
-      toast.success(`Classes cancelled. ${toldLabel(result)}`)
+      toast.success(t('Classes cancelled. {told}', { told: toldLabel(result) }))
     } catch (error) {
       toast.error((error as Error).message)
     }
@@ -33,8 +34,8 @@ export function CancelClassDays({ classes }: { classes: { slotId: string; day: s
     >
       <CalendarXIcon aria-hidden="true" />
       {cancel.isPending
-        ? 'Cancelling…'
-        : `Cancel ${classes.length === 1 ? 'this class' : `these ${classes.length} classes`} and tell the clients`}
+        ? t('Cancelling…')
+        : tn(classes.length, 'Cancel this class and tell the clients', 'Cancel these {count} classes and tell the clients')}
     </Button>
   )
 }

@@ -10,6 +10,7 @@ import { TimeSelect } from '@/shared/components/time-select'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
+import { t } from '@/shared/i18n'
 import { isoWeekday, timeLabel } from '@/shared/lib'
 
 import { useAddSlot, useChangeSlot } from '../api/classes-mutations'
@@ -28,10 +29,10 @@ type FieldErrors = Partial<Record<'capacity' | 'start' | 'end' | 'on_date', stri
 
 const WEEKDAY_LABELS = Object.fromEntries(WEEKDAYS.map(({ value, label }) => [String(value), label]))
 const TEXTS: { field: Text; label: string; placeholder: string }[] = [
-  { field: 'level', label: 'Level (optional)', placeholder: 'Básico' },
-  { field: 'requires', label: 'What a client needs first (optional)', placeholder: 'Bachata básico' },
-  { field: 'teacher', label: 'Teacher (optional)', placeholder: 'Marta' },
-  { field: 'room', label: 'Room (optional)', placeholder: 'Sala 2' },
+  { field: 'level', label: t('Level (optional)'), placeholder: 'Básico' },
+  { field: 'requires', label: t('What a client needs first (optional)'), placeholder: 'Bachata básico' },
+  { field: 'teacher', label: t('Teacher (optional)'), placeholder: t('Marta') },
+  { field: 'room', label: t('Room (optional)'), placeholder: t('Sala 2') },
 ]
 
 interface SlotViewProps {
@@ -72,14 +73,14 @@ export function SlotView({ timetable, plans, slot, initial, onClose }: SlotViewP
   function handleSubmit() {
     const seats = Number(capacity)
     const found: FieldErrors = {}
-    if (!start) found.start = 'Say when it starts'
-    if (!end) found.end = 'Say when it ends'
-    if (start && end && start >= end) found.end = 'It ends after it starts'
-    if (!Number.isInteger(seats) || seats < 1 || seats > 500) found.capacity = 'From 1 to 500 seats'
-    if (isOneOff && !onDate) found.on_date = 'Say the date'
+    if (!start) found.start = t('Say when it starts')
+    if (!end) found.end = t('Say when it ends')
+    if (start && end && start >= end) found.end = t('It ends after it starts')
+    if (!Number.isInteger(seats) || seats < 1 || seats > 500) found.capacity = t('From 1 to 500 seats')
+    if (isOneOff && !onDate) found.on_date = t('Say the date')
     setErrors(found)
     setFormError(undefined)
-    if (!classTypeId) return setFormError('Add a class type first: what is taught')
+    if (!classTypeId) return setFormError(t('Add a class type first: what is taught'))
     if (Object.keys(found).length > 0) return
     const blankIsNone = (text: string) => text.trim() || null
     const input: SlotInput = {
@@ -96,7 +97,7 @@ export function SlotView({ timetable, plans, slot, initial, onClose }: SlotViewP
     }
     const callbacks = {
       onSuccess: () => {
-        toast.success(slot ? 'Class saved' : 'Class added')
+        toast.success(slot ? t('Class saved') : t('Class added'))
         onClose()
       },
       onError: (error: Error) => {
@@ -127,34 +128,34 @@ export function SlotView({ timetable, plans, slot, initial, onClose }: SlotViewP
 
   return (
     <DialogView
-      title={slot ? 'Edit the class' : 'Add a class'}
-      description={isOneOff ? 'A class that meets once, on its date.' : 'A class that meets every week, at the same time.'}
+      title={slot ? t('Edit the class') : t('Add a class')}
+      description={isOneOff ? t('A class that meets once, on its date.') : t('A class that meets every week, at the same time.')}
       onCancel={onClose}
       error={formError}
-      submit={{ label: 'Save', pendingLabel: 'Saving…', isPending, onSubmit: handleSubmit }}
+      submit={{ label: t('Save'), pendingLabel: t('Saving…'), isPending, onSubmit: handleSubmit }}
     >
       <LabelledSelect
         id={`${id}-type`}
-        label="What is taught"
+        label={t('What is taught')}
         value={classTypeId}
         options={typeOptions}
         onChange={setClassTypeId}
         className="w-full"
-        placeholder="No class types yet"
-        action={{ label: 'Add a class type', onSelect: () => setIsAddingType(true) }}
+        placeholder={t('No class types yet')}
+        action={{ label: t('Add a class type'), onSelect: () => setIsAddingType(true) }}
       />
       <div className="flex items-center justify-between gap-3">
-        <Label htmlFor={`${id}-once`}>Meets once (a workshop)</Label>
+        <Label htmlFor={`${id}-once`}>{t('Meets once (a workshop)')}</Label>
         <Switch id={`${id}-once`} checked={isOneOff} onCheckedChange={setIsOneOff} />
       </div>
       {isOneOff ? (
-        <FormField id={`${id}-date`} label="Date" error={errors.on_date}>
+        <FormField id={`${id}-date`} label={t('Date')} error={errors.on_date}>
           <DatePicker id={`${id}-date`} value={onDate} onChange={setOnDate} />
         </FormField>
       ) : (
         <LabelledSelect
           id={`${id}-weekday`}
-          label="Day"
+          label={t('Day')}
           value={weekday}
           options={WEEKDAY_LABELS}
           onChange={setWeekday}
@@ -162,14 +163,14 @@ export function SlotView({ timetable, plans, slot, initial, onClose }: SlotViewP
         />
       )}
       <div className="field-grid grid-cols-2">
-        <FormField id={`${id}-start`} label="Starts" error={errors.start}>
+        <FormField id={`${id}-start`} label={t('Starts')} error={errors.start}>
           <TimeSelect id={`${id}-start`} className="w-full" step={15} value={start} onChange={setStart} />
         </FormField>
-        <FormField id={`${id}-end`} label="Ends" error={errors.end}>
+        <FormField id={`${id}-end`} label={t('Ends')} error={errors.end}>
           <TimeSelect id={`${id}-end`} className="w-full" step={15} value={end} onChange={setEnd} />
         </FormField>
       </div>
-      <FormField id={`${id}-capacity`} label="Seats" error={errors.capacity}>
+      <FormField id={`${id}-capacity`} label={t('Seats')} error={errors.capacity}>
         <Input
           id={`${id}-capacity`}
           type="number"
@@ -193,7 +194,7 @@ export function SlotView({ timetable, plans, slot, initial, onClose }: SlotViewP
       ))}
       {slot && (
         <div className="flex items-center justify-between gap-3">
-          <Label htmlFor={`${id}-active`}>On the timetable</Label>
+          <Label htmlFor={`${id}-active`}>{t('On the timetable')}</Label>
           <Switch id={`${id}-active`} checked={isActive} onCheckedChange={setIsActive} />
         </div>
       )}

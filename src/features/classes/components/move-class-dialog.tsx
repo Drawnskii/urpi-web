@@ -6,6 +6,7 @@ import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
+import { t } from '@/shared/i18n'
 import { isoWeekday, rangeLabel, timeLabel } from '@/shared/lib'
 
 import { useChangeClassDay, useChangeSlot } from '../api/classes-mutations'
@@ -32,9 +33,9 @@ export function MoveClassDialog({ slot, name, from, to, canManage, onClose }: Mo
   const [formError, setFormError] = useState<string>()
   const changeDay = useChangeClassDay()
   const changeSlot = useChangeSlot()
-  const weekly = slot.on_date ? 'The class itself (it meets once)' : 'Every week from now on'
+  const weekly = slot.on_date ? t('The class itself (it meets once)') : t('Every week from now on')
   const options = {
-    ...(sameDay && { DAY: 'Only this date' }),
+    ...(sameDay && { DAY: t('Only this date') }),
     ...(canManage && { WEEKLY: weekly }),
   } as Record<Scope, string>
   const canMove = Object.keys(options).length > 0
@@ -58,7 +59,7 @@ export function MoveClassDialog({ slot, name, from, to, canManage, onClose }: Mo
         },
         {
           onSuccess: (result) => {
-            toast.success(`Class moved. ${notify ? toldLabel(result) : ''}`)
+            toast.success(notify ? t('Class moved. {told}', { told: toldLabel(result) }) : t('Class moved.'))
             onClose(true)
           },
           onError,
@@ -83,7 +84,7 @@ export function MoveClassDialog({ slot, name, from, to, canManage, onClose }: Mo
       },
       {
         onSuccess: () => {
-          toast.success('Class changed')
+          toast.success(t('Class changed'))
           onClose(true)
         },
         onError,
@@ -95,15 +96,15 @@ export function MoveClassDialog({ slot, name, from, to, canManage, onClose }: Mo
     <Dialog open onOpenChange={(open) => !open && onClose(false)}>
       <DialogContent>
         <DialogView
-          title="Move the class?"
-          description={`${name}: ${was}, to ${becomes}.`}
+          title={t('Move the class?')}
+          description={t('{name}: {was}, to {becomes}.', { name, was, becomes })}
           onCancel={() => onClose(false)}
           error={formError}
           submit={
             canMove
               ? {
-                  label: 'Move',
-                  pendingLabel: 'Moving…',
+                  label: t('Move'),
+                  pendingLabel: t('Moving…'),
                   isPending: changeDay.isPending || changeSlot.isPending,
                   onSubmit: handleSubmit,
                 }
@@ -113,22 +114,22 @@ export function MoveClassDialog({ slot, name, from, to, canManage, onClose }: Mo
           {canMove ? (
             <LabelledSelect
               id={`${id}-scope`}
-              label="What changes"
+              label={t('What changes')}
               value={scope}
               options={options}
               onChange={setScope}
               className="w-full"
             />
           ) : (
-            <p className="text-body-sm">Only whoever manages the business can change the day a class meets.</p>
+            <p className="text-body-sm">{t('Only whoever manages the business can change the day a class meets.')}</p>
           )}
           {scope === 'DAY' && sameDay ? (
             <div className="flex items-center justify-between gap-3">
-              <Label htmlFor={`${id}-notify`}>Tell the clients with a seat</Label>
+              <Label htmlFor={`${id}-notify`}>{t('Tell the clients with a seat')}</Label>
               <Switch id={`${id}-notify`} checked={notify} onCheckedChange={setNotify} />
             </div>
           ) : (
-            <p className="text-body-sm text-muted-foreground">Nobody is told: tell your clients in their chats.</p>
+            <p className="text-body-sm text-muted-foreground">{t('Nobody is told: tell your clients in their chats.')}</p>
           )}
         </DialogView>
       </DialogContent>

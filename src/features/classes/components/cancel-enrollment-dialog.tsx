@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 
 import { DialogView } from '@/shared/components/dialog-view'
 import { AlertDialog, AlertDialogContent } from '@/shared/components/ui/alert-dialog'
+import { t } from '@/shared/i18n'
 
 import { useCancelEnrollment } from '../api/classes-mutations'
 import { clientLabel, type Enrollment } from '../model/classes'
@@ -22,7 +23,7 @@ export function CancelEnrollmentDialog({ enrollment, onCancelled, onClose }: Can
   function handleSubmit() {
     cancel.mutate(enrollment.id, {
       onSuccess: (cancelled) => {
-        toast.success('Enrollment cancelled')
+        toast.success(t('Enrollment cancelled'))
         onCancelled(cancelled)
       },
       onError: (error) => setFormError(error.message),
@@ -34,14 +35,14 @@ export function CancelEnrollmentDialog({ enrollment, onCancelled, onClose }: Can
       <AlertDialogContent>
         <DialogView
           alert
-          title="Cancel the enrollment?"
-          description={`${clientLabel(enrollment)}, ${enrollment.plan_name}, ${enrollment.period_start} to ${enrollment.period_end}. Their seats are freed. They are not messaged: tell them in the chat.`}
+          title={t('Cancel the enrollment?')}
+          description={t('{clientLabel}, {plan_name}, {period_start} to {period_end}. Their seats are freed. They are not messaged: tell them in the chat.', { clientLabel: clientLabel(enrollment), plan_name: enrollment.plan_name, period_start: enrollment.period_start, period_end: enrollment.period_end })}
           onCancel={onClose}
-          cancelLabel="Keep it"
+          cancelLabel={t('Keep it')}
           error={formError}
           submit={{
-            label: 'Cancel enrollment',
-            pendingLabel: 'Cancelling…',
+            label: t('Cancel enrollment'),
+            pendingLabel: t('Cancelling…'),
             isPending: cancel.isPending,
             destructive: true,
             onSubmit: handleSubmit,

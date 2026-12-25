@@ -7,6 +7,7 @@ import { FormField } from '@/shared/components/form-field'
 import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
+import { t } from '@/shared/i18n'
 
 import { useJoinWaitlist } from '../api/classes-mutations'
 import { MAX_SEATS_PER_ENROLLMENT, type Plan, type Slot } from '../model/classes'
@@ -30,20 +31,20 @@ export function JoinWaitlistDialog({ slot, day, plans, onClose }: JoinWaitlistDi
   const [seats, setSeats] = useState('1')
   const [formError, setFormError] = useState<string>()
   const join = useJoinWaitlist()
-  const options = { [THAT_DAY]: 'That day only', ...Object.fromEntries(onSale.map((plan) => [plan.id, plan.name])) }
+  const options = { [THAT_DAY]: t('That day only'), ...Object.fromEntries(onSale.map((plan) => [plan.id, plan.name])) }
 
   function handleSubmit() {
     const count = Number(seats)
-    if (!client) return setFormError('Choose the client')
+    if (!client) return setFormError(t('Choose the client'))
     if (!Number.isInteger(count) || count < 1 || count > MAX_SEATS_PER_ENROLLMENT) {
-      return setFormError(`From 1 to ${MAX_SEATS_PER_ENROLLMENT} seats`)
+      return setFormError(t('From 1 to {MAX_SEATS_PER_ENROLLMENT} seats', { MAX_SEATS_PER_ENROLLMENT }))
     }
     setFormError(undefined)
     join.mutate(
       { client_id: client.id, slot_id: slot.id, plan_id: planId === THAT_DAY ? null : planId, day, seats: count },
       {
         onSuccess: () => {
-          toast.success('The client is in line')
+          toast.success(t('The client is in line'))
           onClose()
         },
         onError: (error) => setFormError(error.message),
@@ -55,22 +56,22 @@ export function JoinWaitlistDialog({ slot, day, plans, onClose }: JoinWaitlistDi
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogView
-          title="Put a client in line"
-          description="They get the next seat that frees. A seat offered is held for them for 24 hours."
+          title={t('Put a client in line')}
+          description={t('They get the next seat that frees. A seat offered is held for them for 24 hours.')}
           onCancel={onClose}
           error={formError}
-          submit={{ label: 'Put in line', pendingLabel: 'Saving…', isPending: join.isPending, onSubmit: handleSubmit }}
+          submit={{ label: t('Put in line'), pendingLabel: t('Saving…'), isPending: join.isPending, onSubmit: handleSubmit }}
         >
           <ClientPicker value={client} onChange={setClient} />
           <LabelledSelect
             id={`${id}-plan`}
-            label="Waiting for"
+            label={t('Waiting for')}
             value={planId}
             options={options}
             onChange={setPlanId}
             className="w-full"
           />
-          <FormField id={`${id}-seats`} label="Seats">
+          <FormField id={`${id}-seats`} label={t('Seats')}>
             <Input
               id={`${id}-seats`}
               type="number"

@@ -10,6 +10,7 @@ import { Dialog, DialogContent } from '@/shared/components/ui/dialog'
 import { Input } from '@/shared/components/ui/input'
 import { Label } from '@/shared/components/ui/label'
 import { Switch } from '@/shared/components/ui/switch'
+import { t } from '@/shared/i18n'
 import { timeLabel } from '@/shared/lib'
 
 import { useChangeClassDay } from '../api/classes-mutations'
@@ -45,15 +46,15 @@ export function ClassDayDialog({ slot, day, change, className, onClose }: ClassD
   const changeDay = useChangeClassDay()
   // Putting it back is offered only for a class that has a change
   const options = {
-    CANCELLED: 'Cancel this class',
-    MOVED: 'Move it to another time or room',
-    ...(change && { RESTORE: 'Put it back as the timetable says' }),
+    CANCELLED: t('Cancel this class'),
+    MOVED: t('Move it to another time or room'),
+    ...(change && { RESTORE: t('Put it back as the timetable says') }),
   } as Record<Action, string>
 
   function handleSubmit() {
     setFormError(undefined)
     const isMove = action === 'MOVED'
-    if (isMove && start >= end) return setFormError('It ends after it starts')
+    if (isMove && start >= end) return setFormError(t('It ends after it starts'))
     changeDay.mutate(
       {
         slotId: slot.id,
@@ -67,10 +68,10 @@ export function ClassDayDialog({ slot, day, change, className, onClose }: ClassD
       },
       {
         onSuccess: (result) => {
-          toast.success(action === 'RESTORE' ? 'Class put back' : `Done. ${toldLabel(result)}`)
+          toast.success(action === 'RESTORE' ? t('Class put back') : t('Done. {told}', { told: toldLabel(result) }))
           onClose()
         },
-        onError: (error) => setFormError(isApiError(error) ? error.message : 'Could not save it. Try again.'),
+        onError: (error) => setFormError(isApiError(error) ? error.message : t('Could not save it. Try again.')),
       },
     )
   }
@@ -80,14 +81,14 @@ export function ClassDayDialog({ slot, day, change, className, onClose }: ClassD
       <DialogContent>
         <DialogView
           title={`${className}, ${day}`}
-          description="Only this date changes: the timetable stays as it is."
+          description={t('Only this date changes: the timetable stays as it is.')}
           onCancel={onClose}
           error={formError}
-          submit={{ label: 'Save', pendingLabel: 'Saving…', isPending: changeDay.isPending, onSubmit: handleSubmit }}
+          submit={{ label: t('Save'), pendingLabel: t('Saving…'), isPending: changeDay.isPending, onSubmit: handleSubmit }}
         >
           <LabelledSelect
             id={`${id}-action`}
-            label="What happens"
+            label={t('What happens')}
             value={action}
             options={options}
             onChange={setAction}
@@ -96,14 +97,14 @@ export function ClassDayDialog({ slot, day, change, className, onClose }: ClassD
           {action === 'MOVED' && (
             <>
               <div className="field-grid grid-cols-2">
-                <FormField id={`${id}-start`} label="Starts">
+                <FormField id={`${id}-start`} label={t('Starts')}>
                   <TimeSelect id={`${id}-start`} className="w-full" step={15} value={start} onChange={setStart} />
                 </FormField>
-                <FormField id={`${id}-end`} label="Ends">
+                <FormField id={`${id}-end`} label={t('Ends')}>
                   <TimeSelect id={`${id}-end`} className="w-full" step={15} value={end} onChange={setEnd} />
                 </FormField>
               </div>
-              <FormField id={`${id}-room`} label="Room (optional)">
+              <FormField id={`${id}-room`} label={t('Room (optional)')}>
                 <Input
                   id={`${id}-room`}
                   value={room}
@@ -115,7 +116,7 @@ export function ClassDayDialog({ slot, day, change, className, onClose }: ClassD
           )}
           {action !== 'RESTORE' && (
             <>
-              <FormField id={`${id}-reason`} label="Why (the clients read it, optional)">
+              <FormField id={`${id}-reason`} label={t('Why (the clients read it, optional)')}>
                 <Input
                   id={`${id}-reason`}
                   value={reason}
@@ -125,7 +126,7 @@ export function ClassDayDialog({ slot, day, change, className, onClose }: ClassD
                 />
               </FormField>
               <div className="flex items-center justify-between gap-3">
-                <Label htmlFor={`${id}-notify`}>Tell the clients with a seat</Label>
+                <Label htmlFor={`${id}-notify`}>{t('Tell the clients with a seat')}</Label>
                 <Switch id={`${id}-notify`} checked={notify} onCheckedChange={setNotify} />
               </div>
             </>

@@ -1,3 +1,4 @@
+import { t, tn } from '@/shared/i18n'
 import { formatShortDate, timeLabel } from '@/shared/lib'
 
 // Mirrors app/modules/classes/api/schemas.py. Money is a decimal string on the wire: never a float. Times are the
@@ -270,47 +271,47 @@ export const CLASS_SHORT_TEXT_MAX_LENGTH = 100
 export const MAX_SEATS_PER_ENROLLMENT = 10
 
 export const WEEKDAYS = [
-  { value: 1, label: 'Monday' },
-  { value: 2, label: 'Tuesday' },
-  { value: 3, label: 'Wednesday' },
-  { value: 4, label: 'Thursday' },
-  { value: 5, label: 'Friday' },
-  { value: 6, label: 'Saturday' },
-  { value: 7, label: 'Sunday' },
+  { value: 1, label: t('Monday') },
+  { value: 2, label: t('Tuesday') },
+  { value: 3, label: t('Wednesday') },
+  { value: 4, label: t('Thursday') },
+  { value: 5, label: t('Friday') },
+  { value: 6, label: t('Saturday') },
+  { value: 7, label: t('Sunday') },
 ]
 
 export const PLAN_KIND_LABELS: Record<PlanKind, string> = {
-  FIXED_SLOTS: 'Fixed classes: the client picks weekly slots and holds a seat in each',
-  FLEXIBLE: 'Flexible: the client books classes one by one',
+  FIXED_SLOTS: t('Fixed classes: the client picks weekly slots and holds a seat in each'),
+  FLEXIBLE: t('Flexible: the client books classes one by one'),
 }
 
-export const PLAN_PERIOD_LABELS: Record<PlanPeriod, string> = { WEEK: 'Week', MONTH: 'Month', DAYS: 'Days' }
+export const PLAN_PERIOD_LABELS: Record<PlanPeriod, string> = { WEEK: t('Week'), MONTH: t('Month'), DAYS: t('Days') }
 
 export const ENROLLMENT_STATUS_LABELS: Record<EnrollmentStatus, string> = {
-  RESERVED: 'Reserved',
-  CONFIRMED: 'Confirmed',
-  CANCELLED: 'Cancelled',
+  RESERVED: t('Reserved'),
+  CONFIRMED: t('Confirmed'),
+  CANCELLED: t('Cancelled'),
 }
 
 export const PAYMENT_STATUS_LABELS: Record<PaymentStatus, string> = {
-  PENDING: 'Unpaid',
-  PARTIAL: 'Partly paid',
-  PAID: 'Paid',
-  REFUNDED: 'Refunded',
+  PENDING: t('Unpaid'),
+  PARTIAL: t('Partly paid'),
+  PAID: t('Paid'),
+  REFUNDED: t('Refunded'),
 }
 
 export const ATTENDANCE_STATUS_LABELS: Record<AttendanceStatus, string> = {
-  PRESENT: 'Came',
-  LATE: 'Late',
-  ABSENT: 'Missed',
+  PRESENT: t('Came'),
+  LATE: t('Late'),
+  ABSENT: t('Missed'),
 }
 
 export const WAITLIST_STATUS_LABELS: Record<WaitlistStatus, string> = {
-  WAITING: 'Waiting',
-  OFFERED: 'Seat offered',
-  FULFILLED: 'Enrolled',
-  EXPIRED: 'Offer lapsed',
-  CANCELLED: 'Left the line',
+  WAITING: t('Waiting'),
+  OFFERED: t('Seat offered'),
+  FULFILLED: t('Enrolled'),
+  EXPIRED: t('Offer lapsed'),
+  CANCELLED: t('Left the line'),
 }
 
 // "19 Nov" for a day the backend sends as YYYY-MM-DD, in the viewer's language
@@ -325,9 +326,9 @@ export function slotTimeLabel(slot: Pick<Slot, 'start' | 'end'>) {
 // What the toast says of the clients after a class changes: told by the business's template, or the ones the member tells
 // in their chat
 export function toldLabel({ clients, told }: Pick<ClassDayResult, 'clients' | 'told'>) {
-  if (clients === 0) return 'Nobody has a seat that day.'
-  if (told === clients) return clients === 1 ? 'The client was told.' : `All ${clients} clients were told.`
-  return `${told} of ${clients} clients were told: tell the others in their chat.`
+  if (clients === 0) return t('Nobody has a seat that day.')
+  if (told === clients) return clients === 1 ? t('The client was told.') : t('All {clients} clients were told.', { clients })
+  return t('{told} of {clients} clients were told: tell the others in their chat.', { told, clients })
 }
 
 // The time a class has on a day: the move's, or the slot's own
@@ -341,7 +342,7 @@ export function weekdayLabel(weekday: number) {
 
 // Who an enrollment or a place in line is for
 export function clientLabel(who: { client_name: string | null; client_phone_number: string | null }) {
-  return who.client_name ?? who.client_phone_number ?? 'Unknown client'
+  return who.client_name ?? who.client_phone_number ?? t('Unknown client')
 }
 
 // How full a class is: what colors its seats, with the words too (a color alone says nothing to everyone)
@@ -360,33 +361,41 @@ export function seatsLabel(taken: number, capacity: number) {
 // "12 confirmed · 2 pending · 6 free": a class's seats on a day, in words. Pending: reserved and not paid, or offered
 export function seatsBreakdown(taken: number, pending: number, capacity: number) {
   const free = Math.max(capacity - taken, 0)
-  return [`${taken - pending} confirmed`, pending > 0 && `${pending} pending`, `${free} free`].filter(Boolean).join(' · ')
+  return [
+    tn(taken - pending, '{count} confirmed##one', '{count} confirmed'),
+    pending > 0 && tn(pending, '{count} pending##one', '{count} pending'),
+    tn(free, '{count} free##one', '{count} free'),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 // "3 of 6 needed": how a plan stands against its least enrollments; none when it has none
 export function enrollmentsLabel(plan: Pick<Plan, 'enrolled' | 'min_enrollments'>) {
   if (plan.min_enrollments === null) return null
-  return `${plan.enrolled} of ${plan.min_enrollments} needed`
+  return t('{enrolled} of {needed} needed', { enrolled: plan.enrolled, needed: plan.min_enrollments })
 }
+
+const hours = (amount: string) => tn(Number(amount), '{count} hour', '{count} hours')
 
 // What the plan lets the client do, in words
 export function planRules(plan: Plan) {
   const parts: string[] = []
   if (plan.kind === 'FIXED_SLOTS') {
-    const classes = plan.slots_per_week === 1 ? 'class' : 'classes'
-    parts.push(`Up to ${plan.slots_per_week} weekly ${classes}, each held for the whole period`)
+    const slots = plan.slots_per_week ?? 0
+    parts.push(tn(slots, 'Up to {count} weekly class, each held for the whole period', 'Up to {count} weekly classes, each held for the whole period'))
   } else {
-    if (plan.slots_per_week) parts.push(`${plan.slots_per_week} classes a week`)
-    if (plan.classes_per_period) parts.push(`${plan.classes_per_period} classes in all`)
-    if (plan.hours_per_period) parts.push(`${Number(plan.hours_per_period)} hours in all`)
+    if (plan.slots_per_week) parts.push(tn(plan.slots_per_week, '{count} class a week', '{count} classes a week'))
+    if (plan.classes_per_period) parts.push(tn(plan.classes_per_period, '{count} class in all', '{count} classes in all'))
+    if (plan.hours_per_period) parts.push(t('{time} in all', { time: hours(plan.hours_per_period) }))
   }
-  if (plan.max_hours_per_day) parts.push(`at most ${Number(plan.max_hours_per_day)} hours a day`)
+  if (plan.max_hours_per_day) parts.push(t('at most {time} a day', { time: hours(plan.max_hours_per_day) }))
   return parts.join(', ')
 }
 
 export function periodLabel(plan: Pick<Plan, 'period' | 'period_days'>) {
-  if (plan.period === 'DAYS') return `${plan.period_days} days`
-  return plan.period === 'WEEK' ? 'a week' : 'a month'
+  if (plan.period === 'DAYS') return tn(plan.period_days ?? 0, '{count} day', '{count} days')
+  return plan.period === 'WEEK' ? t('a week') : t('a month')
 }
 
 // What the client still owes

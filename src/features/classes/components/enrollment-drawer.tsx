@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 
 import { Button } from '@/shared/components/ui/button'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/shared/components/ui/sheet'
+import { t, tn } from '@/shared/i18n'
 import { formatMoney } from '@/shared/lib'
 
 import { useConfirmEnrollment, useDropClass, useRefundEnrollment } from '../api/classes-mutations'
@@ -71,40 +72,39 @@ export function EnrollmentDrawer({ enrollment: initial, timetable, today, onClos
               <Button asChild variant="outline">
                 <Link to="/chats/$chatId" params={{ chatId: enrollment.chat_id }}>
                   <MessageSquareIcon aria-hidden="true" />
-                  Open the chat
+                  {t('Open the chat')}
                 </Link>
               </Button>
             )}
             {isActive && enrollment.status === 'RESERVED' && (
-              <Button writes disabled={confirm.isPending} onClick={() => run(confirm, 'Enrollment confirmed')}>
-                Confirm
+              <Button writes disabled={confirm.isPending} onClick={() => run(confirm, t('Enrollment confirmed'))}>
+                {t('Confirm')}
               </Button>
             )}
             {isActive && (
               <Button variant="outline" onClick={() => setDialog('payment')}>
-                Record a payment
+                {t('Record a payment')}
               </Button>
             )}
             {Number(enrollment.amount_paid) > 0 && enrollment.payment_status !== 'REFUNDED' && (
-              <Button writes variant="outline" disabled={refund.isPending} onClick={() => run(refund, 'Marked as refunded')}>
-                Mark as refunded
+              <Button writes variant="outline" disabled={refund.isPending} onClick={() => run(refund, t('Marked as refunded'))}>
+                {t('Mark as refunded')}
               </Button>
             )}
             {isActive && enrollment.kind === 'FLEXIBLE' && (
               <Button variant="outline" onClick={() => setDialog('book')}>
-                Book a class
+                {t('Book a class')}
               </Button>
             )}
             {isActive && (
               <Button variant="outline" onClick={() => setDialog('cancel')}>
-                Cancel enrollment
+                {t('Cancel enrollment')}
               </Button>
             )}
           </div>
           {enrollment.status === 'RESERVED' && (
             <p className="text-body-sm text-muted-foreground">
-              Its seats are held until the time to pay ends. Confirm the payment once it is there; the assistant never
-              confirms a payment.
+              {t('Its seats are held until the time to pay ends. Confirm the payment once it is there; the assistant never confirms a payment.')}
             </p>
           )}
           {renderPayments?.(enrollment)}
@@ -150,7 +150,7 @@ function Details({ enrollment }: { enrollment: Enrollment }) {
   const due = amountDue(enrollment)
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-body-sm">
-      <dt className="text-muted-foreground">Client</dt>
+      <dt className="text-muted-foreground">{t('Client')}</dt>
       <dd>
         <Link
           to="/clients/$clientId"
@@ -163,37 +163,37 @@ function Details({ enrollment }: { enrollment: Enrollment }) {
           <span className="text-muted-foreground"> · {enrollment.client_phone_number}</span>
         )}
       </dd>
-      <dt className="text-muted-foreground">Period</dt>
+      <dt className="text-muted-foreground">{t('Period')}</dt>
       <dd>
-        {dayLabel(enrollment.period_start)} to {dayLabel(enrollment.period_end)}
+        {t('{from} to {to}', { from: dayLabel(enrollment.period_start), to: dayLabel(enrollment.period_end) })}
       </dd>
-      <dt className="text-muted-foreground">Seats</dt>
+      <dt className="text-muted-foreground">{t('Seats')}</dt>
       <dd>
         {enrollment.seats}
         {enrollment.attendees.length > 0 && ` · ${enrollment.attendees.join(', ')}`}
       </dd>
-      <dt className="text-muted-foreground">Total</dt>
+      <dt className="text-muted-foreground">{t('Total')}</dt>
       <dd>
         {formatMoney(enrollment.total, enrollment.currency)}
-        {enrollment.deposit && <span className="text-muted-foreground"> · deposit {formatMoney(enrollment.deposit, enrollment.currency)}</span>}
+        {enrollment.deposit && <span className="text-muted-foreground">{' '}{t('· deposit {money}', { money: formatMoney(enrollment.deposit, enrollment.currency) })}</span>}
       </dd>
-      <dt className="text-muted-foreground">Paid</dt>
+      <dt className="text-muted-foreground">{t('Paid')}</dt>
       <dd>
         {formatMoney(enrollment.amount_paid, enrollment.currency)}
         {due > 0 && enrollment.status !== 'CANCELLED' && (
-          <span className="text-muted-foreground"> · {formatMoney(String(due), enrollment.currency)} to pay</span>
+          <span className="text-muted-foreground">{' '}{t('· {money} to pay', { money: formatMoney(String(due), enrollment.currency) })}</span>
         )}
       </dd>
       {enrollment.notes && (
         <>
-          <dt className="text-muted-foreground">Notes</dt>
+          <dt className="text-muted-foreground">{t('Notes')}</dt>
           <dd className="whitespace-pre-wrap">{enrollment.notes}</dd>
         </>
       )}
-      <dt className="text-muted-foreground">Code</dt>
+      <dt className="text-muted-foreground">{t('Code')}</dt>
       <dd className="font-mono">{enrollment.code}</dd>
-      <dt className="text-muted-foreground">Made by</dt>
-      <dd>{enrollment.source === 'AGENT' ? 'The assistant, in the chat' : 'A member'}</dd>
+      <dt className="text-muted-foreground">{t('Made by')}</dt>
+      <dd>{enrollment.source === 'AGENT' ? t('The assistant, in the chat') : t('A member')}</dd>
     </dl>
   )
 }
@@ -205,17 +205,17 @@ function Classes({ enrollment, timetable }: { enrollment: Enrollment; timetable:
 
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-h4">{isFixed ? 'Classes, every week' : 'Classes booked'}</h3>
+      <h3 className="text-h4">{isFixed ? t('Classes, every week') : t('Classes booked')}</h3>
       {!isFixed && (enrollment.classes_left !== null || enrollment.hours_left !== null) && (
         <p className="text-body-sm text-muted-foreground">
-          {enrollment.classes_left !== null && `${enrollment.classes_left} classes left. `}
+          {enrollment.classes_left !== null && tn(enrollment.classes_left, '{count} class left.', '{count} classes left.')}{' '}
           {enrollment.hours_left !== null &&
-            `${Number(enrollment.hours_used)} hours used, ${Number(enrollment.hours_left)} left.`}
+            t('{used} hours used, {left} left.', { used: Number(enrollment.hours_used), left: Number(enrollment.hours_left) })}
         </p>
       )}
       {holds.length === 0 ? (
         <p className="text-body-sm text-muted-foreground">
-          {isFixed ? 'It holds no classes.' : 'No class booked yet: book them one by one.'}
+          {isFixed ? t('It holds no classes.') : t('No class booked yet: book them one by one.')}
         </p>
       ) : (
         <ul className="flex flex-col gap-1">
@@ -235,7 +235,7 @@ function Classes({ enrollment, timetable }: { enrollment: Enrollment; timetable:
                     )
                   }
                 >
-                  Drop
+                  {t('Drop')}
                 </Button>
               )}
             </li>

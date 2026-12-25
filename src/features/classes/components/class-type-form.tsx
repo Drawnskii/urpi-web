@@ -5,6 +5,7 @@ import { DialogView } from '@/shared/components/dialog-view'
 import { FormField } from '@/shared/components/form-field'
 import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Input } from '@/shared/components/ui/input'
+import { t } from '@/shared/i18n'
 
 import { useAddClassType, useAddPlan, useChangePlan } from '../api/classes-mutations'
 import { CLASS_NAME_MAX_LENGTH, planWithClassType, type ClassType, type Plan, type PlanInput } from '../model/classes'
@@ -38,12 +39,12 @@ export function ClassTypeForm({ classTypes, plans, onAdded, onCancel, onBack }: 
   const plan = onSale.find((each) => each.id === planId)
 
   function planNote() {
-    if (planId === NEW_PLAN) return 'Saved together with the class type.'
-    if (plan?.class_type_ids.length === 0) return `${plan.name} includes every class, this one too.`
-    if (plan) return `${plan.name} will include it too.`
+    if (planId === NEW_PLAN) return t('Saved together with the class type.')
+    if (plan?.class_type_ids.length === 0) return t('{name} includes every class, this one too.', { name: plan.name })
+    if (plan) return t('{name} will include it too.', { name: plan.name })
     const hasCatchAll = onSale.some((each) => each.class_type_ids.length === 0)
-    if (hasCatchAll) return 'Plans that include every class will include it.'
-    return 'No plan includes it yet: without one, nobody can be enrolled in its classes.'
+    if (hasCatchAll) return t('Plans that include every class will include it.')
+    return t('No plan includes it yet: without one, nobody can be enrolled in its classes.')
   }
 
   async function includeInPlan(classTypeId: string) {
@@ -56,7 +57,7 @@ export function ClassTypeForm({ classTypes, plans, onAdded, onCancel, onBack }: 
   }
 
   async function handleSubmit() {
-    if (!name.trim()) return setFormError('Write what is taught')
+    if (!name.trim()) return setFormError(t('Write what is taught'))
     setFormError(undefined)
     let added: ClassType
     try {
@@ -68,7 +69,7 @@ export function ClassTypeForm({ classTypes, plans, onAdded, onCancel, onBack }: 
       await includeInPlan(added.id)
     } catch (error) {
       // The type is saved: trying again would add it twice
-      toast.error(`${added.name} was added, but not to the plan: ${(error as Error).message}`)
+      toast.error(t('{name} was added, but not to the plan: {message}', { name: added.name, message: (error as Error).message }))
     }
     onAdded(added)
   }
@@ -79,7 +80,7 @@ export function ClassTypeForm({ classTypes, plans, onAdded, onCancel, onBack }: 
       <PlanForm
         classTypes={classTypes}
         forNewType={{
-          name: name.trim() || 'This class type',
+          name: name.trim() || t('This class type'),
           draft,
           onFilled: (input) => {
             setDraft(input)
@@ -95,22 +96,22 @@ export function ClassTypeForm({ classTypes, plans, onAdded, onCancel, onBack }: 
 
   return (
     <DialogView
-      title="Add a class type"
-      description="Something the business teaches. Its classes and plans are of it."
+      title={t('Add a class type')}
+      description={t('Something the business teaches. Its classes and plans are of it.')}
       onBack={onBack}
       onCancel={onCancel}
       error={formError}
       submit={{
-        label: 'Add',
-        pendingLabel: 'Adding…',
+        label: t('Add'),
+        pendingLabel: t('Adding…'),
         isPending: add.isPending || addPlan.isPending || changePlan.isPending,
         onSubmit: () => void handleSubmit(),
       }}
     >
-      <FormField id={`${id}-name`} label="Name">
+      <FormField id={`${id}-name`} label={t('Name')}>
         <Input
           id={`${id}-name`}
-          placeholder="Bachata"
+          placeholder={t('Bachata')}
           value={name}
           maxLength={CLASS_NAME_MAX_LENGTH}
           onChange={(event) => setName(event.target.value)}
@@ -118,15 +119,15 @@ export function ClassTypeForm({ classTypes, plans, onAdded, onCancel, onBack }: 
       </FormField>
       <LabelledSelect
         id={`${id}-plan`}
-        label="Plan that includes it (optional)"
+        label={t('Plan that includes it (optional)')}
         value={planId}
         options={{
-          [NO_PLAN]: 'None for now',
+          [NO_PLAN]: t('None for now'),
           ...Object.fromEntries(onSale.map((each) => [each.id, each.name])),
-          ...(draft && { [NEW_PLAN]: `${draft.name} (new)` }),
+          ...(draft && { [NEW_PLAN]: t('{name} (new)', { name: draft.name }) }),
         }}
         onChange={setPlanId}
-        action={{ label: draft ? 'Change the new plan' : 'Add a plan', onSelect: () => setIsAddingPlan(true) }}
+        action={{ label: draft ? t('Change the new plan') : t('Add a plan'), onSelect: () => setIsAddingPlan(true) }}
         className="w-full"
       />
       <p className="-mt-2 text-body-sm text-muted-foreground">{planNote()}</p>
