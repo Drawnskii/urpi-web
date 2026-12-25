@@ -23,7 +23,10 @@ export default {
     'Puedes pagar el próximo mes en los 5 días antes de que este termine.',
   'You can move to it when you pay the next month.': 'Puedes cambiarte cuando pagues el próximo mes.',
   'Pay {price}': 'Pagar {price}',
-  'Set it up for me, once: {price}': 'Configúrenlo por mí, una sola vez: {price}',
+  'Set it up for me': 'Configúrenlo por mí',
+  'We configure your account for you, added once to your payment.':
+    'Preparamos tu cuenta por ti; se suma una sola vez a tu pago.',
+  '+{price} once': '+{price} una sola vez',
   'Opening Payphone…': 'Abriendo Payphone…',
   'See your team': 'Ver tu equipo',
   'Add a payment method at Meta first': 'Primero agrega un método de pago en Meta',
