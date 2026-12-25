@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Badge } from '@/shared/components/ui/badge'
 import { Button } from '@/shared/components/ui/button'
+import { currentLanguage, t } from '@/shared/i18n'
 import { formatDateTime } from '@/shared/lib'
 
 import { useRefreshKnowledge } from '../api/knowledge-mutations'
@@ -33,28 +34,28 @@ export function SourcesSection({ canManage }: SourcesSectionProps) {
 
   return (
     <DocumentSection
-      title="What you gave Urpi"
-      description="Files and texts it reads to learn about the business."
+      title={t('What you gave Urpi')}
+      description={t('Files and texts it reads to learn about the business.')}
       action={
         canManage && (
           // Stacked on phones: side by side they leave the title a column one word wide
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button type="button" size="sm" onClick={() => setDialog('FILE')}>
               <FileUpIcon aria-hidden="true" />
-              Upload a file
+              {t('Upload a file')}
             </Button>
             <Button type="button" variant="outline" size="sm" onClick={() => setDialog('TEXT')}>
               <PenLineIcon aria-hidden="true" />
-              Write
+              {t('Write')}
             </Button>
           </div>
         )
       }
     >
       {!sources ? (
-        <p className="text-body-sm text-muted-foreground">Loading…</p>
+        <p className="text-body-sm text-muted-foreground">{t('Loading…')}</p>
       ) : sources.length === 0 ? (
-        <p className="text-body-sm text-muted-foreground">Nothing yet.</p>
+        <p className="text-body-sm text-muted-foreground">{t('Nothing yet.')}</p>
       ) : (
         <ul className="flex flex-col divide-y">
           {sources.map((source) => (
@@ -77,10 +78,15 @@ function SourceItem({ source }: { source: KnowledgeSource }) {
         </Badge>
       </div>
       <p className="text-body-sm text-muted-foreground">
-        {source.kind === 'FILE' ? 'File' : 'Text'} · <time dateTime={source.created_at}>{formatDateTime(source.created_at)}</time>
-        {source.replaces_catalog && ' · whole price list'}
+        {source.kind === 'FILE' ? t('File') : t('Text')} · <time dateTime={source.created_at}>{formatDateTime(source.created_at)}</time>
+        {source.replaces_catalog && t(' · whole price list')}
       </p>
-      {source.error_message && <p className="text-body-sm text-destructive">{source.error_message}</p>}
+      {source.error_message && (
+        <p className="text-body-sm text-destructive">
+          {/* the backend's reason is in English: in Spanish it isn't shown */}
+          {currentLanguage() === 'en' ? source.error_message : t('Urpi couldn’t read it. Check the file and add it again.')}
+        </p>
+      )}
     </li>
   )
 }

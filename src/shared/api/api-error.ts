@@ -1,3 +1,24 @@
+import { currentLanguage, t, type Message } from '@/shared/i18n'
+
+import { API_ERRORS_ES } from './api-errors-es'
+
+// The API answers in English: in Spanish an error reads by its code, or else by its status
+const STATUS_MESSAGES: Partial<Record<number, Message>> = {
+  403: 'You can’t do this.',
+  404: 'That is no longer there. Reload the page.',
+  409: 'Something changed meanwhile. Reload the page and try again.',
+  422: 'Check what you wrote and try again.',
+  429: 'Too many tries. Wait a moment.',
+  503: 'An outside service isn’t answering. Try again in a few minutes.',
+}
+
+function messageFor(status: number, code: string | null, detail: unknown) {
+  const failed = () => t('Request failed with status {status}', { status })
+  if (currentLanguage() === 'en') return typeof detail === 'string' ? detail : failed()
+  const byStatus = STATUS_MESSAGES[status]
+  return API_ERRORS_ES[code ?? ''] ?? (byStatus ? t(byStatus) : failed())
+}
+
 // FastAPI validation error item (422 from request parsing, before any use case runs)
 interface ValidationIssue {
   loc: (string | number)[]
@@ -15,11 +36,11 @@ export class ApiError extends Error {
 
   constructor(status: number, body: unknown) {
     const detail = isRecord(body) ? body.detail : undefined
-    const message = typeof detail === 'string' ? detail : `Request failed with status ${status}`
-    super(message)
+    const code = isRecord(body) && typeof body.error === 'string' ? body.error : null
+    super(messageFor(status, code, detail))
     this.name = 'ApiError'
     this.status = status
-    this.code = isRecord(body) && typeof body.error === 'string' ? body.error : null
+    this.code = code
     this.issues = Array.isArray(detail) ? (detail as ValidationIssue[]) : []
   }
 
@@ -51,7 +72,7 @@ export function fieldErrorsFrom(error: ApiError): Record<string, string> {
   const fieldErrors: Record<string, string> = {}
   for (const issue of error.issues) {
     const field = issue.loc.at(-1)
-    if (typeof field === 'string') fieldErrors[field] ??= issue.msg
+    if (typeof field === 'string') fieldErrors[field] ??= currentLanguage() === 'en' ? issue.msg : t('Check this field.')
   }
   return fieldErrors
 }
