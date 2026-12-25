@@ -5,10 +5,12 @@ import { APP_LOGIN_URL } from '@/features/auth'
 import { billingQueries, PlanOffer, PlanOffers } from '@/features/billing'
 import { GodRays, PlanComparisonSection } from '@/features/marketing'
 import { Button } from '@/shared/components/ui/button'
+import { useDocumentTitle } from '@/shared/hooks'
 import { t } from '@/shared/i18n'
 
 export function PricingPage() {
   const { data: plans } = useSuspenseQuery(billingQueries.plans())
+  useDocumentTitle(t('Pricing'))
 
   return (
     <main className="relative -mt-16 overflow-x-clip pt-16">
