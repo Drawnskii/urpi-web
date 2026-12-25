@@ -41,7 +41,7 @@ export function ReadinessPanel({ setup }: { setup: Setup }) {
         {readiness(setup).map(({ label, isDone }) => (
           <li key={label} className="flex items-center gap-2">
             {isDone ? (
-              <CheckIcon aria-label="Done" className="size-4 text-primary" />
+              <CheckIcon aria-label="Done" className="size-4 text-primary dark:text-secondary" />
             ) : (
               <XIcon aria-label="Missing" className="size-4 text-destructive" />
             )}

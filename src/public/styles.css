@@ -24,6 +24,7 @@
     --card: oklch(0.1800 0.0150 215);
     --card-foreground: oklch(0.9800 0.0050 215);
     --sidebar-foreground: oklch(0.9800 0.0050 215);
+    --ring: oklch(0.6200 0.0500 215);
   }
 }
 

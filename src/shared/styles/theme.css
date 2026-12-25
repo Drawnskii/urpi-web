@@ -81,7 +81,7 @@
   --destructive-foreground: oklch(0.1400 0.0150 25);
   --border: oklch(0.2850 0.0220 215);
   --input: oklch(0.3240 0.0250 215);
-  --ring: oklch(0.4280 0.0350 215);
+  --ring: oklch(0.6200 0.0500 215); /* lighter than primary: a focus ring needs 3:1 on every surface */
   --chart-1: oklch(0.9600 0.1300 115);
   --chart-2: oklch(0.8900 0.1100 133);
   --chart-3: oklch(0.7900 0.0900 152);
@@ -94,7 +94,7 @@
   --sidebar-accent: oklch(0.2460 0.0200 215);
   --sidebar-accent-foreground: oklch(0.9800 0.0050 215);
   --sidebar-border: oklch(0.2850 0.0220 215);
-  --sidebar-ring: oklch(0.4280 0.0350 215);
+  --sidebar-ring: oklch(0.6200 0.0500 215);
   --read: oklch(0.60 0.22 250);
   --note: oklch(0.3200 0.0550 85);
   --note-foreground: oklch(0.9600 0.0300 85);

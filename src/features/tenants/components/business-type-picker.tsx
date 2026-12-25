@@ -25,7 +25,7 @@ export function BusinessTypePicker({ value, onChange, disabled, error }: Busines
           key={type.value}
           className={cn(
             // font-serif: card text reads like the rest of the page, not like a field's label
-            'grid cursor-pointer grid-cols-[auto_1fr] items-center gap-x-3 rounded-lg border p-3 font-serif has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
+            'grid cursor-pointer grid-cols-[auto_1fr] items-center gap-x-3 rounded-lg border p-3 font-serif has-checked:border-primary has-checked:bg-primary/5 has-focus-visible:ring-3 has-focus-visible:ring-ring',
             disabled && 'cursor-default opacity-60',
           )}
         >
