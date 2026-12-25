@@ -1,3 +1,4 @@
+import { t } from '@/shared/i18n'
 import { formatShortDate } from '@/shared/lib'
 
 // Mirrors app/modules/chat/api/schemas.py
@@ -18,7 +19,7 @@ export interface Chat {
   window_expires_at: string | null      // free text reaches the client before this; then only templates
 }
 
-const UNTITLED_CHAT = 'Untitled chat'
+const UNTITLED_CHAT = t('Untitled chat')
 
 // Copied from the backend's ChatEntity (CHAT_TITLE_MAX_LENGTH), for the field's limit
 export const CHAT_TITLE_MAX_LENGTH = 255
@@ -33,8 +34,8 @@ export function chatDisplayName(chat: Pick<Chat, 'title' | 'client_name'>) {
 // when they closed and opened ("Closed 12 Nov · opened 10 Nov")
 export function chatPeriodLabel(chat: Pick<Chat, 'created_at' | 'closed_at'>, now = new Date()) {
   const opened = formatShortDate(chat.created_at, now)
-  if (!chat.closed_at) return `Current chat · since ${opened}`
-  return `Closed ${formatShortDate(chat.closed_at, now)} · opened ${opened}`
+  if (!chat.closed_at) return t('Current chat · since {opened}', { opened })
+  return t('Closed {shortDate} · opened {opened}', { shortDate: formatShortDate(chat.closed_at, now), opened })
 }
 
 export interface ChatPage {

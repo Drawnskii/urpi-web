@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 // Answers the team repeats, inserted into a message with "/" and their shortcut
 
 // Mirrors SavedReplyOut (app/modules/chat/api/schemas.py)
@@ -24,8 +26,8 @@ export type SavedReplyErrors = Partial<Record<keyof SavedReplyInput, string>>
 // What's missing before saving; the fields keep the rest (one word, the longest each holds)
 export function checkSavedReply({ shortcut, content }: SavedReplyInput): SavedReplyErrors {
   const errors: SavedReplyErrors = {}
-  if (!shortcut) errors.shortcut = 'Required'
-  if (!content.trim()) errors.content = 'Required'
+  if (!shortcut) errors.shortcut = t('Required')
+  if (!content.trim()) errors.content = t('Required')
   return errors
 }
 

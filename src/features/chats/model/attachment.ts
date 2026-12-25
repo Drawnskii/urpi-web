@@ -1,3 +1,5 @@
+import { t } from '@/shared/i18n'
+
 const MB = 1024 * 1024
 
 // What a member may send, and WhatsApp's size limit for each (backend: media_files.py)
@@ -38,20 +40,20 @@ async function decodedSize(file: File) {
 // Why the files someone chose can't be sent; null when they can. The backend checks it all again,
 // and a JPEG's colours too
 export async function attachmentProblem(files: File[], readImageSize = decodedSize): Promise<string | null> {
-  if (files.length > 1) return 'Attach one file at a time.'
+  if (files.length > 1) return t('Attach one file at a time.')
   const [file] = files
   const limit = SIZE_LIMITS[file.type]
-  if (limit === undefined) return 'Only a JPEG or PNG image, or a PDF, can be sent.'
-  if (file.size === 0) return 'That file is empty.'
-  if (file.size > limit) return `That file is over ${limit / MB} MB, WhatsApp's limit for it.`
-  if (file.name.length > FILE_NAME_MAX_LENGTH) return "That file's name is too long."
+  if (limit === undefined) return t('Only a JPEG or PNG image, or a PDF, can be sent.')
+  if (file.size === 0) return t('That file is empty.')
+  if (file.size > limit) return t('That file is over {limit} MB, WhatsApp’s limit for it.', { limit: limit / MB })
+  if (file.name.length > FILE_NAME_MAX_LENGTH) return t('That file\'s name is too long.')
   if (!file.type.startsWith('image/')) return null
   if (file.type === 'image/png' && (await isOtherColourPng(file))) {
-    return "WhatsApp can't take this PNG's colour format. Save it as a JPEG, or as an RGB PNG with 8 bits per channel."
+    return t('WhatsApp can\'t take this PNG\'s colour format. Save it as a JPEG, or as an RGB PNG with 8 bits per channel.')
   }
   const size = await readImageSize(file).catch(() => null)
-  if (!size) return "That image can't be read."
+  if (!size) return t('That image can\'t be read.')
   return Math.max(size.width, size.height) > MAX_IMAGE_SIDE
-    ? `That image is over ${MAX_IMAGE_SIDE} pixels on a side.`
+    ? t('That image is over {MAX_IMAGE_SIDE} pixels on a side.', { MAX_IMAGE_SIDE })
     : null
 }

@@ -1,5 +1,7 @@
 import { toast } from 'sonner'
 
+import { t } from '@/shared/i18n'
+
 import { useSetAgentAnswers } from '../api/chat-mutations'
 import { chatDisplayName, type Chat } from '../model/chat'
 import { AGENT_NAME } from '../model/message-author'
@@ -24,10 +26,10 @@ export function useAgentSwitch(chat: Chat) {
       }
       toast.success(`${AGENT_NAME} is ${state} for ${name}`, {
         id,
-        description: answers ? "It answers the client's next message." : 'Your team answers this chat.',
+        description: answers ? t('It answers the client\'s next message.') : t('Your team answers this chat.'),
         action: canUndo
           ? {
-              label: 'Undo',
+              label: t('Undo'),
               onClick: (event) => {
                 event.preventDefault() // the toast stays, and the undone state replaces it
                 void save(!answers, false)
@@ -36,7 +38,8 @@ export function useAgentSwitch(chat: Chat) {
           : undefined,
       })
     } catch (error) {
-      toast.error(`Couldn't turn ${AGENT_NAME} ${state} for ${name}`, {
+      const failed = answers ? t('Couldn’t turn {AGENT_NAME} on for {name}', { AGENT_NAME, name }) : t('Couldn’t turn {AGENT_NAME} off for {name}', { AGENT_NAME, name })
+      toast.error(failed, {
         id,
         description: error instanceof Error ? error.message : undefined,
         action: undefined,

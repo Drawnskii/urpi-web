@@ -1,11 +1,12 @@
 import { memberFullName, memberShortName, UNNAMED_MEMBER, type TenantMember } from '@/features/tenants'
+import { t } from '@/shared/i18n'
 
 import type { Message } from './chat'
 
 // The agent's name in the app
-export const AGENT_NAME = 'Urpi'
+export const AGENT_NAME = t('Urpi')
 // A member deleted since: their messages keep no author
-const FORMER_MEMBER = 'A former teammate'
+const FORMER_MEMBER = t('A former teammate')
 
 // The signed-in member and their teammates by id: who "You" is, and everyone else's name
 export interface Team {
@@ -44,7 +45,7 @@ export function authorShortName(author: Author): string | null {
     case 'client':
       return null
     case 'self':
-      return 'You'
+      return t('You')
     case 'agent':
       return AGENT_NAME
     case 'member':
@@ -73,8 +74,8 @@ export function authorFullName(author: Author): string | null {
 export function respondingLabel(authors: Author[]): string | null {
   const names = authors.filter((author) => author.kind !== 'self').map(authorShortName)
   if (names.length === 0) return null
-  if (names.length === 1) return `${names[0]} is responding`
-  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)} are responding`
+  if (names.length === 1) return t('{name} is responding', { name: names[0] ?? '' })
+  return t('{names} and {last} are responding', { names: names.slice(0, -1).join(', '), last: names.at(-1) ?? '' })
 }
 
 // Whether two consecutive messages share an author: the name shows once, under the last of them
