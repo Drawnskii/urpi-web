@@ -103,7 +103,7 @@ export function ChatTitle({ chat }: ChatTitleProps) {
         aria-label="Rename chat"
         disabled={renameChat.isPending || lock !== null}
         title={lock ?? undefined}
-        className="inline-flex shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/title:opacity-100 hover:text-foreground focus-visible:opacity-100"
+        className="inline-flex shrink-0 touch-target text-muted-foreground opacity-0 transition-opacity group-hover/title:opacity-100 hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100"
         onClick={handlePencilClick}
       >
         <PencilIcon aria-hidden="true" className="size-3.5" />

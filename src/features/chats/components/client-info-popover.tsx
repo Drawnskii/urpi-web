@@ -29,7 +29,7 @@ export function ClientInfoPopover({ clientId, name, phoneNumber, children }: Cli
         <button
           type="button"
           aria-label={`Client: ${name ?? 'no name yet'}, ${phoneNumber}`}
-          className="inline-flex shrink-0 text-muted-foreground transition-colors hover:text-foreground"
+          className="inline-flex shrink-0 touch-target text-muted-foreground transition-colors hover:text-foreground"
           {...popover.trigger}
           onClick={(event) => {
             keepOffTheLink(event)

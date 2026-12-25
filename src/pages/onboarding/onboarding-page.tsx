@@ -20,7 +20,7 @@ export function OnboardingPage() {
       </div>
       <AddTenantForm onAdded={handleAdded} />
       {tenants.length > 0 && (
-        <Link to="/chats" className="text-body-sm text-primary underline-offset-4 hover:underline">
+        <Link to="/chats" className="touch-target text-body-sm text-primary underline-offset-4 hover:underline">
           Back to your chats
         </Link>
       )}

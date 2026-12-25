@@ -135,7 +135,7 @@ function StepRow({ step, number, isCurrent, businessType, children }: StepRowPro
             </div>
           </>
         ) : (
-          <Link to={to} className="underline-offset-4 hover:underline">
+          <Link to={to} className="touch-target underline-offset-4 hover:underline">
             {title}
           </Link>
         )}

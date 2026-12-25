@@ -21,7 +21,7 @@ export function TenantPage({ tenantId }: { tenantId: string }) {
   return (
     <>
       <p>
-        <AdminLink href="/" className="text-body-sm text-muted-foreground underline-offset-4 hover:underline">
+        <AdminLink href="/" className="touch-target text-body-sm text-muted-foreground underline-offset-4 hover:underline">
           All businesses
         </AdminLink>
       </p>

@@ -23,7 +23,7 @@ export function StatCard({ label, help, value, change, detail }: StatCardProps) 
         {label}
         <Tooltip>
           <TooltipTrigger asChild>
-            <button type="button" aria-label={`What “${label}” counts`} className="rounded-full">
+            <button type="button" aria-label={`What “${label}” counts`} className="touch-target rounded-full">
               <InfoIcon aria-hidden="true" className="size-3.5" />
             </button>
           </TooltipTrigger>
