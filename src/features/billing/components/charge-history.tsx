@@ -2,12 +2,13 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 
 import { Badge } from '@/shared/components/ui/badge'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shared/components/ui/table'
+import { t } from '@/shared/i18n'
 import { formatMoney, formatShortDate } from '@/shared/lib'
 
 import { billingQueries } from '../api/billing-queries'
 import type { Charge } from '../model/entitlements'
 
-const CHARGE_LABELS = { PENDING: 'Not finished', APPROVED: 'Paid', FAILED: 'Failed' } satisfies Record<
+const CHARGE_LABELS = { PENDING: t('Not finished'), APPROVED: t('Paid'), FAILED: t('Failed') } satisfies Record<
   Charge['status'],
   string
 >
@@ -17,16 +18,16 @@ export function ChargeHistory() {
   if (charges.length === 0) return null
 
   return (
-    <section aria-label="Payments" className="flex w-full flex-col gap-2">
-      <h2>Payments</h2>
+    <section aria-label={t('Payments')} className="flex w-full flex-col gap-2">
+      <h2>{t('Payments')}</h2>
       <div className="overflow-hidden rounded-lg border">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Amount</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="hidden sm:table-cell">Paid until</TableHead>
+              <TableHead>{t('Date')}</TableHead>
+              <TableHead>{t('Amount')}</TableHead>
+              <TableHead>{t('Status')}</TableHead>
+              <TableHead className="hidden sm:table-cell">{t('Paid until')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

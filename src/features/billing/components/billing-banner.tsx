@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router'
 
+import { t } from '@/shared/i18n'
 import { cn } from '@/shared/lib/utils'
 
 import type { billingNotice } from '../model/entitlements'
@@ -21,7 +22,7 @@ export function BillingBanner({ notice, canPay }: BillingBannerProps) {
       {notice.text}{' '}
       {canPay && (
         <Link to="/billing" className="font-medium underline underline-offset-4">
-          Go to billing
+          {t('Go to billing')}
         </Link>
       )}
     </p>

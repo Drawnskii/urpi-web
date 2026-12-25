@@ -1,6 +1,7 @@
 import { FormField } from '@/shared/components/form-field'
 import { LabelledSelect } from '@/shared/components/labelled-select'
 import { Input } from '@/shared/components/ui/input'
+import { t } from '@/shared/i18n'
 
 import { BUYER_ID_TYPES, type BillingDetails, type BuyerErrors } from '../model/buyer'
 
@@ -24,7 +25,7 @@ export function BuyerFields({ id, buyer, errors, onChange }: BuyerFieldsProps) {
     <div className="flex flex-col gap-3">
       <LabelledSelect
         id={`${id}-type`}
-        label="Identification"
+        label={t('Identification')}
         className="w-full"
         value={buyer.id_type}
         options={BUYER_ID_TYPES}
@@ -32,18 +33,18 @@ export function BuyerFields({ id, buyer, errors, onChange }: BuyerFieldsProps) {
       />
       {buyer.id_type !== 'FINAL_CONSUMER' && (
         <>
-          <FormField id={`${id}-identification`} label="Number" error={errors.identification}>
+          <FormField id={`${id}-identification`} label={t('Number')} error={errors.identification}>
             <Input {...field('identification')} maxLength={20} value={buyer.identification} onChange={(event) => set({ identification: event.target.value })} />
           </FormField>
-          <FormField id={`${id}-name`} label="Name or company name" error={errors.name}>
+          <FormField id={`${id}-name`} label={t('Name or company name')} error={errors.name}>
             <Input {...field('name')} maxLength={300} value={buyer.name} onChange={(event) => set({ name: event.target.value })} />
           </FormField>
-          <FormField id={`${id}-address`} label="Address">
+          <FormField id={`${id}-address`} label={t('Address')}>
             <Input id={`${id}-address`} maxLength={300} value={buyer.address ?? ''} onChange={(event) => set({ address: event.target.value })} />
           </FormField>
         </>
       )}
-      <FormField id={`${id}-email`} label="Email for invoices" error={errors.email}>
+      <FormField id={`${id}-email`} label={t('Email for invoices')} error={errors.email}>
         <Input {...field('email')} type="email" value={buyer.email ?? ''} onChange={(event) => set({ email: event.target.value })} />
       </FormField>
     </div>

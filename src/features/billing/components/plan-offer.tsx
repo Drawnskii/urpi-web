@@ -4,6 +4,7 @@ import { CheckIcon, XIcon } from 'lucide-react'
 import { Badge } from '@/shared/components/ui/badge'
 import { WhatsAppButton } from '@/shared/components/whatsapp-button'
 import { CONTACT_PHONE } from '@/shared/config'
+import { t } from '@/shared/i18n'
 import { formatPrice } from '@/shared/lib'
 import { cn } from '@/shared/lib/utils'
 
@@ -21,7 +22,7 @@ export function PlanOffers({ children }: PlanOffersProps) {
   return (
     <div className="@container w-full">
       <ul
-        aria-label="Plans"
+        aria-label={t('Plans')}
         className="flex flex-col items-center justify-center gap-6 @4xl:flex-row @4xl:items-stretch"
       >
         {children}
@@ -60,16 +61,16 @@ export function PlanOffer({ plan, badge, children }: PlanOfferProps) {
         <h2 id={nameId} className="text-h3">
           {plan.name}
         </h2>
-        {isLit ? <Badge variant="secondary">Most Popular</Badge> : badge}
-        {plan.coming_soon && <Badge variant="outline">Coming Soon</Badge>}
+        {isLit ? <Badge variant="secondary">{t('Most Popular')}</Badge> : badge}
+        {plan.coming_soon && <Badge variant="outline">{t('Coming Soon')}</Badge>}
       </div>
 
       <p className="mt-4 flex flex-col gap-1">
         <span className="font-heading text-display">
-          {plan.contact_only ? 'Custom' : formatPrice(plan.price, plan.currency)}
+          {plan.contact_only ? t('Custom') : formatPrice(plan.price, plan.currency)}
         </span>
         <span className="text-body-sm opacity-80">
-          {plan.contact_only ? 'priced for your company' : 'a month, tax included'}
+          {plan.contact_only ? t('priced for your company') : t('a month, tax included')}
         </span>
       </p>
 
@@ -82,7 +83,7 @@ export function PlanOffer({ plan, badge, children }: PlanOfferProps) {
               <XIcon className="size-4 shrink-0" aria-hidden="true" />
             )}
             {name}
-            {!isIncluded && <span className="sr-only">: not included</span>}
+            {!isIncluded && <span className="sr-only">{t(': not included')}</span>}
           </li>
         ))}
       </ul>
@@ -92,9 +93,9 @@ export function PlanOffer({ plan, badge, children }: PlanOfferProps) {
           <WhatsAppButton
             variant="outline"
             phone={CONTACT_PHONE}
-            message={`Hi! I'd like to know more about ${plan.name} for my company.`}
+            message={t('Hi! I\'d like to know more about {name} for my company.', { name: plan.name })}
           >
-            Contact Us
+            {t('Contact Us')}
           </WhatsAppButton>
         ) : (
           children

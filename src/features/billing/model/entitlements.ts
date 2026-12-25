@@ -1,4 +1,5 @@
 import type { BusinessModule } from '@/features/tenants'
+import { t } from '@/shared/i18n'
 import { formatShortDate } from '@/shared/lib'
 
 // Mirrors EntitlementsOut (GET /billing/entitlements): what the plan allows and where the business stands
@@ -6,11 +7,11 @@ import { formatShortDate } from '@/shared/lib'
 type SubscriptionStatus = 'PILOT' | 'ACTIVE' | 'PAST_DUE' | 'READ_ONLY' | 'CANCELED'
 
 export const PLAN_STATUS_LABELS: Record<SubscriptionStatus, string> = {
-  PILOT: 'Pilot',
-  ACTIVE: 'Active',
-  PAST_DUE: 'Payment due',
-  READ_ONLY: 'Read-only',
-  CANCELED: 'Cancelled',
+  PILOT: t('Pilot'),
+  ACTIVE: t('Active'),
+  PAST_DUE: t('Payment due'),
+  READ_ONLY: t('Read-only'),
+  CANCELED: t('Cancelled'),
 }
 
 // Mirrors PlanOut (GET /billing/plans)
@@ -94,19 +95,19 @@ export function isReadOnly({ status }: Pick<Entitlements, 'status'>) {
 export function billingNotice(entitlements: Entitlements, now = new Date()) {
   const { status, covered_until, read_only_from, cancel_at_period_end } = entitlements
   if (isReadOnly(entitlements)) {
-    return { urgent: true, text: 'Your plan has lapsed: you can read, but nothing is saved or sent.' }
+    return { urgent: true, text: t('Your plan has lapsed: you can read, but nothing is saved or sent.') }
   }
   if (status === 'PAST_DUE' && read_only_from) {
     return {
       urgent: true,
-      text: `Your plan’s payment is due. Pay before ${formatShortDate(read_only_from, now)}, or the account becomes read-only.`,
+      text: t('Your plan’s payment is due. Pay before {shortDate}, or the account becomes read-only.', { shortDate: formatShortDate(read_only_from, now) }),
     }
   }
   const endsSoon = covered_until !== null && new Date(covered_until).getTime() - now.getTime() <= ENDS_SOON_MS
   if ((status === 'ACTIVE' || status === 'PILOT') && covered_until && endsSoon) {
-    const what = status === 'PILOT' ? 'pilot' : 'plan'
-    const ends = `Your ${what} ends ${formatShortDate(covered_until, now)}.`
-    return { urgent: false, text: cancel_at_period_end ? `${ends} It won’t renew.` : ends }
+    const date = { shortDate: formatShortDate(covered_until, now) }
+    const ends = status === 'PILOT' ? t('Your pilot ends {shortDate}.', date) : t('Your plan ends {shortDate}.', date)
+    return { urgent: false, text: cancel_at_period_end ? t('{ends} It won’t renew.', { ends }) : ends }
   }
   return null
 }
@@ -115,8 +116,9 @@ export function billingNotice(entitlements: Entitlements, now = new Date()) {
 export function periodNote(entitlements: Entitlements) {
   const { status, current_period_end, pilot_until, cancel_at_period_end } = entitlements
   if (status === 'ACTIVE' && current_period_end) {
-    return `${cancel_at_period_end ? 'Ends' : 'Renews'} ${formatShortDate(current_period_end)}`
+    const date = { shortDate: formatShortDate(current_period_end) }
+    return cancel_at_period_end ? t('Ends {shortDate}', date) : t('Renews {shortDate}', date)
   }
-  if (status === 'PILOT' && pilot_until) return `Pilot ends ${formatShortDate(pilot_until)}`
+  if (status === 'PILOT' && pilot_until) return t('Pilot ends {shortDate}', { shortDate: formatShortDate(pilot_until) })
   return null
 }

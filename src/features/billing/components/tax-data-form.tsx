@@ -2,6 +2,7 @@ import type { UseMutationResult } from '@tanstack/react-query'
 import { useState, type SubmitEvent } from 'react'
 
 import { Button } from '@/shared/components/ui/button'
+import { t } from '@/shared/i18n'
 
 import { buyerInput, checkBuyer, emptyBuyer, type BillingDetails, type BuyerErrors } from '../model/buyer'
 import { BuyerFields } from './buyer-fields'
@@ -43,9 +44,9 @@ export function TaxDataForm({ details, save }: TaxDataFormProps) {
       )}
       <div className="flex items-center gap-3">
         <Button type="submit" variant="outline" disabled={save.isPending}>
-          {save.isPending ? 'Saving…' : 'Save tax data'}
+          {save.isPending ? t('Saving…') : t('Save tax data')}
         </Button>
-        <output className="text-body-sm text-muted-foreground">{save.isSuccess && 'Saved'}</output>
+        <output className="text-body-sm text-muted-foreground">{save.isSuccess && t('Saved')}</output>
       </div>
     </form>
   )
